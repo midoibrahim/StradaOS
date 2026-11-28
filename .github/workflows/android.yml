@@ -1,8 +1,7 @@
-name: Compilar (debug)
+name: Build Pre-Release
 
-# Compila la versión de prueba («StradaOS Prueba», paquete com.stradaos.launcher.debug) en cada push.
-# En main (o al lanzarlo a mano desde una rama) la publica en el Release «prueba» (prerelease, no cuenta como versión nueva) para instalarla en un
-# celular o en la pantalla junto a la normal. Se firma con la llave de siempre, así cada prueba se instala encima.
+# Compiles the side-by-side test build (StradaOS-prueba.apk) and Platform edition (StradaOS-platform.apk)
+# on every push to main, and updates the "prueba" rolling pre-release with English release notes.
 on:
   push:
     branches: [ main ]
@@ -23,7 +22,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Llave de firma (si está disponible)
+      - name: Prepare signing keystore (if configured)
         if: github.event_name != 'pull_request'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -32,7 +31,7 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "STRADAOS_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
           fi
-      - name: Compilar APK de prueba y edición Platform (UID 1000)
+      - name: Build Debug & Platform APKs
         env:
           STRADAOS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           STRADAOS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -46,8 +45,7 @@ jobs:
         with:
           name: StradaOS-platform
           path: app/build/outputs/apk/platform/*.apk
-      - name: Publicar en el Release «prueba»
-        # en main al hacer push, o a mano desde cualquier rama (para probar una versión antes de publicarla)
+      - name: Publish rolling pre-release
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,12 +54,12 @@ jobs:
           cp app/build/outputs/apk/platform/*.apk StradaOS-platform.apk
           SHORT=$(git rev-parse --short HEAD)
           MSG=$(git log -1 --pretty=%s)
-          NOTES=$(printf 'Versión de prueba y edición Platform (Google Maps incrustado UID 1000) de StradaOS.\n\nCompilada del commit %s: %s\n\nEnlaces directos:\n- AI Boxes / Radios AOSP testkey: https://github.com/%s/releases/download/prueba/StradaOS-platform.apk\n- Dispositivos normales (Prueba): https://github.com/%s/releases/download/prueba/StradaOS-prueba.apk' "$SHORT" "$MSG" "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY")
+          NOTES=$(printf 'Rolling development build of **StradaOS — Embedded Maps Edition**.\n\nBuilt from commit `%s`: %s\n\n### Direct Downloads\n- **CarPlay AI Boxes & AOSP-testkey head units (`UID 1000`)**: https://github.com/%s/releases/download/prueba/StradaOS-platform.apk\n- **Standard Android devices (side-by-side test APK)**: https://github.com/%s/releases/download/prueba/StradaOS-prueba.apk' "$SHORT" "$MSG" "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY")
           git tag -f prueba
           git push -f origin refs/tags/prueba
           if gh release view prueba >/dev/null 2>&1; then
             gh release upload prueba StradaOS-prueba.apk StradaOS-platform.apk --clobber
-            gh release edit prueba --title "Prueba · $SHORT" --notes "$NOTES" --prerelease --latest=false
+            gh release edit prueba --title "Nightly Build · $SHORT" --notes "$NOTES" --prerelease --latest=false
           else
-            gh release create prueba StradaOS-prueba.apk StradaOS-platform.apk --title "Prueba · $SHORT" --notes "$NOTES" --prerelease --latest=false
+            gh release create prueba StradaOS-prueba.apk StradaOS-platform.apk --title "Nightly Build · $SHORT" --notes "$NOTES" --prerelease --latest=false
           fi

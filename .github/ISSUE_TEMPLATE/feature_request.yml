@@ -1,19 +1,19 @@
-name: 💡 Sugerir una mejora
-description: Una idea para StradaOS
-labels: [mejora]
+name: 💡 Suggest an improvement
+description: An idea for StradaOS
+labels: [enhancement]
 body:
   - type: textarea
     id: idea
     attributes:
-      label: ¿Qué te gustaría?
+      label: What would you like to see?
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: ¿Para qué te serviría?
+      label: How would it help you?
   - type: input
     id: android
     attributes:
-      label: Android de tu pantalla (opcional)
-      placeholder: "6.0.1 (API 17)"
+      label: Android version of your unit (optional)
+      placeholder: "9.0 (API 28)"

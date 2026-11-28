@@ -1,68 +1,52 @@
-# Cómo contribuir
+# Contributing
 
-¡Gracias por querer mejorar StradaOS! 🚗
+Contributions, bug reports, and feature improvements to this fork of **StradaOS** are welcome!
 
-## Reportar problemas
-Usa la plantilla de [issues](../../issues/new/choose). Lo más útil:
-- La versión de StradaOS y el **Android real** de la pantalla (en *Ajustes → Acerca de*).
-- Fotos de la pantalla.
-- El diagnóstico (*Ajustes → Sistema → Exportar diagnóstico*).
+## Reporting Issues
 
-## Traducir StradaOS · Translating StradaOS
+Open a [GitHub Issue](../../issues/new/choose) and include:
+- **StradaOS version & APK edition** (`platform`, `release`, or `prueba`/`debug`).
+- **Device / Head-unit / AI Box model** and real Android version (*Settings → About*).
+- Screenshots or diagnostics (*Settings → System → Export diagnostics* or *Settings → Map & weather → In-card app engine*).
 
-**Español.** No hace falta saber programar para traducir la app:
+## Building from Source
 
-1. Copia `app/src/main/assets/i18n/en.txt` como `xx.txt` (código ISO del idioma: `tr.txt` para turco, `fr.txt` para francés…).
-2. Cada línea es `español<TAB>traducción`. **Traduce solo lo que va después del tabulador** y deja la parte en español igual, letra por letra.
-3. Respeta los marcadores: `{}` (ahí va un dato, como un número o un nombre), `{z}/{x}/{y}`, `%s`, `%d` y `\n` (salto de línea). Las líneas que empiezan con `#` son comentarios.
-4. Abre un pull request con ese archivo. Si quieres, agrega también `app/src/main/res/values-xx/strings.xml` (copia el de `values-en`) y el idioma en `I18n.java` (`CODES`, `NAMES`, el `Locale` en `set()` y el formato de fecha en `datePattern()`); si no, lo hago yo.
-
-Las frases que falten salen en español, así que una traducción parcial también sirve. Cuando salgan textos nuevos en una versión, se agregan al final de `en.txt`: basta con traducir esas líneas.
-
-**English.** You don't need to code to translate the app:
-
-1. Copy `app/src/main/assets/i18n/en.txt` to `xx.txt` (ISO language code: `tr.txt` for Turkish, `fr.txt` for French…).
-2. Each line is `spanish<TAB>translation`. **Only translate the part after the tab**; keep the Spanish part exactly as it is.
-3. Keep the placeholders: `{}` (a value such as a number or a name goes there), `{z}/{x}/{y}`, `%s`, `%d` and `\n` (line break). Lines starting with `#` are comments.
-4. Open a pull request with that file. Optionally also add `app/src/main/res/values-xx/strings.xml` (copy `values-en`) and the language in `I18n.java` (`CODES`, `NAMES`, the `Locale` in `set()` and the date format in `datePattern()`); otherwise I'll do it.
-
-Missing lines fall back to Spanish, so a partial translation helps too. New strings in each release are appended at the end of `en.txt`: just translate those lines.
-
-## Compilar
-
-Requisitos: JDK 17 y el SDK de Android.
+Requirements: **JDK 17** and the **Android SDK** (`compileSdk 35`).
 
 ```bash
-./gradlew assembleDebug
-# APK en app/build/outputs/apk/debug/
+# Build all three variants (Platform UID 1000, Debug, and Release)
+./gradlew assemblePlatform assembleDebug assembleRelease
 ```
 
-## Reglas del código
-- **Compatibilidad con Android 4.1 (API 16):** cualquier API más nueva va detrás de `if (Build.VERSION.SDK_INT >= …)`.
-- Java 8 **sin lambdas** ni `java.util.Objects`/`StandardCharsets` (no existen en API 16–18).
-- Sin dependencias de Google Play Services, para poder estar en F-Droid.
-- La interfaz se dibuja por código en una «mesa» de 1024×600 que se escala (ver `Main.place()`).
+APK outputs:
+- `app/build/outputs/apk/platform/StradaOS-*-platform.apk` — System-signed (`android.uid.system`) for AI Boxes and AOSP-testkey head units
+- `app/build/outputs/apk/debug/StradaOS-*-prueba.apk` — Side-by-side test build
+- `app/build/outputs/apk/release/StradaOS-*.apk` — Standard release build
 
-## Estructura
+## Code Guidelines
 
-```
+- **Android 4.1+ (`minSdk 16`) Compatibility:** Guard any Android API > 16 behind `if (Build.VERSION.SDK_INT >= …)` (the embedded `VirtualDisplay` panel engine requires `SDK >= 26` and gracefully falls back on older devices).
+- **Java 8 (No External Dependencies):** Keep pure Android SDK Java 1.8 source compatibility without Google Play Services or heavyweight third-party libraries.
+- **Localization (`I18n`):** Run `python3 .github/scripts/i18n_check.py` after updating `app/src/main/assets/i18n/en.txt` to ensure placeholder parity and zero duplicate keys.
+
+## Project Structure
+
+```text
 app/src/main/java/com/stradaos/launcher/
-  Main.java          pantalla de inicio, ajustes, diálogos
-  LiveMapView.java   mapa en vivo (teselas OSM, caché, modo oscuro)
-  NowPlaying.java    pista en reproducción (Android 4.x + avisos de reproductores y Bluetooth)
-  MediaWatcher.java  pista en reproducción en Android 5+ (MediaSession)
-  BtBridge.java      consulta directa a la app Bluetooth de fábrica (Autochips/Clinkway)
-  NotifArt.java      carátula de Android Auto desde la notificación de Open Headunit
-  Weather.java       clima (Open-Meteo)
-  Updates.java       avisos de versiones nuevas (GitHub Releases)
-  CarPhoto.java      quitar fondo y ajustar la foto del vehículo
-  Net.java           HTTPS con TLS 1.2 y certificados actuales en Android 4.x
-app/src/hiddenapi/   stub de API oculta de Android 4.x (solo para compilar, no entra al APK)
-app/src/legacy/      RcDisplay: única clase que extiende la API oculta (se carga por reflexión)
+  Main.java                  Home dashboard, themes, settings, and deep nav handoff
+  AppPanelView.java          TextureView VirtualDisplay host for embedded Google Maps & apps
+  PanelShellBridge.java      Dual-mode UID 1000 + local Wireless ADB / Root privilege bridge
+  PanelPrivilegeServer.java  UID 2000 app_process daemon for <0.5 ms multi-touch injection
+  LiveMapView.java           Built-in OSM & offline Mapsforge fallback map view
+  NowPlaying.java            Media track reader (Bluetooth AVRCP & broadcast receivers)
+  MediaWatcher.java          Android 5+ MediaSession listener
+  ObdService.java            ELM327 OBD-II telemetry & diagnostics
+app/src/platform/            Manifest overlay for the AOSP platform (UID 1000) build variant
+app/keystore/                Public AOSP platform testkey used by assemblePlatform
 ```
 
-## Publicar una versión (mantenedores)
-1. Sube `versionCode` y `versionName` en `app/build.gradle`.
-2. Escribe `changelogs/X.Y.Z.md` y `fastlane/metadata/android/*/changelogs/<versionCode>.txt`.
-3. Haz commit y súbelo a `main` (o sube una etiqueta `vX.Y.Z`).
-4. GitHub Actions compila y firma el APK, crea el Release y actualiza `update.json`, el archivo que la app usa para avisar a los usuarios.
+## Publishing a Release
+
+1. Increment `versionCode` and `versionName` in `app/build.gradle`.
+2. Commit and push to `main` (or push a `vX.Y.Z` tag).
+3. The **Publish Release** GitHub Actions workflow automatically builds and signs both `StradaOS-X.Y.Z-platform.apk` and `StradaOS-X.Y.Z.apk`, creates the GitHub Release, and updates `update.json`.

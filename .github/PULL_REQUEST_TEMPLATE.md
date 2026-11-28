@@ -1,7 +1,8 @@
-## ¿Qué cambia?
+## Summary of Changes
 
-## ¿En qué pantallas lo probaste?
-<!-- Android real (API) y modelo. StradaOS debe seguir funcionando en Android 4.1 (API 16). -->
+## Tested Devices / Emulators
+<!-- Android version (API level) and head-unit / AI Box / emulator model -->
 
-- [ ] Compila con `./gradlew assembleDebug`
-- [ ] No usa APIs más nuevas que API 16 sin comprobar `Build.VERSION.SDK_INT`
+- [ ] Builds cleanly with `./gradlew assemblePlatform assembleDebug assembleRelease`
+- [ ] Guards APIs newer than API 16 with `Build.VERSION.SDK_INT` checks
+- [ ] Passes `python3 .github/scripts/i18n_check.py`

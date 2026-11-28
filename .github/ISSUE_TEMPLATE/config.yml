@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 📖 Guía de instalación y preguntas frecuentes
-    url: https://github.com/lordnordic-debug/StradaOS#-preguntas-frecuentes
-    about: Revisa aquí antes de abrir un reporte (Play Store, EasyConnection, mapa, CarPlay…)
+  - name: 📖 Installation guide
+    url: https://github.com/midoibrahim/StradaOS#download--installation
+    about: Check the README before opening a report (APK editions, embedded Google Maps setup, ADB/Root bridge)

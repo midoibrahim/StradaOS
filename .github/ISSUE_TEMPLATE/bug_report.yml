@@ -1,47 +1,47 @@
-name: 🐞 Reportar un problema
-description: Algo no funciona en tu pantalla
+name: 🐞 Report a bug
+description: Something is not working on your head unit
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        ¡Gracias por ayudar a mejorar StradaOS! Cada pantalla es distinta, así que los detalles importan mucho.
+        Thanks for helping improve StradaOS! Every head unit is different, so details matter.
   - type: input
     id: version
     attributes:
-      label: Versión de StradaOS
-      description: Engranaje → Acerca de → Versión
-      placeholder: "2.8.0"
+      label: StradaOS version and APK edition
+      description: Gear icon → About → Version (platform, release, or prueba/debug)
+      placeholder: "2.40.0 platform"
     validations:
       required: true
   - type: input
     id: android
     attributes:
-      label: Android real de la pantalla
-      description: Engranaje → Acerca de → «Android de la pantalla» (incluye el número de API)
-      placeholder: "6.0.1 (API 17)"
+      label: Real Android version of the unit
+      description: Gear icon → About → "Android of the screen" (include the API level)
+      placeholder: "9.0 (API 28)"
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Pantalla y vehículo
-      description: Marca/modelo de la pantalla (si lo sabes), chip y carro
-      placeholder: "Pantalla genérica AC8227 · Kia Picanto 2019"
+      label: Head unit / AI Box and vehicle
+      description: Brand/model of the unit (if known), chipset and car
+      placeholder: "Generic AC8227 unit · Kia Picanto 2019"
   - type: textarea
     id: what
     attributes:
-      label: ¿Qué pasó?
-      description: Qué hiciste, qué esperabas y qué ocurrió. Las fotos de la pantalla ayudan muchísimo.
+      label: What happened?
+      description: What you did, what you expected and what actually happened. Screenshots help a lot.
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
-      label: Área
-      options: [Instalación, Pantalla de inicio, Android Auto / CarPlay, Música / Bluetooth, Mapa, Clima, Ajustes, Otro]
+      label: Area
+      options: [Installation, Home screen, Embedded Google Maps / app panel, Android Auto / CarPlay, Music / Bluetooth, Built-in map, Weather, Settings, Other]
   - type: textarea
     id: diag
     attributes:
-      label: Diagnóstico (opcional)
-      description: Engranaje → Sistema → Exportar diagnóstico. Comprime la carpeta StradaDiag y arrástrala aquí.
+      label: Diagnostics (optional)
+      description: Gear icon → System → Export diagnostics, or Settings → Map & weather → In-card app engine. Paste or attach the output here.
