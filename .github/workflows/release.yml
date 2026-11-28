@@ -1,8 +1,8 @@
-name: Publicar versión
+name: Publish Release
 
-# Se ejecuta cuando cambia versionName en app/build.gradle (rama main) o al subir una etiqueta vX.Y.Z.
-# Si esa versión aún no tiene Release: compila el APK firmado, crea la etiqueta y el Release con las
-# notas de changelogs/X.Y.Z.md y actualiza update.json (lo que StradaOS consulta para avisar).
+# Runs when versionName changes in app/build.gradle on main, when a vX.Y.Z tag is pushed,
+# or manually via workflow_dispatch. Builds signed standard + platform APKs, creates the
+# GitHub Release, and updates update.json.
 on:
   push:
     branches: [ main ]
@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: ¿Hay versión nueva por publicar?
+      - name: Check if version is already published
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,7 +30,7 @@ jobs:
           echo "VERSION=$VN" >> "$GITHUB_ENV"
           echo "TAG=v$VN" >> "$GITHUB_ENV"
           if gh release view "v$VN" >/dev/null 2>&1; then
-            echo "La versión v$VN ya está publicada; no hay nada que hacer."
+            echo "Release v$VN already exists; skipping."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -42,46 +42,60 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         if: steps.check.outputs.skip != 'true'
 
-      - name: Preparar la clave de firma
+      - name: Prepare signing keystore
+        id: sign
         if: steps.check.outputs.skip != 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::Falta el secreto KEYSTORE_BASE64 (Settings → Secrets and variables → Actions)."; exit 1
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "STRADAOS_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::KEYSTORE_BASE64 secret is not configured; publishing signed Platform edition only."
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          echo "STRADAOS_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Comprobar que la versión coincide con la etiqueta
+      - name: Verify tag matches versionName
         if: steps.check.outputs.skip != 'true'
         run: |
           if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "$TAG" ]; then
-            echo "::error::versionName ($VERSION) no coincide con la etiqueta (${GITHUB_REF_NAME})"; exit 1
+            echo "::error::versionName ($VERSION) does not match tag (${GITHUB_REF_NAME})"; exit 1
           fi
 
-      - name: Compilar APK firmado y edición Platform
+      - name: Build APKs
         if: steps.check.outputs.skip != 'true'
         env:
           STRADAOS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           STRADAOS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           STRADAOS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew --no-daemon assembleRelease assemblePlatform
+        run: |
+          if [ "${{ steps.sign.outputs.has_key }}" = "true" ]; then
+            ./gradlew --no-daemon assembleRelease assemblePlatform
+          else
+            ./gradlew --no-daemon assemblePlatform
+          fi
 
-      - name: Notas de la versión
+      - name: Stage release artifacts & notes
         if: steps.check.outputs.skip != 'true'
         run: |
-          F="changelogs/$VERSION.md"
-          if [ -f "$F" ]; then cp "$F" "$RUNNER_TEMP/notes.md"; else echo "Mejoras y correcciones." > "$RUNNER_TEMP/notes.md"; fi
+          mkdir -p "$RUNNER_TEMP/dist"
+          cp app/build/outputs/apk/platform/StradaOS-*-platform.apk "$RUNNER_TEMP/dist/"
+          if [ "${{ steps.sign.outputs.has_key }}" = "true" ]; then
+            cp app/build/outputs/apk/release/StradaOS-*.apk "$RUNNER_TEMP/dist/"
+          fi
           {
+            echo "## StradaOS $VERSION — Embedded Maps Edition"
             echo ""
-            echo "---"
-            echo "**Cómo instalar:** descarga \`StradaOS-$VERSION.apk\`, cópialo a una memoria USB, pásalo a la memoria interna de la pantalla e instálalo. Guía completa: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY#-instalación"
-            echo ""
-            echo "**How to install:** download \`StradaOS-$VERSION.apk\`, copy it to a USB stick, move it to the screen's internal storage and install it. Full guide: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY#-instalación"
-          } >> "$RUNNER_TEMP/notes.md"
+            echo "### Downloads"
+            echo "- **\`StradaOS-$VERSION-platform.apk\`** — **CarPlay AI Boxes & AOSP-testkey head units (\`UID 1000\`)**: works out of the box with live embedded Google Maps inside the home card."
+            if [ "${{ steps.sign.outputs.has_key }}" = "true" ]; then
+              echo "- **\`StradaOS-$VERSION.apk\`** — **Standard Android head units, tablets & phones**: activate the in-card engine via Wireless ADB, Root, or Shizuku in *Settings → Map & weather*."
+            fi
+          } > "$RUNNER_TEMP/notes.md"
 
-      - name: Crear el Release
+      - name: Create GitHub Release
         if: steps.check.outputs.skip != 'true'
         uses: softprops/action-gh-release@v2
         with:
@@ -89,21 +103,17 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: StradaOS ${{ env.VERSION }}
           body_path: ${{ runner.temp }}/notes.md
-          files: |
-            app/build/outputs/apk/release/StradaOS-*.apk
-            app/build/outputs/apk/platform/StradaOS-*-platform.apk
+          files: ${{ runner.temp }}/dist/*.apk
 
-      - name: Actualizar update.json (aviso dentro de la app)
-        if: steps.check.outputs.skip != 'true'
+      - name: Update update.json
+        if: steps.check.outputs.skip != 'true' && steps.sign.outputs.has_key == 'true'
         run: |
           REPO_URL="https://github.com/${GITHUB_REPOSITORY}"
-          jq -n --arg v "$VERSION" --rawfile n "changelogs/$VERSION.md" \
+          NOTES_TEXT=$(cat "$RUNNER_TEMP/notes.md")
+          jq -n --arg v "$VERSION" --arg n "$NOTES_TEXT" \
                 --arg url "$REPO_URL/releases/tag/$TAG" \
                 --arg apk "$REPO_URL/releases/download/$TAG/StradaOS-$VERSION.apk" \
-                --arg donate "$(jq -r '.donate_url // empty' update.json 2>/dev/null)" \
-                '{version:$v, notes:$n, url:$url, apk:$apk} + (if $donate != "" then {donate_url:$donate} else {} end)' > "$RUNNER_TEMP/update.json" \
-            || jq -n --arg v "$VERSION" --arg url "$REPO_URL/releases/tag/$TAG" --arg apk "$REPO_URL/releases/download/$TAG/StradaOS-$VERSION.apk" \
-                '{version:$v, notes:"", url:$url, apk:$apk}' > "$RUNNER_TEMP/update.json"
+                '{version:$v, notes:$n, url:$url, apk:$apk}' > "$RUNNER_TEMP/update.json"
           git fetch origin main
           git checkout -B main origin/main
           cp "$RUNNER_TEMP/update.json" update.json
@@ -112,12 +122,3 @@ jobs:
           git add update.json
           git diff --cached --quiet || git commit -m "update.json → $VERSION"
           git push origin main
-
-      - name: Refrescar la copia de jsDelivr (las pantallas con Android 4.x la usan)
-        if: steps.check.outputs.skip != 'true'
-        run: |
-          for i in 1 2 3; do
-            curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/update.json" && break || sleep 20
-          done
-          sleep 15
-          curl -fsS "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/update.json" | jq -r .version || true
