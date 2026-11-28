@@ -1971,3 +1971,54 @@ Próximos mantenimientos	Upcoming maintenance
 Los mantenimientos van del otro lado.	Maintenance goes on the other side.
 A un costado o abajo de todo.	On one side or along the bottom.
 Está oculta en Barra de apps → Diseño de la barra.	It's hidden in App bar → Bar layout.
+
+# panel de app en vivo en la tarjeta (Google Maps / CarBox VirtualDisplay)
+Modo de la tarjeta	Card mode
+Mapa de StradaOS	StradaOS map
+App en tarjeta	App in card
+App en tarjeta: muestra Google Maps, Waze, Spotify o cualquier app en vivo dentro del inicio	App in card: runs Google Maps, Waze, Spotify or any live app inside the home card
+App en la tarjeta	App in card
+Google Maps por defecto; toca para elegir Waze, Spotify, YouTube u otra	Google Maps by default; tap to choose Waze, Spotify, YouTube or another app
+¿Qué app mostrar en la tarjeta?	Which app should appear in the card?
+↺  Automático (Google Maps)	↺  Automatic (Google Maps)
+Escala de la app en tarjeta	In-card app scale
+Compacta reduce las barras de Google Maps para ver más mapa	Compact shrinks Google Maps bars so you see more of the road
+Compacta	Compact
+Motor de app en tarjeta	In-card app engine
+Toca para activar por ADB inalámbrico / Root o revisar el estado	Tap to activate via Wireless ADB / Root or check status
+Requiere Android 8.0 o superior	Requires Android 8.0 or newer
+Activo · Sistema (UID 1000)	Active · System (UID 1000)
+Activo · Puente ADB/Shell	Active · ADB/Shell bridge
+Sin activar · Usando mapa de StradaOS	Inactive · Using StradaOS map
+Sin app disponible	No app available
+Elige una app para la tarjeta	Choose an app for the card
+Toca el botón de apps arriba a la derecha	Tap the apps button at the top right
+Abriendo {}…	Opening {}…
+Toca para volver a lanzar si tarda	Tap to relaunch if it takes too long
+No se pudo crear la pantalla virtual	Couldn't create virtual display
+Revisa el estado del motor en Ajustes → Mapa y clima	Check the engine status in Settings → Map & weather
+No se pudo abrir en la tarjeta (revisa permisos del panel)	Couldn't launch in card (check panel permissions)
+Cambiar app de la tarjeta	Change card app
+Recargar app	Reload app
+Abrir en pantalla completa	Open in fullscreen
+Volver al mapa de StradaOS	Switch back to StradaOS map
+Estado y conexión del panel	Panel status & connection
+Para mostrar Google Maps u otra app en vivo dentro de la tarjeta y pasarle tus toques, Android exige permisos de pantalla virtual:\n\n• AI Boxes y radios con firma AOSP (como CarBox): instala la edición «StradaOS-platform.apk» y funciona directo (UID 1000), sin configurar nada.\n• Radios y tabletas normales (Android 8+): activa «Depuración inalámbrica» (puerto TCP 5555 u otro) o usa acceso Root / ADB una vez por encendido.	To run Google Maps or another live app inside the card and forward touches, Android requires virtual display privileges:\n\n• AI Boxes & AOSP-signed head units (like CarBox): install "StradaOS-platform.apk" and it works out of the box (UID 1000) with zero setup.\n• Standard head units & tablets (Android 8+): enable "Wireless debugging" (TCP port 5555 or custom) or use Root / ADB once per boot.
+Puerto TCP de ADB local (por defecto 5555)	Local ADB TCP port (default 5555)
+Conectar ADB	Connect ADB
+Conectando con ADB local…	Connecting to local ADB…
+Probar Root / Comando	Try Root / Command
+Activar por Root o PC / Shizuku	Activate via Root or PC / Shizuku
+Si tu pantalla tiene Root (Magisk / SuperSU), toca «Activar con Root».\n\nSi usas una computadora con ADB o una terminal con Shizuku (aShell / LADB), ejecuta una sola vez:	If your unit has Root (Magisk / SuperSU), tap "Activate with Root".\n\nIf using a computer with ADB or a Shizuku terminal (aShell / LADB), run once:
+Activar con Root	Activate with Root
+Copiar comando	Copy command
+Comando copiado al portapapeles	Command copied to clipboard
+Puente activado con acceso root	Bridge activated with root access
+Este equipo no concedió acceso root (prueba con ADB inalámbrico)	Root access was not granted on this device (try Wireless ADB)
+No se encontró acceso root en esta pantalla	No root access found on this screen
+Puente ADB conectado correctamente	ADB bridge connected successfully
+ADB aceptó la orden pero el servicio no respondió	ADB accepted the command but the service didn't respond
+Error al conectar con ADB local	Error connecting to local ADB
+ADB cerró la conexión (¿autorizaste la ventana de depuración?)	ADB closed the connection (did you allow the USB/Wireless debugging prompt?)
+No hay ADB activo en 127.0.0.1:{}. Activa «Depuración inalámbrica» o ejecuta «adb tcpip 5555» una vez.	No ADB listening on 127.0.0.1:{}. Enable "Wireless debugging" or run "adb tcpip 5555" once.
+No se pudo conectar por ADB	Couldn't connect via ADB

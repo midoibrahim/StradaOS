@@ -463,6 +463,7 @@ public class Main extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (appPanel != null) { appPanel.release(); appPanel = null; }
         removeWelcome();
         try { if (welcomeVoice != null) welcomeVoice.shutdown(); } catch (Throwable ignored) { }
         try { getContentResolver().unregisterContentObserver(brightObs); } catch (Throwable ignored) { }
@@ -494,6 +495,7 @@ public class Main extends Activity {
     protected void onResume() {
         super.onResume();
         if (videoCard != null) videoCard.onResume();
+        if (appPanel != null) appPanel.onHostResume();
         Obd.addListener(obdWatch);
         try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
         if (homeFixing && SDK < 29) h.postDelayed(new Runnable() { public void run() { homeResult(); } }, 700);
@@ -672,6 +674,7 @@ public class Main extends Activity {
     protected void onPause() {
         super.onPause();
         if (videoCard != null) videoCard.onPause();
+        if (appPanel != null) appPanel.onHostPause();
         Obd.removeListener(obdWatch);
         if (obdDlg != null) obdDlg.stopDiscovery();
         h.removeCallbacks(idleRun);
@@ -1041,6 +1044,21 @@ public class Main extends Activity {
                 else if (v.startsWith("mapa-zoom:")) { if (liveMap != null) liveMap.setZoom(Integer.parseInt(v.substring(10))); }
                 else if ("mapa-buscar".equals(v)) pickMapFile();
                 else if ("mapa-diag".equals(v)) showMapDiag();
+                else if (v.startsWith("panel-modo:")) {
+                    prefs.edit().putString("map_mode", "embedded".equals(v.substring(11)) ? "embedded" : "strada").apply();
+                    rebuild();
+                }
+                else if (v.startsWith("panel-app:")) {
+                    String pk = v.substring(10);
+                    if (pk.length() == 0) prefs.edit().remove("panel_app").apply();
+                    else prefs.edit().putString("panel_app", pk).apply();
+                    if (appPanel != null) appPanel.reloadApp(true); else rebuild();
+                }
+                else if (v.startsWith("panel-dpi:")) {
+                    prefs.edit().putInt("panel_dpi_scale", Integer.parseInt(v.substring(10))).apply();
+                    rebuild();
+                }
+                else if ("panel-diag".equals(v)) showPanelSetupDialog();
                 else if (v.startsWith("mapa-nombres:")) {
                     // registro (StradaMapas) con el nombre que la lista de descargas le da a cada archivo de una carpeta
                     final String folder = v.substring(13);
@@ -2945,12 +2963,20 @@ public class Main extends Activity {
     private CenterPager centerPager;
     /** Carbono: la caja del reproductor y el clima flotantes (se esconde en el video y al explorar el mapa). */
     private FrameLayout carbOvLive;
+    /** Panel de app en vivo (Google Maps, Waze, Spotify…) incrustado dentro de la tarjeta del inicio. */
+    private AppPanelView appPanel;
+
+    private boolean wantEmbeddedPanel() {
+        return SDK >= 26 && "embedded".equals(prefs.getString("map_mode", "embedded")) && PanelShellBridge.canEmbed(this);
+    }
 
     private void buildAaCard() {
         if (videoBig != null) { ((ViewGroup) videoBig.getParent()).removeView(videoBig); videoBig = null; videoHome = null; }
         if (videoCard != null) { videoCard.release(); videoCard = null; }
+        if (appPanel != null) { appPanel.release(); appPanel = null; }
         centerPager = null;
         carbOvLive = null;
+        faroPillTv = null; faroPillIc = null; cdCityTv = null;
         LiveMapView.speedSrc = new LiveMapView.Speed() { public float kmh() { return currentKmh(); } };
         if (!showMap) {
             liveMap = null; navHud = null; navTurnIc = null; navDistTv = null; navStepTv = null;
@@ -2994,6 +3020,26 @@ public class Main extends Activity {
             centerPager.addPage(vp);
             }
         }
+        if (wantEmbeddedPanel()) {
+            liveMap = null;
+            appPanel = new AppPanelView(this, s, 20 * s, prefs, new AppPanelView.Host() {
+                public void onPickPanelApp() { pickPanelApp(); }
+                public void onPanelMenu() { openPanelQuickMenu(); }
+                public void onFlipToVideo() { if (centerPager != null) centerPager.flip(1); }
+                public void onOpenFullscreen(ComponentName cn) {
+                    if (cn != null && launchComponent(cn)) markUsed(cn.getPackageName());
+                }
+                public String defaultPanelPkg() {
+                    String p = firstInstalled(NAV_PKGS);
+                    return p != null ? p : "com.google.android.apps.maps";
+                }
+            }, carousel);
+            card.addView(appPanel, new FrameLayout.LayoutParams(-1, -1));
+            seedLastLocation();
+            buildAaCardRest(card);
+            startCenterPager();
+            return;
+        }
         // fondo decorativo mientras no hay GPS; encima, el mapa en vivo (Faro: sin dibujo de relleno, el área queda limpia)
         if (!(premium && Prem.faroFam())) card.addView(new MapView(this, s, 20 * s), new FrameLayout.LayoutParams(-1, -1));
         if (!prefs.getBoolean("map_live", true)) { liveMap = null; seedLastLocation(); buildAaCardRest(card); startCenterPager(); return; }
@@ -3005,11 +3051,11 @@ public class Main extends Activity {
         // Cobalto: el mapa se difumina hasta donde empieza el reproductor (abajo, hacia las tarjetas, en vertical)
         if (premium && Prem.cob() && !mapOnly && premBg != null) liveMap.setFade(vertical ? 2 : 1, (vertical ? 150 : Math.max(260, mapW * 0.5f)) * s);
         liveMap.setVisibility(premium && Prem.faroFam() ? View.VISIBLE : View.INVISIBLE);
-        // 2.35: tocar el mapa entra a «Explorar» (antes cambiaba el zoom); mantener presionado: con la navegación
-        // integrada, «Navegar hasta aquí» al punto tocado (también explorando); si no, el diagnóstico de siempre
+        // 2.35: tocar el mapa entra a «Explorar» (antes cambiaba el zoom); mantener presionado: «Navegar hasta aquí»
+        // (en el mapa integrado o enviando el punto a Google Maps / app elegida); si no hay coordenadas, el diagnóstico
         liveMap.setOnLongClickListener(new View.OnLongClickListener() {
             public boolean onLongClick(View v) {
-                double[] p = "internal".equals(prefs.getString("nav_app", null)) && liveMap != null ? liveMap.pressedLatLon() : null;
+                double[] p = liveMap != null ? liveMap.pressedLatLon() : null;
                 if (p != null) askNavHere(p[0], p[1]);
                 else showMapDiag();
                 return true;
@@ -3030,6 +3076,7 @@ public class Main extends Activity {
         centerPager.setListener(new CenterPager.Listener() { public void onPage(int p) {
             prefs.edit().putInt("center_page", p).apply();
             if (videoCard != null && videoBig == null) videoCard.setActive(p == 1);
+            if (appPanel != null) appPanel.setPageActive(p == 0);
             if (p == 1 && liveMap != null) liveMap.follow();
             applyCenterOverlays();
             ckOnPage(p);
@@ -3063,7 +3110,11 @@ public class Main extends Activity {
 
     private void buildAaCardRest(FrameLayout card) {
         final boolean faroT = premium && Prem.faroFam();
-        if (faroT && Prem.cockpit()) buildCockpitMapTop(card);
+        final boolean embedded = appPanel != null;
+        if (embedded) {
+            mapTagTv = null; navSearchBtn = null; mapTagBox = null;
+            navHud = null; navTurnIc = null; navDistTv = null; navStepTv = null; navEtaTv = null;
+        } else if (faroT && Prem.cockpit()) buildCockpitMapTop(card);
         else if (faroT && Prem.cards()) buildCardsMapTop(card);
         else if (faroT) buildFaroMapTop(card);
         else {
@@ -3104,6 +3155,7 @@ public class Main extends Activity {
         placeWrap(card, topRow, 16, 16);
         }
 
+        if (!embedded) {
         LinearLayout hud = new LinearLayout(this);
         hud.setOrientation(LinearLayout.HORIZONTAL);
         hud.setGravity(Gravity.CENTER_VERTICAL);
@@ -3152,6 +3204,7 @@ public class Main extends Activity {
         });
         navHud = hud;
         place(card, hud, 12, 12, mapW - 24, 72);
+        }
 
         // 2.18: qué botones de conexión se ven (Reinaldo, MIGSGx #12). Con uno o ninguno, el clima usa el espacio libre.
         String cm = prefs.getString("conn_buttons", "both");
@@ -3175,7 +3228,7 @@ public class Main extends Activity {
         boolean nbLeft = "left".equals(nbSide) || ("auto".equals(nbSide) && playerLeft);
         final View navBtn = circleIcon("map", nb, nb / 2, (CARD & 0x00FFFFFF) | 0xEB000000);
         place(card, navBtn, nbLeft ? 12 + insL : mapW - 12 - nb - insR, panelY - 12 - nb, nb, nb);
-        if (nbSize == 3 || faroT) navBtn.setVisibility(View.GONE);   // Faro: el buscador de arriba abre la navegación
+        if (nbSize == 3 || faroT || embedded) navBtn.setVisibility(View.GONE);   // Faro / Panel: la tarjeta lleva su propio control
         // 2.20 (Daniel): mini velocímetro sobre el mapa cuando la tarjeta del vehículo está oculta
         mapGauge = null;
         ctlTopEdge = 0; ctlBottomEdge = 9999;
@@ -3222,6 +3275,9 @@ public class Main extends Activity {
         }
         ctlTopEdge = 0; ctlBottomEdge = 9999;
 
+        if (embedded) {
+            navLaneBox = null; navLaneView = null; speedSignTv = null; camBadgeTv = null;
+        } else {
         FrameLayout laneBox = new FrameLayout(this);
         laneBox.setBackground(round((CARD & 0x00FFFFFF) | 0xEB000000, 10));
         laneBox.setPadding((int) (6 * s), (int) (4 * s), (int) (6 * s), (int) (4 * s));
@@ -3247,6 +3303,7 @@ public class Main extends Activity {
         placeWrap(card, camBadgeTv, gaugeTopLeft ? Math.max(12, mapW - 108) : 12, 144);
 
         updateNavHud();
+        }
         navBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { openNavApp(); }
         });
@@ -3699,7 +3756,9 @@ public class Main extends Activity {
             + " · ubicación por red: " + (netOn ? "encendida" : "apagada")
             + "\nÚltima señal: " + (ago < 0 ? "ninguna desde que abrió StradaOS" : ago < 120 ? "hace " + ago + " s" : "hace " + (ago / 60) + " min")
             + (gpsStartAt > 0 ? "\nBuscando desde hace " + ((SystemClock.elapsedRealtime() - gpsStartAt) / 60000) + " min" : "");
-        return I18n.lines(head + "\n\n" + (liveMap != null ? liveMap.diag() : "Mapa en vivo apagado"));
+        String mapBody = appPanel != null ? appPanel.diag() : (liveMap != null ? liveMap.diag() : "Mapa en vivo apagado");
+        if (appPanel == null && SDK >= 26) mapBody += "\n\nPanel de app: " + PanelShellBridge.statusSummary(this);
+        return I18n.lines(head + "\n\n" + mapBody);
     }
 
     private void showMapDiag() {
@@ -3707,8 +3766,8 @@ public class Main extends Activity {
     }
 
     /**
-     * Toque largo en el mapa con la navegación integrada: alfiler en el punto y «Navegar hasta aquí» (solo Navegar y
-     * Cancelar; las paradas siguen en el botón del navegador y el diagnóstico en Ajustes → Mapa).
+     * Toque largo en el mapa: alfiler en el punto y «Navegar hasta aquí» (con navegación integrada o enviando las
+     * coordenadas directo a Google Maps / Waze / app de navegación elegida).
      */
     private void askNavHere(double lat, double lon) {
         final Nav.Place p = Nav.pointPlace(lat, lon);
@@ -3731,7 +3790,10 @@ public class Main extends Activity {
         });
         AlertDialog d = new TB(this, dlg()).setTitle("Navegar hasta aquí").setView(where)
             .setPositiveButton("Navegar", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface di, int w) { startInternalNav(p); }
+                public void onClick(DialogInterface di, int w) {
+                    if ("internal".equals(prefs.getString("nav_app", null)) && appPanel == null) startInternalNav(p);
+                    else if (!navigateExternalOrPanel(p, true)) startInternalNav(p);
+                }
             })
             .setNegativeButton("Cancelar", null)
             .create();
@@ -4435,9 +4497,23 @@ public class Main extends Activity {
         return Prem.known(id) && (Prem.free(id) || debugUnlock() || Lic.has(this, id));
     }
 
-    /** StradaOS Prueba aplica los temas sin código, salvo que se quiera probar el desbloqueo como en la versión normal. */
+    private Boolean platformBuild;
+
+    /** true cuando este APK corresponde a la variante platform (versionName terminado en "-platform"). */
+    private boolean isPlatformBuild() {
+        if (platformBuild != null) return platformBuild.booleanValue();
+        boolean res = false;
+        try {
+            String vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            res = vn != null && vn.endsWith("-platform");
+        } catch (Throwable ignored) { }
+        platformBuild = Boolean.valueOf(res);
+        return res;
+    }
+
+    /** StradaOS Prueba (y la edición platform) aplica los temas sin código, salvo que se quiera probar el desbloqueo como en la versión normal. */
     private boolean debugUnlock() {
-        return getPackageName().endsWith(".debug") && !prefs.getBoolean("lic_test", false);
+        return (getPackageName().endsWith(".debug") || isPlatformBuild()) && !prefs.getBoolean("lic_test", false);
     }
 
     /** Tarjeta translúcida con un borde fino de luz. */
@@ -5733,6 +5809,7 @@ public class Main extends Activity {
     private void applyCardsInset(float v, boolean fin) {
         cdInsetNow = v;
         if (liveMap != null) liveMap.setLeftInset(v * s);
+        if (appPanel != null) appPanel.setLeftInset(v * s, fin);
         if (cdMapShadow != null) cdMapShadow.setInset(v * s);
         for (View x : cdMapShift) x.setTranslationX(v * s);
         for (View x : cdMapShiftHalf) x.setTranslationX(v * s / 2);
@@ -8249,7 +8326,8 @@ public class Main extends Activity {
             if (prefs.getBoolean("map_live", true)) openNavSearch();
             return;
         }
-        startInternalNav(p);
+        if ("internal".equals(prefs.getString("nav_app", null)) && appPanel == null) startInternalNav(p);
+        else if (!navigateExternalOrPanel(p, true)) startInternalNav(p);
     }
 
 
@@ -8378,9 +8456,243 @@ public class Main extends Activity {
         "com.maxrave.simpmusic", "com.maxmpz.audioplayer", "org.videolan.vlc", "deezer.android.app", "com.amazon.mp3",
         "com.apple.android.music", "com.soundcloud.android", "com.google.android.youtube", "com.aspiro.tidal", "com.zionhuang.music",
         "it.vfsfitvnm.vimusic", "app.vitune.android", "com.kapp.youtube.final"};
-    static final String[] NAV_PKGS = {"com.waze", "com.google.android.apps.maps", "com.google.android.apps.mapslite", "com.sygic.aura",
+    static final String[] NAV_PKGS = {"com.google.android.apps.maps", "com.waze", "com.google.android.apps.mapslite", "com.sygic.aura",
         "net.osmand", "net.osmand.plus", "app.organicmaps", "com.mapswithme.maps.pro", "com.here.app.maps", "ru.yandex.yandexnavi",
         "com.huawei.maps.app", "cz.seznam.mapy", "com.tomtom.gplay.navapp", "com.navitel", "com.magicearth.app"};
+
+    private static boolean isNavPkg(String pkg) {
+        if (pkg == null) return false;
+        for (int i = 0; i < NAV_PKGS.length; i++) if (NAV_PKGS[i].equals(pkg)) return true;
+        return false;
+    }
+
+    /**
+     * Envía un destino con coordenadas directo a Google Maps (google.navigation:), Waze o cualquier app compatible con
+     * geo:. Si el panel incrustado muestra una app de navegación y {@code allowPanel} es true, la ruta arranca dentro
+     * de la tarjeta del inicio.
+     */
+    private boolean navigateExternalOrPanel(Nav.Place dest, boolean allowPanel) {
+        if (dest == null || Double.isNaN(dest.lat) || Double.isNaN(dest.lon)) return false;
+        String pkg = null;
+        if (allowPanel && appPanel != null && isNavPkg(appPanel.currentPackage())) {
+            pkg = appPanel.currentPackage();
+        }
+        if (pkg == null) {
+            String navPref = prefs.getString("nav_app", null);
+            if (navPref != null && !"internal".equals(navPref)) {
+                ComponentName cn = ComponentName.unflattenFromString(navPref);
+                pkg = cn != null ? cn.getPackageName() : navPref;
+            }
+        }
+        if (pkg == null) pkg = firstInstalled(NAV_PKGS);
+
+        Intent navIt = buildDeepNavIntent(dest, pkg);
+        if (allowPanel && appPanel != null && pkg != null && pkg.equals(appPanel.currentPackage())) {
+            if (appPanel.launchNavigationIntent(navIt)) {
+                Nav.saveRecent(this, dest);
+                return true;
+            }
+        }
+        try {
+            startActivity(navIt);
+            if (pkg != null) markUsed(pkg);
+            Nav.saveRecent(this, dest);
+            return true;
+        } catch (Throwable ignored) { }
+
+        try {
+            String q = String.format(Locale.US, "%.6f,%.6f", dest.lat, dest.lon)
+                + (dest.name != null && dest.name.length() > 0 ? "(" + Uri.encode(dest.name) + ")" : "");
+            Intent geo = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + q));
+            geo.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(geo);
+            Nav.saveRecent(this, dest);
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static Intent buildDeepNavIntent(Nav.Place dest, String pkg) {
+        Uri uri;
+        if ("com.google.android.apps.maps".equals(pkg) || "com.google.android.apps.mapslite".equals(pkg)) {
+            uri = Uri.parse(String.format(Locale.US, "google.navigation:q=%.6f,%.6f&mode=d", dest.lat, dest.lon));
+        } else if ("com.waze".equals(pkg)) {
+            uri = Uri.parse(String.format(Locale.US, "https://waze.com/ul?ll=%.6f,%.6f&navigate=yes", dest.lat, dest.lon));
+        } else {
+            String q = String.format(Locale.US, "%.6f,%.6f", dest.lat, dest.lon)
+                + (dest.name != null && dest.name.length() > 0 ? "(" + Uri.encode(dest.name) + ")" : "");
+            uri = Uri.parse("geo:0,0?q=" + q);
+        }
+        Intent it = new Intent(Intent.ACTION_VIEW, uri);
+        if (pkg != null && pkg.length() > 0) it.setPackage(pkg);
+        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return it;
+    }
+
+    private String panelAppLabel() {
+        String c = prefs.getString("panel_app", null);
+        if (c != null && c.length() > 0) return labelOf(c);
+        String def = firstInstalled(NAV_PKGS);
+        return def != null ? I18n.t("Automático") + " · " + labelOf(def) : "Google Maps";
+    }
+
+    private void pickPanelApp() {
+        List<String[]> extra = new ArrayList<String[]>();
+        extra.add(new String[]{"auto", "↺  Automático (Google Maps)", "restart_alt"});
+        String[] pin = new String[NAV_PKGS.length + MUSIC_PKGS.length];
+        System.arraycopy(NAV_PKGS, 0, pin, 0, NAV_PKGS.length);
+        System.arraycopy(MUSIC_PKGS, 0, pin, NAV_PKGS.length, MUSIC_PKGS.length);
+        pickApp("¿Qué app mostrar en la tarjeta?", extra, pin, true, new TargetCb() {
+            public void on(String target) {
+                if ("auto".equals(target)) {
+                    prefs.edit().remove("panel_app").apply();
+                    toast("Restablecido");
+                } else {
+                    String comp = target.startsWith("app:") ? target.substring(4) : target;
+                    prefs.edit().putString("panel_app", comp).apply();
+                    toast("Guardado: " + labelOf(comp));
+                }
+                if (appPanel != null) appPanel.reloadApp(true);
+                else rebuild();
+                if (settingsView != null) showSettings(settingsCat);
+            }
+        });
+    }
+
+    private void openPanelQuickMenu() {
+        final List<String> labels = new ArrayList<String>();
+        final List<Runnable> acts = new ArrayList<Runnable>();
+        labels.add(I18n.t("Cambiar app de la tarjeta"));
+        acts.add(new Runnable() { public void run() { pickPanelApp(); } });
+        labels.add(I18n.t("Recargar app"));
+        acts.add(new Runnable() { public void run() { if (appPanel != null) appPanel.reloadApp(true); } });
+        labels.add(I18n.t("Abrir en pantalla completa"));
+        acts.add(new Runnable() { public void run() {
+            if (appPanel != null && appPanel.currentComponent() != null) launchComponent(appPanel.currentComponent());
+        }});
+        labels.add(I18n.t("Volver al mapa de StradaOS"));
+        acts.add(new Runnable() { public void run() {
+            prefs.edit().putString("map_mode", "strada").apply();
+            rebuild();
+        }});
+        labels.add(I18n.t("Estado y conexión del panel"));
+        acts.add(new Runnable() { public void run() { showPanelSetupDialog(); } });
+        new TB(this, dlg()).raw()
+            .setTitle(panelAppLabel())
+            .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    if (w >= 0 && w < acts.size()) acts.get(w).run();
+                }
+            })
+            .setNegativeButton(I18n.t("Cerrar"), null)
+            .show();
+    }
+
+    private void showPanelSetupDialog() {
+        if (SDK < 26) {
+            toast("Requiere Android 8.0 o superior");
+            return;
+        }
+        final int port = prefs.getInt("panel_adb_port", 5555);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (20 * s);
+        box.setPadding(pad, (int) (10 * s), pad, (int) (8 * s));
+
+        TextView st = tv("", 14, PanelShellBridge.canEmbed(this) ? 0xFF3DDC84 : RED, true);
+        st.setText(PanelShellBridge.statusSummary(this));
+        multiLine(st);
+        box.addView(st);
+
+        TextView exp = tv("Para mostrar Google Maps u otra app en vivo dentro de la tarjeta y pasarle tus toques, Android exige permisos de pantalla virtual:\n\n"
+            + "• AI Boxes y radios con firma AOSP (como CarBox): instala la edición «StradaOS-platform.apk» y funciona directo (UID 1000), sin configurar nada.\n"
+            + "• Radios y tabletas normales (Android 8+): activa «Depuración inalámbrica» (puerto TCP 5555 u otro) o usa acceso Root / ADB una vez por encendido.", 13, SOFT, false);
+        multiLine(exp);
+        exp.setPadding(0, (int) (10 * s), 0, (int) (10 * s));
+        box.addView(exp);
+
+        TextView portLbl = tv("Puerto TCP de ADB local (por defecto 5555)", 12, MUTED, true);
+        box.addView(portLbl);
+        final android.widget.EditText portEt = field();
+        portEt.setSingleLine(true);
+        portEt.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        portEt.setText(String.valueOf(port));
+        box.addView(portEt, new LinearLayout.LayoutParams(-1, -2));
+
+        if (appPanel != null) {
+            TextView dg = tv("", 11, MUTED, false);
+            dg.setText(I18n.lines(appPanel.diag()));
+            multiLine(dg);
+            dg.setPadding(0, (int) (10 * s), 0, 0);
+            box.addView(dg);
+        }
+
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(box);
+
+        new TB(this, dlg()).wide()
+            .setTitle("Motor de app en tarjeta")
+            .setView(sv)
+            .setPositiveButton("Conectar ADB", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    int p = 5555;
+                    try { p = Integer.parseInt(portEt.getText().toString().trim()); } catch (Throwable ignored) { }
+                    if (p <= 0 || p > 65535) p = 5555;
+                    prefs.edit().putInt("panel_adb_port", p).apply();
+                    toast("Conectando con ADB local…");
+                    PanelShellBridge.connectViaLocalAdb(Main.this, p, new PanelShellBridge.ConnectCb() {
+                        public void onDone(boolean ok, String message) {
+                            toast(message);
+                            if (ok) {
+                                prefs.edit().putString("map_mode", "embedded").apply();
+                                rebuild();
+                            }
+                            if (settingsView != null) showSettings(settingsCat);
+                        }
+                    });
+                }
+            })
+            .setNeutralButton("Probar Root / Comando", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    showPanelRootOrCommandDialog();
+                }
+            })
+            .setNegativeButton("Cerrar", null)
+            .show();
+    }
+
+    private void showPanelRootOrCommandDialog() {
+        final String cmd = PanelShellBridge.adbPcCommand(this);
+        new TB(this, dlg()).wide()
+            .setTitle("Activar por Root o PC / Shizuku")
+            .setMessage(I18n.t("Si tu pantalla tiene Root (Magisk / SuperSU), toca «Activar con Root».\n\nSi usas una computadora con ADB o una terminal con Shizuku (aShell / LADB), ejecuta una sola vez:") + "\n\n" + cmd)
+            .setPositiveButton("Activar con Root", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    PanelShellBridge.connectViaRoot(Main.this, new PanelShellBridge.ConnectCb() {
+                        public void onDone(boolean ok, String message) {
+                            toast(message);
+                            if (ok) {
+                                prefs.edit().putString("map_mode", "embedded").apply();
+                                rebuild();
+                            }
+                            if (settingsView != null) showSettings(settingsCat);
+                        }
+                    });
+                }
+            })
+            .setNeutralButton("Copiar comando", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    try {
+                        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                        if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("adb", PanelShellBridge.manualStartCommand(Main.this)));
+                        toast("Comando copiado al portapapeles");
+                    } catch (Throwable ignored) { }
+                }
+            })
+            .setNegativeButton("Cerrar", null)
+            .show();
+    }
 
     private String firstInstalled(String[] pkgs) {
         for (String p : pkgs) if (getPackageManager().getLaunchIntentForPackage(p) != null) return p;
@@ -9093,7 +9405,9 @@ public class Main extends Activity {
             }
         });
         labels.add(I18n.t("Abrir en otra app"));
-        actions.add(new Runnable() { public void run() { openExternalNavApp(); } });
+        actions.add(new Runnable() { public void run() {
+            if (!navigateExternalOrPanel(curDest, false)) openExternalNavApp();
+        }});
         labels.add(I18n.t("Detener navegación"));
         actions.add(new Runnable() { public void run() { stopInternalNav(); } });
 
@@ -12112,6 +12426,29 @@ public class Main extends Activity {
             edit("city_manual", "Ciudad (vacío = automática por GPS)", ""));
         LinearLayout mo = section(body, "Mapa");
         LinearLayout ml = mo, nv = mo;
+        if (SDK >= 26) {
+            final boolean embMode = "embedded".equals(prefs.getString("map_mode", "embedded"));
+            segmented(mo, "Modo de la tarjeta", "App en tarjeta: muestra Google Maps, Waze, Spotify o cualquier app en vivo dentro del inicio",
+                new String[]{"Mapa de StradaOS", "App en tarjeta"}, embMode ? 1 : 0, new IntCb() { public void on(int i) {
+                    prefs.edit().putString("map_mode", i == 1 ? "embedded" : "strada").apply();
+                    rebuild();
+                    showSettings(settingsCat);
+                    if (i == 1 && !PanelShellBridge.canEmbed(Main.this)) showPanelSetupDialog();
+                }});
+            if (embMode) {
+                row(mo, "App en la tarjeta", "Google Maps por defecto; toca para elegir Waze, Spotify, YouTube u otra", panelAppLabel(),
+                    new Runnable() { public void run() { pickPanelApp(); } });
+                segmented(mo, "Escala de la app en tarjeta", "Compacta reduce las barras de Google Maps para ver más mapa",
+                    new String[]{"Compacta", "Normal", "Grande"}, Math.max(0, Math.min(2, prefs.getInt("panel_dpi_scale", 0))),
+                    new IntCb() { public void on(int i) {
+                        prefs.edit().putInt("panel_dpi_scale", i).apply();
+                        rebuild();
+                        showSettings(settingsCat);
+                    }});
+                row(mo, "Motor de app en tarjeta", "Toca para activar por ADB inalámbrico / Root o revisar el estado",
+                    PanelShellBridge.statusSummary(this), new Runnable() { public void run() { showPanelSetupDialog(); } });
+            }
+        }
         final boolean vid = "both".equals(prefs.getString("center_card", "map"));
         segmented(mo, "En la tarjeta del centro", "Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB", new String[]{"Mapa", "Mapa y video"}, vid ? 1 : 0,
             new IntCb() { public void on(int i) {

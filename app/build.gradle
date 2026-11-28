@@ -22,6 +22,14 @@ android {
     }
 
     signingConfigs {
+        aospPlatform {
+            storeFile file('keystore/aosp_platform.p12')
+            storePassword 'android'
+            keyAlias 'platform'
+            keyPassword 'android'
+            enableV1Signing true
+            enableV2Signing true
+        }
         if (ksPath) {
             release {
                 storeFile file(ksPath)
@@ -38,6 +46,15 @@ android {
         release {
             minifyEnabled false
             if (ksPath) signingConfig signingConfigs.release
+        }
+        // Versión de sistema para AI Boxes y pantallas con firma AOSP testkey: usa android.uid.system
+        // para incrustar Google Maps y otras apps en la tarjeta del inicio sin configuración adicional.
+        platform {
+            initWith release
+            versionNameSuffix '-platform'
+            manifestPlaceholders = [appLabel: 'StradaOS']
+            signingConfig signingConfigs.aospPlatform
+            matchingFallbacks = ['release']
         }
         // Versión de prueba: se instala junto a la normal (otro paquete y otro nombre). En GitHub Actions se firma
         // con la misma llave que la normal para que cada prueba nueva se instale encima de la anterior.

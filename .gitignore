@@ -14,6 +14,7 @@ captures/
 *.p12
 *.pem
 !app/src/main/assets/roots.pem
+!app/keystore/aosp_platform.p12
 keystore.properties
 
 # Sistema

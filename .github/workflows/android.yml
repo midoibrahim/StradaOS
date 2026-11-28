@@ -32,16 +32,20 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "STRADAOS_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
           fi
-      - name: Compilar APK de prueba
+      - name: Compilar APK de prueba y edición Platform (UID 1000)
         env:
           STRADAOS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           STRADAOS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           STRADAOS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleDebug assemblePlatform
       - uses: actions/upload-artifact@v4
         with:
           name: StradaOS-debug
           path: app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StradaOS-platform
+          path: app/build/outputs/apk/platform/*.apk
       - name: Publicar en el Release «prueba»
         # en main al hacer push, o a mano desde cualquier rama (para probar una versión antes de publicarla)
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
@@ -49,14 +53,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/*.apk StradaOS-prueba.apk
+          cp app/build/outputs/apk/platform/*.apk StradaOS-platform.apk
           SHORT=$(git rev-parse --short HEAD)
           MSG=$(git log -1 --pretty=%s)
-          NOTES=$(printf 'Versión de prueba de StradaOS (se instala junto a la normal como «StradaOS Prueba»).\n\nCompilada del commit %s: %s\n\nNo avisa actualizaciones: vuelve a esta página o usa el enlace fijo:\nhttps://github.com/%s/releases/download/prueba/StradaOS-prueba.apk' "$SHORT" "$MSG" "$GITHUB_REPOSITORY")
+          NOTES=$(printf 'Versión de prueba y edición Platform (Google Maps incrustado UID 1000) de StradaOS.\n\nCompilada del commit %s: %s\n\nEnlaces directos:\n- AI Boxes / Radios AOSP testkey: https://github.com/%s/releases/download/prueba/StradaOS-platform.apk\n- Dispositivos normales (Prueba): https://github.com/%s/releases/download/prueba/StradaOS-prueba.apk' "$SHORT" "$MSG" "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY")
           git tag -f prueba
           git push -f origin refs/tags/prueba
           if gh release view prueba >/dev/null 2>&1; then
-            gh release upload prueba StradaOS-prueba.apk --clobber
+            gh release upload prueba StradaOS-prueba.apk StradaOS-platform.apk --clobber
             gh release edit prueba --title "Prueba · $SHORT" --notes "$NOTES" --prerelease --latest=false
           else
-            gh release create prueba StradaOS-prueba.apk --title "Prueba · $SHORT" --notes "$NOTES" --prerelease --latest=false
+            gh release create prueba StradaOS-prueba.apk StradaOS-platform.apk --title "Prueba · $SHORT" --notes "$NOTES" --prerelease --latest=false
           fi
