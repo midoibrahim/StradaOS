@@ -8478,7 +8478,7 @@ public class Main extends Activity {
 
     private void unlockDialog(final String id) {
         String du = Updates.donateUrl(this);
-        final String url = du.startsWith("https://ko-fi.com/") ? du : "https://ko-fi.com/stradaos";
+        final String url = du;   // el diálogo ya no se muestra (todos los temas son gratis); sin enlace a otro proyecto
         LinearLayout box = new LinearLayout(this);
         box.setGravity(Gravity.CENTER_VERTICAL);
         int pad = (int) (20 * s);
