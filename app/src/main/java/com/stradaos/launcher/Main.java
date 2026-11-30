@@ -6170,11 +6170,11 @@ public class Main extends Activity {
                     dragging = false;
                     if (vt != null) vt.recycle();
                     vt = VelocityTracker.obtain();
-                    vt.addMovement(e);
+                    trackRaw(vt, e);
                     return true;
                 }
                 if (vt == null) return false;
-                vt.addMovement(e);
+                trackRaw(vt, e);
                 if (a == MotionEvent.ACTION_MOVE) {
                     float dx = e.getRawX() - downRawX;
                     if (!dragging && Math.abs(dx) > SPLIT_SLOP * s) {
@@ -6193,8 +6193,11 @@ public class Main extends Activity {
                         else target = SPLIT_OPEN;
                     } else {
                         vt.computeCurrentVelocity(1000);
-                        // proyecta 150 ms hacia delante: un lanzamiento rápido salta al estado de ese lado
-                        float proj = cdInsetNow + vt.getXVelocity() * 0.15f / s;
+                        // solo un lanzamiento claro (> 600 unidades/s) mueve el punto de suelta, y como mucho medio recorrido;
+                        // si no, manda dónde quedó la franja (y un cancel nunca lanza)
+                        float vx = a == MotionEvent.ACTION_CANCEL ? 0f : vt.getXVelocity() / s;
+                        float proj = cdInsetNow;
+                        if (Math.abs(vx) > 600f) proj += Math.max(-cdInsetOpen / 2, Math.min(cdInsetOpen / 2, vx * 0.12f));
                         target = SPLIT_HIDDEN;
                         float best = Math.abs(proj);
                         for (int st = SPLIT_MINI; st <= SPLIT_OPEN; st++) {
@@ -6214,6 +6217,14 @@ public class Main extends Activity {
         });
     }
 
+
+    /** La franja se mueve con el dedo: las coordenadas locales casi no cambian y la velocidad salía errática (y el lanzamiento mandaba a «escondido»); se usan las de pantalla. */
+    private static void trackRaw(VelocityTracker vt, MotionEvent e) {
+        MotionEvent c = MotionEvent.obtain(e);
+        c.setLocation(e.getRawX(), e.getRawY());
+        vt.addMovement(c);
+        c.recycle();
+    }
 
     private void cardsVolume(int dir) {
         try {
