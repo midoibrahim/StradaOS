@@ -83,6 +83,10 @@ public class AppPanelView extends FrameLayout {
     private final TextView loadingTitle;
     private final TextView loadingSub;
     private final LinearLayout pill;
+    private final GradientDrawable viewportBg = new GradientDrawable();
+    private final GradientDrawable pillBg = new GradientDrawable();
+    private final java.util.ArrayList<PanelGlyph> glyphs = new java.util.ArrayList<PanelGlyph>();
+    private final boolean showVideoFlip;
 
     private Surface surface;
     private VirtualDisplay virtualDisplay;
@@ -99,18 +103,17 @@ public class AppPanelView extends FrameLayout {
     private ComponentName currentComp;
     private Intent pendingIntent;
 
-    public AppPanelView(final Context c, float scale, float radiusPx, SharedPreferences p, final Host hs, boolean showVideoFlip) {
+    public AppPanelView(final Context c, float scale, float radiusPx, SharedPreferences p, final Host hs, boolean showVideoFlip_) {
         super(c);
         s = scale;
         cornerPx = radiusPx;
         prefs = p;
         host = hs;
+        showVideoFlip = showVideoFlip_;
 
         viewport = new FrameLayout(c);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Main.LIGHT ? 0xFFEDEFF2 : 0xFF111318);
-        bg.setCornerRadius(cornerPx);
-        viewport.setBackground(bg);
+        viewportBg.setCornerRadius(cornerPx);
+        viewport.setBackground(viewportBg);
         if (Build.VERSION.SDK_INT >= 21) {
             viewport.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
@@ -127,9 +130,9 @@ public class AppPanelView extends FrameLayout {
         loadingBox.setOrientation(LinearLayout.VERTICAL);
         loadingBox.setGravity(Gravity.CENTER);
         loadingBox.setPadding(Math.round(24 * s), Math.round(24 * s), Math.round(24 * s), Math.round(24 * s));
-        loadingTitle = makeLabel(c, 15, Main.LIGHT ? 0xFF1C1E23 : 0xFFEDEEF1, true);
+        loadingTitle = makeLabel(c, 15, 0, true);
         loadingTitle.setGravity(Gravity.CENTER);
-        loadingSub = makeLabel(c, 12, Main.LIGHT ? 0xFF6B717D : 0xFF9AA1AE, false);
+        loadingSub = makeLabel(c, 12, 0, false);
         loadingSub.setGravity(Gravity.CENTER);
         loadingSub.setPadding(0, Math.round(6 * s), 0, 0);
         loadingBox.addView(loadingTitle, new LinearLayout.LayoutParams(-1, -2));
@@ -146,15 +149,12 @@ public class AppPanelView extends FrameLayout {
         pill = new LinearLayout(c);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        GradientDrawable pd = new GradientDrawable();
-        pd.setColor(Main.LIGHT ? 0xE6FFFFFF : 0xD916181D);
-        pd.setCornerRadius(16 * s);
-        pd.setStroke(Math.max(1, Math.round(s)), Main.LIGHT ? 0x1A000000 : 0x24FFFFFF);
-        pill.setBackground(pd);
+        pillBg.setCornerRadius(16 * s);
+        pill.setBackground(pillBg);
         int padH = Math.round(4 * s), padV = Math.round(2 * s);
         pill.setPadding(padH, padV, padH, padV);
 
-        int icColor = Main.LIGHT ? 0xFF1C1E23 : 0xFFEDEEF1;
+        int icColor = 0;   // el color real lo pone applyTheme()
         View backBtn = makePillIcon(c, PanelGlyph.BACK, icColor);
         backBtn.setOnClickListener(new OnClickListener() {
             public void onClick(View v) {
@@ -199,8 +199,29 @@ public class AppPanelView extends FrameLayout {
         plp.rightMargin = Math.round(10 * s);
         addView(pill, plp);
 
+        applyTheme();
         resolveTargetComponent();
         updateLoadingCopy(null);
+    }
+
+    /**
+     * Pone (o vuelve a poner) los colores del tema actual. Se llama al crear la vista y cada vez que el inicio se
+     * reconstruye y reutiliza este panel, para que el tema no quede fijo al momento de la creación.
+     */
+    public void applyTheme() {
+        boolean light = Main.LIGHT;
+        viewportBg.setColor(light ? 0xFFEDEFF2 : 0xFF111318);
+        loadingTitle.setTextColor(light ? 0xFF1C1E23 : 0xFFEDEEF1);
+        loadingSub.setTextColor(light ? 0xFF6B717D : 0xFF9AA1AE);
+        pillBg.setColor(light ? 0xE6FFFFFF : 0xD916181D);
+        pillBg.setStroke(Math.max(1, Math.round(s)), light ? 0x1A000000 : 0x24FFFFFF);
+        int ic = light ? 0xFF1C1E23 : 0xFFEDEEF1;
+        for (int i = 0; i < glyphs.size(); i++) glyphs.get(i).setColor(ic);
+    }
+
+    /** ¿Este panel sirve tal cual para una reconstrucción con esta escala y este botón de video? */
+    public boolean matches(float scale, boolean flip) {
+        return s == scale && showVideoFlip == flip;
     }
 
     private TextView makeLabel(Context c, float sp, int color, boolean bold) {
@@ -216,6 +237,7 @@ public class AppPanelView extends FrameLayout {
         PanelGlyph g = new PanelGlyph(c, kind, color, 1.7f * s);
         LayoutParams glp = new LayoutParams(Math.round(16 * s), Math.round(16 * s), Gravity.CENTER);
         b.addView(g, glp);
+        glyphs.add(g);
         return b;
     }
 
@@ -336,13 +358,18 @@ public class AppPanelView extends FrameLayout {
         if (Build.VERSION.SDK_INT < 26 || width <= 0 || height <= 0) return;
         releaseSurfaceOnly();
         surface = new Surface(st);
-        vdWidth = Math.max(160, width);
-        vdHeight = Math.max(120, height);
-        vdDpi = computePanelDpi();
+        int newW = Math.max(160, width);
+        int newH = Math.max(120, height);
+        int newDpi = computePanelDpi();
 
         if (virtualDisplay != null && displayId > 0) {
+            // El display sobrevive a las reconstrucciones del inicio: solo se le da la superficie nueva
+            // y se redimensiona una vez, y únicamente si el tamaño o el dpi cambiaron de verdad
             try {
-                virtualDisplay.resize(vdWidth, vdHeight, vdDpi);
+                if (Math.abs(newW - vdWidth) >= 4 || Math.abs(newH - vdHeight) >= 4 || newDpi != vdDpi) {
+                    vdWidth = newW; vdHeight = newH; vdDpi = newDpi;
+                    virtualDisplay.resize(vdWidth, vdHeight, vdDpi);
+                }
                 virtualDisplay.setSurface(surface);
                 maybeLaunchApp(false);
                 return;
@@ -350,6 +377,7 @@ public class AppPanelView extends FrameLayout {
                 releaseVirtualDisplay();
             }
         }
+        vdWidth = newW; vdHeight = newH; vdDpi = newDpi;
 
         DisplayManager dm = (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
         if (dm == null) return;
@@ -513,6 +541,16 @@ public class AppPanelView extends FrameLayout {
         displayId = -1;
     }
 
+    /** Deja el margen izquierdo en cero (al reutilizar el panel en otra tarjeta: el tema nuevo vuelve a fijar el suyo). */
+    public void resetLeftInset() {
+        leftInsetPx = 0;
+        LayoutParams lp = (LayoutParams) viewport.getLayoutParams();
+        if (lp != null && lp.leftMargin != 0) {
+            lp.leftMargin = 0;
+            viewport.setLayoutParams(lp);
+        }
+    }
+
     public void release() {
         h.removeCallbacks(launchRun);
         releaseSurfaceOnly();
@@ -540,6 +578,11 @@ public class AppPanelView extends FrameLayout {
             p.setStrokeWidth(Math.max(1.5f, strokePx));
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        void setColor(int color) {
+            p.setColor(color);
+            invalidate();
         }
 
         @Override

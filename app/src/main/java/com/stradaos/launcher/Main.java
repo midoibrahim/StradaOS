@@ -2973,7 +2973,13 @@ public class Main extends Activity {
     private void buildAaCard() {
         if (videoBig != null) { ((ViewGroup) videoBig.getParent()).removeView(videoBig); videoBig = null; videoHome = null; }
         if (videoCard != null) { videoCard.release(); videoCard = null; }
-        if (appPanel != null) { appPanel.release(); appPanel = null; }
+        // El panel de app (y su VirtualDisplay) sobrevive a las reconstrucciones para que Maps no se relance y
+        // conserve zoom y ruta: se suelta de la tarjeta vieja y se vuelve a montar en la nueva. Solo se libera si
+        // el modo del mapa ya no es el integrado (o en onDestroy).
+        if (appPanel != null) {
+            if (appPanel.getParent() != null) ((ViewGroup) appPanel.getParent()).removeView(appPanel);
+            if (!showMap || !wantEmbeddedPanel()) { appPanel.release(); appPanel = null; }
+        }
         centerPager = null;
         carbOvLive = null;
         faroPillTv = null; faroPillIc = null; cdCityTv = null;
@@ -3022,7 +3028,11 @@ public class Main extends Activity {
         }
         if (wantEmbeddedPanel()) {
             liveMap = null;
-            appPanel = new AppPanelView(this, s, 20 * s, prefs, new AppPanelView.Host() {
+            if (appPanel != null && !appPanel.matches(s, carousel)) { appPanel.release(); appPanel = null; }
+            if (appPanel != null) {
+                appPanel.applyTheme();
+                appPanel.resetLeftInset();
+            } else appPanel = new AppPanelView(this, s, 20 * s, prefs, new AppPanelView.Host() {
                 public void onPickPanelApp() { pickPanelApp(); }
                 public void onPanelMenu() { openPanelQuickMenu(); }
                 public void onFlipToVideo() { if (centerPager != null) centerPager.flip(1); }
