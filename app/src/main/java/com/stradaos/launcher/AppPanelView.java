@@ -89,14 +89,11 @@ public class AppPanelView extends FrameLayout {
     private final boolean showVideoFlip;
 
     private Surface surface;
-    // El display virtual y la app alojada viven en el proceso, no en la actividad: si Main se destruye y se vuelve a crear
-    // (sin que muera el proceso), el panel nuevo toma el mismo display con su superficie nueva y Maps no se relanza.
-    // Aquí solo hay números y el VirtualDisplay: ninguna vista ni superficie (esas se sueltan en detach()).
-    private static VirtualDisplay virtualDisplay;
-    private static int displayId = -1;
-    private static int vdWidth;
-    private static int vdHeight;
-    private static int vdDpi;
+    private VirtualDisplay virtualDisplay;
+    private int displayId = -1;
+    private int vdWidth;
+    private int vdHeight;
+    private int vdDpi;
     private float leftInsetPx, rightInsetPx;
     /** Mientras el reproductor se desliza, el display virtual no se redimensiona cuadro a cuadro: una sola vez al final. */
     private boolean deferResize;
@@ -107,10 +104,10 @@ public class AppPanelView extends FrameLayout {
         }
     };
     private boolean pageActive = true;
-    private static boolean launched;
+    private boolean launched;
     private long lastLaunchAt;
     private int frames;
-    private static int usedFlags;
+    private int usedFlags;
     private ComponentName currentComp;
     private Intent pendingIntent;
 
@@ -383,7 +380,6 @@ public class AppPanelView extends FrameLayout {
                     virtualDisplay.resize(vdWidth, vdHeight, vdDpi);
                 }
                 virtualDisplay.setSurface(surface);
-                if (launched && frames == 0) loadingBox.setVisibility(GONE);   // la app ya estaba abierta en ese display
                 maybeLaunchApp(false);
                 return;
             } catch (Throwable e) {
@@ -461,7 +457,6 @@ public class AppPanelView extends FrameLayout {
             if (currentComp != null) {
                 boolean ok = PanelShellBridge.launchComponentOnDisplay(getContext(), currentComp, displayId, launchClear);
                 if (!ok) {
-                    launched = false;   // no abrió (motor caído): se reintenta al volver a tener superficie o al tocar
                     loadingBox.setVisibility(VISIBLE);
                     loadingBox.setAlpha(1f);
                     updateLoadingCopy(I18n.t("No se pudo abrir en la tarjeta (revisa permisos del panel)"));
@@ -571,7 +566,6 @@ public class AppPanelView extends FrameLayout {
             virtualDisplay = null;
         }
         displayId = -1;
-        launched = false;
     }
 
     /** Deja el margen izquierdo en cero (al reutilizar el panel en otra tarjeta: el tema nuevo vuelve a fijar el suyo). */
@@ -593,27 +587,6 @@ public class AppPanelView extends FrameLayout {
         h.removeCallbacks(resizeRun);
         releaseSurfaceOnly();
         releaseVirtualDisplay();
-    }
-
-    /**
-     * La actividad se destruye pero el proceso sigue: se suelta la superficie y los callbacks, y el display virtual con
-     * la app alojada queda vivo para el panel de la actividad nueva. release() lo cierra de verdad.
-     */
-    public void detach() {
-        h.removeCallbacks(launchRun);
-        h.removeCallbacks(resizeRun);
-        releaseSurfaceOnly();
-    }
-
-    /** Cierra un display que quedó vivo de una actividad anterior (el modo del mapa ya no es el integrado). */
-    public static void releaseOrphan() {
-        if (displayId > 0) PanelShellBridge.clearDisplayCache(displayId);
-        if (virtualDisplay != null) {
-            try { virtualDisplay.release(); } catch (Throwable ignored) { }
-            virtualDisplay = null;
-        }
-        displayId = -1;
-        launched = false;
     }
 
     @Override
