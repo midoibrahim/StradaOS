@@ -32,6 +32,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -5488,6 +5489,9 @@ public class Main extends Activity {
     /** Lo que va sobre el mapa y se corre con su borde izquierdo (entero o a la mitad, si va centrado). */
     private final List<View> cdMapShift = new ArrayList<View>(), cdMapShiftHalf = new ArrayList<View>();
     private android.animation.ValueAnimator cdAnim;
+    /** Franja para arrastrar el borde entre el reproductor y el mapa (ancho y holgura antes de empezar el arrastre, en unidades del lienzo). */
+    private static final float SPLIT_STRIP_W = 28, SPLIT_SLOP = 8;
+    private FrameLayout cdSplitStrip;
     private TextView cdPosTv, cdDurTv, cdVolTv, cdCityTv, cdTopWxTv, cdWxDay, cdWxTemp, cdWxDesc;
     private Faro.Icon cdTopWxIc, cdWxIc;
     private LinearLayout cdWxDays, cdTopWx;
@@ -5556,7 +5560,7 @@ public class Main extends Activity {
         faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; faroPillIc = null;
         carbMaintBox = null; carbSetOpen = null;
         cdMapShift.clear(); cdMapShiftHalf.clear();
-        cdPlayerOuter = null; cdPlayerTab = null; cdMapShadow = null; cdMaintBox = null;
+        cdPlayerOuter = null; cdPlayerTab = null; cdMapShadow = null; cdMaintBox = null; cdSplitStrip = null;
         cdPosTv = null; cdDurTv = null; cdVolTv = null; cdCityTv = null; cdTopWxTv = null; cdTopWxIc = null; cdTopWx = null;
         cdWxIc = null; cdWxDays = null;
         if (cdAnim != null) { cdAnim.cancel(); cdAnim = null; }
@@ -6034,7 +6038,99 @@ public class Main extends Activity {
         outer.setTranslationX(cdPlayerOpen ? 0 : -(cdPlW + 24) * s);
         tab.setAlpha(cdPlayerOpen ? 0f : 1f);
         tab.setVisibility(cdPlayerOpen ? View.GONE : View.VISIBLE);
+        buildSplitStrip(x, y, hh);
         renderTrack();
+    }
+
+    /** Qué tanto se ve el reproductor (0 escondido ... 1 abierto) para un inset dado. */
+    private float splitFrac(float inset) {
+        return cdInsetOpen > 0 ? Math.max(0f, Math.min(1f, inset / cdInsetOpen)) : 0f;
+    }
+
+    /** Posiciona el reproductor, su pestaña y el mapa para un inset a mitad de arrastre (sin tocar el display virtual). */
+    private void dragCardsInset(float inset) {
+        float f = splitFrac(inset);
+        if (cdPlayerOuter != null) cdPlayerOuter.setTranslationX(-(cdPlW + 24) * s * (1f - f));
+        if (cdPlayerTab != null) {
+            cdPlayerTab.animate().cancel();
+            cdPlayerTab.setVisibility(f >= 1f ? View.GONE : View.VISIBLE);
+            cdPlayerTab.setAlpha(1f - f);
+        }
+        applyCardsInset(inset, false);
+    }
+
+    /**
+     * Franja de agarre sobre el borde izquierdo visible del mapa (se corre con él, igual que sus botones): arrastrar
+     * mueve el reproductor; soltar lo deja en el estado más cercano (con la velocidad se puede saltar uno); tocar
+     * sin arrastrar lo abre o lo esconde. Va en el tablero, por encima del mapa y del reproductor, para recibir los
+     * toques antes que la textura de la app alojada.
+     */
+    private void buildSplitStrip(float x, float y, float hh) {
+        final FrameLayout strip = new FrameLayout(this);
+        View pill = new View(this);
+        pill.setBackground(round(MUTED, 3));
+        pill.setAlpha(0.65f);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams((int) (5 * s), (int) (44 * s));
+        plp.gravity = Gravity.CENTER;
+        strip.addView(pill, plp);
+        place(board, strip, x - SPLIT_STRIP_W / 2, y, SPLIT_STRIP_W, hh);
+        cdSplitStrip = strip;
+        cdMapShift.add(strip);
+        strip.setOnTouchListener(new View.OnTouchListener() {
+            float downRawX, inset0;
+            boolean dragging;
+            VelocityTracker vt;
+            public boolean onTouch(View v, MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == MotionEvent.ACTION_DOWN) {
+                    if (v.getParent() != null) v.getParent().requestDisallowInterceptTouchEvent(true);
+                    downRawX = e.getRawX();
+                    inset0 = cdInsetNow;
+                    dragging = false;
+                    if (vt != null) vt.recycle();
+                    vt = VelocityTracker.obtain();
+                    vt.addMovement(e);
+                    return true;
+                }
+                if (vt == null) return false;
+                vt.addMovement(e);
+                if (a == MotionEvent.ACTION_MOVE) {
+                    float dx = e.getRawX() - downRawX;
+                    if (!dragging && Math.abs(dx) > SPLIT_SLOP * s) {
+                        dragging = true;
+                        if (cdAnim != null) { cdAnim.cancel(); cdAnim = null; }
+                    }
+                    if (dragging) dragCardsInset(Math.max(0f, Math.min(cdInsetOpen, inset0 + dx / s)));
+                    return true;
+                }
+                if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                    float target;
+                    if (!dragging) {
+                        // un toque sin arrastre: abre o esconde (con a == CANCEL no hace nada)
+                        if (a == MotionEvent.ACTION_CANCEL) target = inset0 > 0 ? cdInsetOpen : 0;
+                        else target = inset0 > 0 ? 0 : cdInsetOpen;
+                    } else {
+                        vt.computeCurrentVelocity(1000);
+                        // proyecta 150 ms hacia delante: un lanzamiento rápido salta al estado de ese lado
+                        float proj = cdInsetNow + vt.getXVelocity() * 0.15f / s;
+                        float[] snaps = splitSnaps();
+                        target = snaps[0];
+                        for (float c : snaps) if (Math.abs(c - proj) < Math.abs(target - proj)) target = c;
+                    }
+                    vt.recycle();
+                    vt = null;
+                    dragging = false;
+                    userCardsPlayer(target > 0);
+                    return true;
+                }
+                return true;
+            }
+        });
+    }
+
+    /** Insets a los que puede quedar el reproductor al soltar (en unidades del lienzo). */
+    private float[] splitSnaps() {
+        return new float[]{0f, cdInsetOpen};
     }
 
     private void cardsVolume(int dir) {
