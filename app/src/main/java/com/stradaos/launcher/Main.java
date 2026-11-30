@@ -464,7 +464,7 @@ public class Main extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (appPanel != null) { appPanel.release(); appPanel = null; }
+        if (appPanel != null) { appPanel.detach(); appPanel = null; }   // el display y la app alojada siguen vivos para la actividad nueva
         removeWelcome();
         try { if (welcomeVoice != null) welcomeVoice.shutdown(); } catch (Throwable ignored) { }
         try { getContentResolver().unregisterContentObserver(brightObs); } catch (Throwable ignored) { }
@@ -2980,7 +2980,7 @@ public class Main extends Activity {
         if (appPanel != null) {
             if (appPanel.getParent() != null) ((ViewGroup) appPanel.getParent()).removeView(appPanel);
             if (!showMap || !wantEmbeddedPanel()) { appPanel.release(); appPanel = null; }
-        }
+        } else if (!showMap || !wantEmbeddedPanel()) AppPanelView.releaseOrphan();   // sobró de una actividad anterior
         centerPager = null;
         carbOvLive = null;
         faroPillTv = null; faroPillIc = null; cdCityTv = null;
