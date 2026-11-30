@@ -1,6 +1,6 @@
 {
-  "version": "2.42.0",
-  "notes": "## StradaOS 2.42.0 — Embedded Maps Edition\n\n### Downloads\n- **`StradaOS-2.42.0-platform.apk`** — **CarPlay AI Boxes & AOSP-testkey head units (`UID 1000`)**: works out of the box with live embedded Google Maps inside the home card.\n- **`StradaOS-2.42.0.apk`** — **Standard Android head units, tablets & phones**: activate the in-card engine via Wireless ADB, Root, or Shizuku in *Settings → Map & weather*.",
-  "url": "https://github.com/midoibrahim/StradaOS/releases/tag/v2.42.0",
-  "apk": "https://github.com/midoibrahim/StradaOS/releases/download/v2.42.0/StradaOS-2.42.0.apk"
+  "version": "2.42.1",
+  "notes": "## StradaOS 2.42.1 — Embedded Maps Edition\n\n### Downloads\n- **`StradaOS-2.42.1-platform.apk`** — **CarPlay AI Boxes & AOSP-testkey head units (`UID 1000`)**: works out of the box with live embedded Google Maps inside the home card.\n- **`StradaOS-2.42.1.apk`** — **Standard Android head units, tablets & phones**: activate the in-card engine via Wireless ADB, Root, or Shizuku in *Settings → Map & weather*.",
+  "url": "https://github.com/midoibrahim/StradaOS/releases/tag/v2.42.1",
+  "apk": "https://github.com/midoibrahim/StradaOS/releases/download/v2.42.1/StradaOS-2.42.1.apk"
 }
