@@ -38,8 +38,8 @@ final class Lic {
     private static final String PUB = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqwazG5DcLSkf7nnyL6Jst4NvL5SBN8DWKCmvmX46NOO8Tmge50pUrbxqjxfdTPhMmIemZBCXCBGGmYSekGFYYQwifAYT6mXbbrD2yO99JzqkAK/T7KlIbx0w6Hg/7QOlA8QNGOs3EkSPkmGBNumr+m6V1Ya+OezwyX2RJDGIaj0LNTCKFYkFuC1iFXBa2AfNVCjoKRm0WAZ5nrizZi48MDNzw50lghh35b4vhfuo3VmkOeOLTgBrMm6BwQLAWoS3KyuDFnsgEGPOwyqkYzRZ4R2bzZP+Vdtze1AmhegI6x1mfehFgCQedBdC4ztS7yKWq2zmdJa5J9Ol/GwXT2AShwIDAQAB";
     private static final String ALPHA = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";   // base32 de Crockford (sin I, L, O, U)
     private static final String[] URLS = {
-        "https://raw.githubusercontent.com/lordnordic-debug/StradaOS/licencias/l/",
-        "https://cdn.jsdelivr.net/gh/lordnordic-debug/StradaOS@licencias/l/"};
+        "https://raw.githubusercontent.com/midoibrahim/StradaOS/licencias/l/",
+        "https://cdn.jsdelivr.net/gh/midoibrahim/StradaOS@licencias/l/"};
 
     private static String cachedId;
     private static String cachedRecords;
