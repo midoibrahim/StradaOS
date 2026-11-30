@@ -1433,6 +1433,7 @@ public class Main extends Activity {
         insL = insR = 0;
         }
         if (vertical) dh = boardH;
+        clActive = false;
         if (premium) premiumMetrics(); else layoutColumns();
         getWindow().setBackgroundDrawable(new ColorDrawable(sim > 0 ? Color.BLACK : premium ? Prem.base(LIGHT) : BG));
         if (premium) {
@@ -1461,6 +1462,7 @@ public class Main extends Activity {
         cardsClock = false; cdMaintBox = null; cdPlayerOuter = null; cdPlayerTab = null; cdPosTv = null; cdDurTv = null;
         cdVolTv = null; cdCityTv = null; cdTopWxTv = null; cdWxIc = null; cdMapShadow = null;
         if (cdRail != null) cdRail.cancel();
+        clReset();
         ckClock = false; ckGauge = null; ckLogo = null; ckRing = null; ckHoleMask = null; ckTap = null; ckDot = null;
         ckMapUi = null; ckMaintBox = null; ckWxIc = null; ckWxTv = null; ckCityTv = null;
         if (ckAnim != null) { ckAnim.cancel(); ckAnim = null; }
@@ -1471,6 +1473,7 @@ public class Main extends Activity {
             buildCarCard();
             buildAaCard();
             buildAudioCard();
+            if (clActive) buildClassicRails();
             if (!noDock) buildDock();
         }
         if (!showMap) updateNavHud();
@@ -1550,6 +1553,126 @@ public class Main extends Activity {
         }
     }
 
+
+    // ───────────────────────── columnas laterales que se esconden en los temas clásicos (2.42) ─────────────────────────
+    /** Layout clásico en horizontal con al menos una columna al lado del mapa: inset abierto a cada lado y ancho de cada columna. */
+    private boolean clActive;
+    private float clL, clR, clLeftW, clRightW, clX0, clNowL, clNowR;
+    private SideRail clRailL, clRailR;
+    private FrameLayout audCardView, clStripL, clStripR;
+    /** Vistas de la tarjeta del mapa que se corren con los bordes. full: armadas con el mapa entero; open: armadas con el inset abierto. kind: -1 izquierda, 0 centro, 1 derecha. */
+    private final List<View> clFull = new ArrayList<View>(), clOpen = new ArrayList<View>();
+    private final List<Integer> clFullK = new ArrayList<Integer>(), clOpenK = new ArrayList<Integer>();
+
+    private void clReset() {
+        if (clRailL != null) clRailL.cancel();
+        if (clRailR != null) clRailR.cancel();
+        clRailL = clRailR = null; clStripL = clStripR = null; audCardView = null;
+        clFull.clear(); clOpen.clear(); clFullK.clear(); clOpenK.clear();
+        clNowL = clNowR = 0;
+    }
+
+    private void clAdd(View v, int kind, boolean open) {
+        if (v == null) return;
+        (open ? clOpen : clFull).add(v);
+        (open ? clOpenK : clFullK).add(kind);
+    }
+
+    /** Aplica los insets vivos (unidades del lienzo) al mapa propio, al panel de apps y a lo que va sobre el mapa. */
+    private void applyClassicInsets(boolean fin) {
+        float l = clNowL, r = clNowR;
+        if (liveMap != null) { liveMap.setLeftInset(l * s); liveMap.setRightInset(r * s); }
+        if (appPanel != null) appPanel.setInsets(l * s, r * s, fin);
+        for (int i = 0; i < clFull.size(); i++) {
+            int k = clFullK.get(i);
+            clFull.get(i).setTranslationX((k < 0 ? l : k > 0 ? -r : (l - r) / 2f) * s);
+        }
+        float dl = l - clL, dr = clR - r;
+        for (int i = 0; i < clOpen.size(); i++) {
+            int k = clOpenK.get(i);
+            clOpen.get(i).setTranslationX((k < 0 ? dl : k > 0 ? dr : (dl + dr) / 2f) * s);
+        }
+        if (clStripL != null) clStripL.setTranslationX(l * s);
+        if (clStripR != null) clStripR.setTranslationX(-r * s);
+        if (navHud != null) {
+            navHud.setTranslationX(l * s);
+            if (fin && navHud.getLayoutParams() != null) {
+                navHud.getLayoutParams().width = (int) ((mapW - 24 - l - r) * s);
+                navHud.requestLayout();
+            }
+        }
+    }
+
+    /** Una columna lateral (la del vehículo o la del audio) sobre la mecánica SideRail. */
+    private final class ClassicColumn implements SideRail.Host {
+        final int side;
+        final View col;
+        final float hide;   // cuánto se corre (con signo) para salir de la pantalla
+        float tx0, tx1;
+        ClassicColumn(int side, View col, float hide) { this.side = side; this.col = col; this.hide = hide; }
+        public void inset(float v, boolean fin) {
+            if (side > 0) clNowL = v; else clNowR = v;
+            applyClassicInsets(fin);
+        }
+        public void drag(float v) {
+            float open = side > 0 ? clL : clR;
+            col.setTranslationX(open > 0 ? hide * (1f - Math.max(0f, Math.min(1f, v / open))) : 0f);
+            if (side > 0) clNowL = v; else clNowR = v;
+            applyClassicInsets(false);
+        }
+        public void changed(int st, boolean animate) {
+            tx0 = col.getTranslationX();
+            tx1 = st == SideRail.HIDDEN ? hide : 0f;
+        }
+        public void frame(float f) { col.setTranslationX(tx0 + (tx1 - tx0) * f); }
+        public void settled(int st) { col.setTranslationX(tx1); }
+    }
+
+    private FrameLayout newRailStrip(float x, float y, float hh) {
+        FrameLayout strip = new FrameLayout(this);
+        View pill = new View(this);
+        pill.setBackground(round(MUTED, 3));
+        pill.setAlpha(0.65f);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams((int) (5 * s), (int) (44 * s));
+        plp.gravity = Gravity.CENTER;
+        strip.addView(pill, plp);
+        place(board, strip, x - SideRail.STRIP_W / 2, y, SideRail.STRIP_W, hh);
+        return strip;
+    }
+
+    /** Clásico: las columnas del vehículo y del audio pasan a poder esconderse, y el mapa llena el espacio que dejan. */
+    private void buildClassicRails() {
+        View leftCol = playerLeft ? (showPlayer ? audCardView : null) : (showCar ? carCard : null);
+        View rightCol = playerLeft ? (showCar ? carCard : null) : (showPlayer ? audCardView : null);
+        float boardW = 1024 + ex + (sideDock ? RAIL + 8 : 0);
+        if (leftCol != null) leftCol.bringToFront();
+        if (rightCol != null) rightCol.bringToFront();
+        float rx = mapX + mapW;
+        if (leftCol != null && clL > 0) {
+            ClassicColumn host = new ClassicColumn(1, leftCol, -(clX0 + clLeftW + 8) * s);
+            clRailL = new SideRail(prefs, "split_classic_l", null, s, 1, host);
+            clRailL.setInsets(clL, 0);
+            clRailL.animMs = dur(280);
+            clRailL.place(clRailL.saved());
+            clNowL = clRailL.now();
+            leftCol.setTranslationX(clRailL.state() == SideRail.HIDDEN ? host.hide : 0f);
+            clStripL = newRailStrip(mapX, mapY, mapH);
+            clRailL.bindStrip(clStripL);
+        }
+        if (rightCol != null && clR > 0) {
+            ClassicColumn host = new ClassicColumn(-1, rightCol, (boardW - (rx + 12) + 8) * s);
+            clRailR = new SideRail(prefs, "split_classic_r", null, s, -1, host);
+            clRailR.setInsets(clR, 0);
+            clRailR.animMs = dur(280);
+            clRailR.place(clRailR.saved());
+            clNowR = clRailR.now();
+            rightCol.setTranslationX(clRailR.state() == SideRail.HIDDEN ? host.hide : 0f);
+            clStripR = newRailStrip(rx, mapY, mapH);
+            clRailR.bindStrip(clStripR);
+        }
+        applyClassicInsets(true);
+    }
+
     private void layoutColumns() {
         if (!showMap) {
             mapX = 16; mapW = 0;
@@ -1608,6 +1731,18 @@ public class Main extends Activity {
         float rightX = mapX + mapW + 12;
         carX = playerLeft ? rightX : x0;
         audX = playerLeft ? x0 : rightX;
+        // 2.42: las columnas laterales se pueden esconder. El mapa ocupa todo el ancho por debajo y cada columna pasa a ser
+        // un inset (su ancho y 12 de holgura) que baja a 0 al esconderla. El panel de abajo y los botones se arman con el
+        // inset abierto (insL/insR) y se corren con el inset vivo.
+        if (leftW > 0 || rightW > 0) {
+            clActive = true;
+            clL = leftW > 0 ? leftW + 12 : 0;
+            clR = rightW > 0 ? rightW + 12 : 0;
+            clLeftW = leftW; clRightW = rightW; clX0 = x0;
+            mapX = x0;
+            mapW = content - 32;
+            insL = clL; insR = clR;
+        }
     }
 
     private void buildTop() {
@@ -3164,6 +3299,7 @@ public class Main extends Activity {
         navSearchBtn = goBtn;
         mapTagBox = topRow;
         placeWrap(card, topRow, 16, 16);
+        clAdd(topRow, -1, false);
         }
 
         if (!embedded) {
@@ -3230,6 +3366,7 @@ public class Main extends Activity {
         final FrameLayout panel = new FrameLayout(this);
         panel.setBackground(round(faroT ? Faro.glass(LIGHT) : (CARD & 0x00FFFFFF) | 0xEB000000, 16));
         place(card, panel, 12 + insL, panelY, panelW, 84);
+        clAdd(panel, 0, true);
         if (!hasPanel) panel.setVisibility(View.GONE);
 
         // botón redondo del navegador: tamaño, lado u oculto (Tinoyevski #18, Andrés). Normal = el de siempre.
@@ -3239,6 +3376,7 @@ public class Main extends Activity {
         boolean nbLeft = "left".equals(nbSide) || ("auto".equals(nbSide) && playerLeft);
         final View navBtn = circleIcon("map", nb, nb / 2, (CARD & 0x00FFFFFF) | 0xEB000000);
         place(card, navBtn, nbLeft ? 12 + insL : mapW - 12 - nb - insR, panelY - 12 - nb, nb, nb);
+        clAdd(navBtn, nbLeft ? -1 : 1, true);
         if (nbSize == 3 || faroT || embedded) navBtn.setVisibility(View.GONE);   // Faro / Panel: la tarjeta lleva su propio control
         // 2.20 (Daniel): mini velocímetro sobre el mapa cuando la tarjeta del vehículo está oculta
         mapGauge = null;
@@ -3275,6 +3413,7 @@ public class Main extends Activity {
                 mapGaugeBox = gb;
             } else mapGaugeBox = null;
             place(card, gb, gx, gy, gs, gs);
+            clAdd(gb, gLeft ? -1 : 1, gBottom);
             if (!gLeft) { if (gBottom) ctlBottomEdge = Math.min(ctlBottomEdge, gy); else ctlTopEdge = Math.max(ctlTopEdge, gy + gs); }
         } else mapGaugeBox = null;
         // 2.35: los botones de «Explorar» (a la derecha) quedan entre lo de arriba y lo de abajo de este tema
@@ -3299,12 +3438,14 @@ public class Main extends Activity {
         navLaneBox = laneBox;
         float laneW = Math.min(184, Math.max(110, mapW - 140));
         place(card, laneBox, (mapW - laneW) * 0.5f, 92, laneW, 30);
+        clAdd(laneBox, 0, false);
 
         speedSignTv = tv("", 15, 0xFF181A1F, true);
         speedSignTv.setGravity(Gravity.CENTER);
         speedSignTv.setVisibility(View.GONE);
         float sdx = gaugeTopLeft ? mapW - 58 : 12;
         place(card, speedSignTv, sdx, 92, 46, 46);
+        clAdd(speedSignTv, gaugeTopLeft ? 1 : -1, false);
         if (faroT) speedSignTv = null;   // Faro: el límite va en el velocímetro
 
         camBadgeTv = tv("", 11, Color.WHITE, true);
@@ -3312,6 +3453,7 @@ public class Main extends Activity {
         camBadgeTv.setPadding((int) (8 * s), (int) (3 * s), (int) (8 * s), (int) (3 * s));
         camBadgeTv.setVisibility(View.GONE);
         placeWrap(card, camBadgeTv, gaugeTopLeft ? Math.max(12, mapW - 108) : 12, 144);
+        clAdd(camBadgeTv, gaugeTopLeft ? 1 : -1, false);
 
         updateNavHud();
         }
@@ -3355,6 +3497,7 @@ public class Main extends Activity {
         clp.gravity = Gravity.CENTER;
         handle.addView(chev, clp);
         place(card, handle, 12 + insL + (panelW - 64) / 2, panelY - 28, 64, 24);
+        clAdd(handle, 0, true);
         final float shift = 96 * s;
         final View[] moving = mapGaugeBox != null ? new View[]{panel, navBtn, handle, mapGaugeBox} : new View[]{panel, navBtn, handle};
         if (!hasPanel) handle.setVisibility(View.GONE);
@@ -3945,6 +4088,7 @@ public class Main extends Activity {
 
     private void buildAudioCard() {
         final FrameLayout card = card(audX, rowY, audW, cardH, CARD);
+        audCardView = card;
         // contenido centrado: la tarjeta es más ancha sin la del vehículo y más alta con la barra compacta
         final float dx = (audW - 248) / 2, dy = (cardH - 380) / 2;
         final TextView audioLbl = tv("AUDIO", 11, MUTED, true);

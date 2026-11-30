@@ -97,7 +97,7 @@ public class AppPanelView extends FrameLayout {
     private static int vdWidth;
     private static int vdHeight;
     private static int vdDpi;
-    private float leftInsetPx;
+    private float leftInsetPx, rightInsetPx;
     /** Mientras el reproductor se desliza, el display virtual no se redimensiona cuadro a cuadro: una sola vez al final. */
     private boolean deferResize;
     private final Runnable resizeRun = new Runnable() {
@@ -507,16 +507,29 @@ public class AppPanelView extends FrameLayout {
      * y, 120 ms después del último cambio, se hace un único resize.
      */
     public void setLeftInset(float px, boolean finished) {
+        setInsets(px, rightInsetPx, finished);
+    }
+
+    /** Margen a cada lado (columnas laterales que tapan el mapa). Igual que antes: un solo resize 120 ms después del último cambio. */
+    public void setInsets(float left, float right, boolean finished) {
         deferResize = true;
         h.removeCallbacks(resizeRun);
         h.postDelayed(resizeRun, 120);
         if (!finished) return;
-        int want = Math.max(0, Math.round(px));
-        if (getWidth() > 0) want = Math.min(want, Math.max(0, getWidth() - Math.round(140 * s)));
-        leftInsetPx = want;
+        int wl = Math.max(0, Math.round(left)), wr = Math.max(0, Math.round(right));
+        if (getWidth() > 0) {
+            int room = Math.max(0, getWidth() - Math.round(140 * s));
+            if (wl + wr > room) {
+                float k = room / (float) (wl + wr);
+                wl = Math.round(wl * k); wr = Math.round(wr * k);
+            }
+        }
+        leftInsetPx = wl;
+        rightInsetPx = wr;
         LayoutParams lp = (LayoutParams) viewport.getLayoutParams();
-        if (lp != null && lp.leftMargin != want) {
-            lp.leftMargin = want;
+        if (lp != null && (lp.leftMargin != wl || lp.rightMargin != wr)) {
+            lp.leftMargin = wl;
+            lp.rightMargin = wr;
             viewport.setLayoutParams(lp);
         }
     }
@@ -568,9 +581,11 @@ public class AppPanelView extends FrameLayout {
         h.removeCallbacks(resizeRun);
         deferResize = false;
         leftInsetPx = 0;
+        rightInsetPx = 0;
         LayoutParams lp = (LayoutParams) viewport.getLayoutParams();
-        if (lp != null && lp.leftMargin != 0) {
+        if (lp != null && (lp.leftMargin != 0 || lp.rightMargin != 0)) {
             lp.leftMargin = 0;
+            lp.rightMargin = 0;
             viewport.setLayoutParams(lp);
         }
     }
