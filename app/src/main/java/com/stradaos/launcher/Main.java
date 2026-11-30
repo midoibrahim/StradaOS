@@ -1460,7 +1460,7 @@ public class Main extends Activity {
         carbMaintBox = null; carbRpm = null;
         cardsClock = false; cdMaintBox = null; cdPlayerOuter = null; cdPlayerTab = null; cdPosTv = null; cdDurTv = null;
         cdVolTv = null; cdCityTv = null; cdTopWxTv = null; cdWxIc = null; cdMapShadow = null;
-        if (cdAnim != null) { cdAnim.cancel(); cdAnim = null; }
+        if (cdRail != null) cdRail.cancel();
         ckClock = false; ckGauge = null; ckLogo = null; ckRing = null; ckHoleMask = null; ckTap = null; ckDot = null;
         ckMapUi = null; ckMaintBox = null; ckWxIc = null; ckWxTv = null; ckCityTv = null;
         if (ckAnim != null) { ckAnim.cancel(); ckAnim = null; }
@@ -3099,8 +3099,8 @@ public class Main extends Activity {
     private void applyCenterOverlays() {
         if (cdPlayerOuter != null) {
             // Premium Cards: en la página del video el reproductor se aparta (vuelve como estaba en la del mapa)
-            int want = centerPager != null && centerPager.page() == 1 ? SPLIT_HIDDEN : savedSplit();
-            if (want != cdSplitState) setSplitState(want, true);
+            int want = centerPager != null && centerPager.page() == 1 ? SPLIT_HIDDEN : cdRail.saved();
+            if (cdRail != null && want != cdRail.state()) cdRail.set(want, true);
         }
         final FrameLayout ov = carbOvLive;
         if (ov == null) return;
@@ -4933,6 +4933,7 @@ public class Main extends Activity {
         buildFaroMaint(faroRX, faroMtY, faroRW, faroMtH);
         if (showPlayer) buildFaroPlayer(faroPlX, faroPlY, faroPlW, faroPlH);
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
+        applyCardsInset(cdRail.now(), true);
         if (!noDock) buildFaroDock();
         updateOilBadge();
     }
@@ -5481,22 +5482,22 @@ public class Main extends Activity {
     private float cdTopH, cdRailX, cdRailW, cdBodyX, cdBodyY, cdBodyW, cdBodyH, cdDockX, cdDockY, cdDockW, cdDockH,
         cdPlX, cdPlW, cdClkX, cdClkY, cdClkW, cdClkH, cdWxX, cdWxY, cdWxW, cdWxH, cdMtX, cdMtY, cdMtW, cdMtH;
     /** Hasta dónde tapa el reproductor el mapa (abierto), y cuánto lo tapa ahora (cambia mientras se anima). */
-    private float cdInsetOpen, cdInsetNow;
+    private float cdInsetOpen;
     private boolean cdPlayerOpen, cardsClock;
     private FrameLayout cdPlayerOuter, cdMaintBox;
     private View cdPlayerTab;
     private Cards.MapShadow cdMapShadow;
     /** Lo que va sobre el mapa y se corre con su borde izquierdo (entero o a la mitad, si va centrado). */
     private final List<View> cdMapShift = new ArrayList<View>(), cdMapShiftHalf = new ArrayList<View>();
-    private android.animation.ValueAnimator cdAnim;
+    private SideRail cdRail;
+    private float cdTx0, cdTx1;   // de dónde a dónde se mueve el reproductor en la animación en curso
     /** Franja para arrastrar el borde entre el reproductor y el mapa (ancho y holgura antes de empezar el arrastre, en unidades del lienzo). */
     private static final float SPLIT_STRIP_W = 28, SPLIT_SLOP = 8;
     private FrameLayout cdSplitStrip;
     /** Estados del reproductor (se guardan como estado, no como píxeles) y ancho de la versión mini. */
-    private static final int SPLIT_HIDDEN = 0, SPLIT_MINI = 1, SPLIT_OPEN = 2;
+    private static final int SPLIT_HIDDEN = SideRail.HIDDEN, SPLIT_MINI = SideRail.MINI, SPLIT_OPEN = SideRail.OPEN;
     private static final float SPLIT_MINI_W = 96;
     /** Estado que se ve ahora (en la página del video es SPLIT_HIDDEN sin guardarse) y el inset de la versión mini (0 = sin mini). */
-    private int cdSplitState = SPLIT_OPEN;
     private float cdInsetMini;
     private boolean cdMiniLayout;
     private FrameLayout cdPlClip, cdPlCard, cdPlayBtn;
@@ -5575,7 +5576,8 @@ public class Main extends Activity {
         cdPlClip = null; cdPlCard = null; cdPlayBtn = null; cdMiniLayout = false; cdMiniVis.clear();
         cdPosTv = null; cdDurTv = null; cdVolTv = null; cdCityTv = null; cdTopWxTv = null; cdTopWxIc = null; cdTopWx = null;
         cdWxIc = null; cdWxDays = null;
-        if (cdAnim != null) { cdAnim.cancel(); cdAnim = null; }
+        if (cdRail != null) cdRail.cancel();
+        cdRail = null;
         // la velocidad va arriba (si está activada); estos no se ven, pero showSpeed los actualiza
         speedTv = tv("0", 12, TEXT, true);
         gpsDot = new View(this);
@@ -5594,11 +5596,12 @@ public class Main extends Activity {
         if (navHud != null) cdMapShift.add(navHud);
         if (camBadgeTv != null) cdMapShift.add(camBadgeTv);
         if (navLaneBox != null) cdMapShiftHalf.add(navLaneBox);
-        cdSplitState = cdPlW > 0 && !(centerPager != null && centerPager.page() == 1) ? savedSplit() : SPLIT_HIDDEN;
-        cdPlayerOpen = cdSplitState != SPLIT_HIDDEN;
+        cdRail = newCardsRail();
+        int st0 = cdPlW > 0 && !(centerPager != null && centerPager.page() == 1) ? cdRail.saved() : SPLIT_HIDDEN;
+        cdRail.place(st0);
+        cdPlayerOpen = cdRail.state() != SPLIT_HIDDEN;
         if (cdPlW > 0) buildCardsPlayer(cdPlX, mapY, cdPlW, mapH);
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
-        applyCardsInset(splitInset(cdSplitState), true);
         buildCardsClock(cdClkX, cdClkY, cdClkW, cdClkH);
         if (cdWxW > 0) buildCardsWeather(cdWxX, cdWxY, cdWxW, cdWxH);
         else panelWx = null;
@@ -5833,7 +5836,6 @@ public class Main extends Activity {
 
     /** Cuánto del mapa tapa el reproductor (en unidades del lienzo): el mapa, su sombra y lo que va encima. */
     private void applyCardsInset(float v, boolean fin) {
-        cdInsetNow = v;
         if (liveMap != null) liveMap.setLeftInset(v * s);
         if (appPanel != null) appPanel.setLeftInset(v * s, fin);
         if (cdMapShadow != null) cdMapShadow.setInset(v * s);
@@ -5845,17 +5847,33 @@ public class Main extends Activity {
         }
     }
 
-    /** Mostrar o esconder el reproductor (open), con la animación del mapa. No guarda la preferencia. */
-    private void setSplitState(int st, boolean animate) {
+    /** El reproductor de Premium Cards sobre la mecánica compartida (SideRail): aquí solo lo que es suyo. */
+    private SideRail newCardsRail() {
+        SideRail r = new SideRail(prefs, "cards_split", "cards_player_open", s, 1, new SideRail.Host() {
+            public void inset(float v, boolean fin) { applyCardsInset(v, fin); }
+            public void drag(float v) { dragCardsInset(v); }
+            public void changed(int st, boolean animate) { cardsSplitChanged(st, animate); }
+            public void frame(float f) {
+                if (cdPlayerOuter != null) cdPlayerOuter.setTranslationX(cdTx0 + (cdTx1 - cdTx0) * f);
+            }
+            public void settled(int st) {
+                if (cdPlayerOuter != null) cdPlayerOuter.setTranslationX(cdTx1);
+            }
+        });
+        r.setInsets(cdInsetOpen, cdInsetMini);
+        r.animMs = dur(280);
+        return r;
+    }
+
+    /** Premium Cards: lo propio de cambiar de estado (versión mini, pestaña, de dónde parte el reproductor). */
+    private void cardsSplitChanged(int st, boolean animate) {
         if (cdPlayerOuter == null) return;
-        if (st == SPLIT_MINI && cdInsetMini <= 0) st = SPLIT_OPEN;
-        cdSplitState = st;
         final boolean open = st != SPLIT_HIDDEN;
         cdPlayerOpen = open;
         if (open) applyMiniLayout(st == SPLIT_MINI);
         final View outer = cdPlayerOuter, tab = cdPlayerTab;
-        final float hideX = -(cdPlW + 24) * s, to = splitInset(st), from = cdInsetNow;
-        if (cdAnim != null) { cdAnim.cancel(); cdAnim = null; }
+        cdTx0 = outer.getTranslationX();
+        cdTx1 = open ? 0 : -(cdPlW + 24) * s;
         if (tab != null) {
             tab.animate().cancel();
             if (open) {
@@ -5865,53 +5883,11 @@ public class Main extends Activity {
                 tab.animate().alpha(1f).setStartDelay(animate ? dur(160) : 0).setDuration(animate ? dur(180) : 0);
             }
         }
-        if (!animate) {
-            outer.setTranslationX(open ? 0 : hideX);
-            applyCardsInset(to, true);
-            return;
-        }
-        final float tx0 = outer.getTranslationX(), tx1 = open ? 0 : hideX;
-        final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(dur(280));
-        a.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
-        a.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
-            public void onAnimationUpdate(android.animation.ValueAnimator va) {
-                float f = (Float) va.getAnimatedValue();
-                outer.setTranslationX(tx0 + (tx1 - tx0) * f);
-                applyCardsInset(from + (to - from) * f, false);
-            }
-        });
-        a.addListener(new android.animation.AnimatorListenerAdapter() {
-            boolean cancelled;
-            @Override public void onAnimationCancel(android.animation.Animator an) { cancelled = true; }
-            @Override public void onAnimationEnd(android.animation.Animator an) {
-                if (cancelled) return;
-                outer.setTranslationX(tx1);
-                applyCardsInset(to, true);
-                if (cdAnim == a) cdAnim = null;
-            }
-        });
-        cdAnim = a;
-        a.start();
     }
 
     /** El usuario lo pide (deslizar, la flechita, la pestaña o la franja): se recuerda para la próxima vez. */
     private void userSplit(int st) {
-        prefs.edit().putInt("cards_split", st).apply();
-        setSplitState(st, true);
-    }
-
-    /** Estado guardado; si aún no hay (versiones anteriores) se lee el booleano viejo. En la página del video no se usa. */
-    private int savedSplit() {
-        int st = prefs.contains("cards_split")
-            ? Math.max(SPLIT_HIDDEN, Math.min(SPLIT_OPEN, prefs.getInt("cards_split", SPLIT_OPEN)))
-            : (prefs.getBoolean("cards_player_open", true) ? SPLIT_OPEN : SPLIT_HIDDEN);
-        return st == SPLIT_MINI && cdInsetMini <= 0 ? SPLIT_OPEN : st;
-    }
-
-    /** Cuánto del mapa tapa el reproductor en cada estado (unidades del lienzo). */
-    private float splitInset(int st) {
-        return st == SPLIT_OPEN ? cdInsetOpen : st == SPLIT_MINI ? cdInsetMini : 0f;
+        if (cdRail != null) cdRail.user(st);
     }
 
     /**
@@ -6119,7 +6095,7 @@ public class Main extends Activity {
         cdCardLp0 = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) card.getLayoutParams());
         cdArtLp0 = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) playerArt.getLayoutParams());
         cdPlayLp0 = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) play.getLayoutParams());
-        if (cdSplitState == SPLIT_MINI) applyMiniLayout(true);
+        if (cdRail.state() == SPLIT_MINI) applyMiniLayout(true);
         buildSplitStrip(x, y, hh);
         renderTrack();
     }
@@ -6157,73 +6133,7 @@ public class Main extends Activity {
         place(board, strip, x - SPLIT_STRIP_W / 2, y, SPLIT_STRIP_W, hh);
         cdSplitStrip = strip;
         cdMapShift.add(strip);
-        strip.setOnTouchListener(new View.OnTouchListener() {
-            float downRawX, inset0;
-            boolean dragging;
-            VelocityTracker vt;
-            public boolean onTouch(View v, MotionEvent e) {
-                int a = e.getActionMasked();
-                if (a == MotionEvent.ACTION_DOWN) {
-                    if (v.getParent() != null) v.getParent().requestDisallowInterceptTouchEvent(true);
-                    downRawX = e.getRawX();
-                    inset0 = cdInsetNow;
-                    dragging = false;
-                    if (vt != null) vt.recycle();
-                    vt = VelocityTracker.obtain();
-                    trackRaw(vt, e);
-                    return true;
-                }
-                if (vt == null) return false;
-                trackRaw(vt, e);
-                if (a == MotionEvent.ACTION_MOVE) {
-                    float dx = e.getRawX() - downRawX;
-                    if (!dragging && Math.abs(dx) > SPLIT_SLOP * s) {
-                        dragging = true;
-                        if (cdAnim != null) { cdAnim.cancel(); cdAnim = null; }
-                    }
-                    if (dragging) dragCardsInset(Math.max(0f, Math.min(cdInsetOpen, inset0 + dx / s)));
-                    return true;
-                }
-                if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
-                    int target;
-                    if (!dragging) {
-                        // un toque sin arrastre alterna abierto y mini (sin mini: abierto y escondido); un cancel lo deja como estaba
-                        if (a == MotionEvent.ACTION_CANCEL) target = cdSplitState;
-                        else if (cdSplitState == SPLIT_OPEN) target = cdInsetMini > 0 ? SPLIT_MINI : SPLIT_HIDDEN;
-                        else target = SPLIT_OPEN;
-                    } else {
-                        vt.computeCurrentVelocity(1000);
-                        // solo un lanzamiento claro (> 600 unidades/s) mueve el punto de suelta, y como mucho medio recorrido;
-                        // si no, manda dónde quedó la franja (y un cancel nunca lanza)
-                        float vx = a == MotionEvent.ACTION_CANCEL ? 0f : vt.getXVelocity() / s;
-                        float proj = cdInsetNow;
-                        if (Math.abs(vx) > 600f) proj += Math.max(-cdInsetOpen / 2, Math.min(cdInsetOpen / 2, vx * 0.12f));
-                        target = SPLIT_HIDDEN;
-                        float best = Math.abs(proj);
-                        for (int st = SPLIT_MINI; st <= SPLIT_OPEN; st++) {
-                            if (st == SPLIT_MINI && cdInsetMini <= 0) continue;
-                            float d = Math.abs(splitInset(st) - proj);
-                            if (d < best) { best = d; target = st; }
-                        }
-                    }
-                    vt.recycle();
-                    vt = null;
-                    dragging = false;
-                    userSplit(target);
-                    return true;
-                }
-                return true;
-            }
-        });
-    }
-
-
-    /** La franja se mueve con el dedo: las coordenadas locales casi no cambian y la velocidad salía errática (y el lanzamiento mandaba a «escondido»); se usan las de pantalla. */
-    private static void trackRaw(VelocityTracker vt, MotionEvent e) {
-        MotionEvent c = MotionEvent.obtain(e);
-        c.setLocation(e.getRawX(), e.getRawY());
-        vt.addMovement(c);
-        c.recycle();
+        cdRail.bindStrip(strip);
     }
 
     private void cardsVolume(int dir) {
