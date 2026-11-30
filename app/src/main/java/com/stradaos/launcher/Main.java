@@ -1666,7 +1666,7 @@ public class Main extends Activity {
             clRailL.bindStrip(clStripL);
         }
         if (rightCol != null && clR > 0) {
-            ClassicColumn host = new ClassicColumn(-1, rightCol, (boardW - (rx + 12) + 8) * s);
+            ClassicColumn host = new ClassicColumn(-1, rightCol, (boardW - (clX0 + 1024 + ex - 32 - clRightW) + 8) * s);   // sale por el borde derecho: parte de donde está la columna, no del borde del mapa
             clRailR = new SideRail(prefs, "split_classic_r", null, s, -1, host);
             clRailR.setInsets(clR, 0);
             clRailR.animMs = dur(280);
@@ -5109,7 +5109,6 @@ public class Main extends Activity {
         buildFaroMaint(faroRX, faroMtY, faroRW, faroMtH);
         if (showPlayer) buildFaroPlayer(faroPlX, faroPlY, faroPlW, faroPlH);
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
-        applyCardsInset(cdRail.now(), true);
         if (!noDock) buildFaroDock();
         updateOilBadge();
     }
@@ -5781,6 +5780,7 @@ public class Main extends Activity {
         cdPlayerOpen = cdRail.state() != SPLIT_HIDDEN;
         if (cdPlW > 0) buildCardsPlayer(cdPlX, mapY, cdPlW, mapH);
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
+        applyCardsInset(cdRail.now(), true);
         buildCardsClock(cdClkX, cdClkY, cdClkW, cdClkH);
         if (cdWxW > 0) buildCardsWeather(cdWxX, cdWxY, cdWxW, cdWxH);
         else panelWx = null;
