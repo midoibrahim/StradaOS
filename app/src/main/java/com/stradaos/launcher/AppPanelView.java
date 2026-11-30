@@ -475,12 +475,16 @@ public class AppPanelView extends FrameLayout {
         setInsets(px, rightInsetPx, finished);
     }
 
-    /** Margen a cada lado (columnas laterales que tapan el mapa). Igual que antes: un solo resize 120 ms después del último cambio. */
+    /** Margen a cada lado (columnas laterales que tapan el mapa). Durante el movimiento no se redimensiona; al terminar, un resize inmediato. */
     public void setInsets(float left, float right, boolean finished) {
-        deferResize = true;
         h.removeCallbacks(resizeRun);
-        h.postDelayed(resizeRun, 120);
-        if (!finished) return;
+        if (!finished) {
+            // durante el arrastre no se redimensiona cuadro a cuadro; si no llega el final, resizeRun lo hace
+            deferResize = true;
+            h.postDelayed(resizeRun, 120);
+            return;
+        }
+        deferResize = false;
         int wl = Math.max(0, Math.round(left)), wr = Math.max(0, Math.round(right));
         if (getWidth() > 0) {
             int room = Math.max(0, getWidth() - Math.round(140 * s));
@@ -496,6 +500,10 @@ public class AppPanelView extends FrameLayout {
             lp.leftMargin = wl;
             lp.rightMargin = wr;
             viewport.setLayoutParams(lp);
+        }
+        // al terminar: resize inmediato con el tamaño final, como en 2.40 (no 120 ms después con la bandera puesta)
+        if (viewport.getWidth() > 0 && viewport.getHeight() > 0 && getWidth() > 0) {
+            resizeDisplayIfNeeded(Math.max(160, getWidth() - wl - wr), viewport.getHeight());
         }
     }
 
