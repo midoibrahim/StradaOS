@@ -15,7 +15,7 @@ import org.json.JSONObject;
  */
 public class Updates {
 
-    public static final String OWNER = "lordnordic-debug";
+    public static final String OWNER = "midoibrahim";
     public static final String REPO = "StradaOS";
     public static final String REPO_URL = "https://github.com/" + OWNER + "/" + REPO;
     public static final String RELEASES_URL = REPO_URL + "/releases/latest";
@@ -149,7 +149,7 @@ public class Updates {
         return v;
     }
 
-    /** Página y APK de la versión, siempre en github.com/lordnordic-debug/StradaOS. */
+    /** Página y APK de la versión, siempre en github.com/midoibrahim/StradaOS. */
     static void links(Release r) {
         r.pageUrl = REPO_URL + "/releases/tag/v" + r.version;
         r.apkUrl = APK_PREFIX + r.version + "/StradaOS-" + r.version + ".apk";
