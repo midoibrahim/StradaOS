@@ -1324,8 +1324,8 @@ public class Main extends Activity {
 
     private final BroadcastReceiver pkgReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
+            if (i != null && i.getData() != null) invalidateLabels(i.getData().getSchemeSpecificPart());
             loadApps();
-            refreshStates();
         }
     };
 
@@ -8440,7 +8440,7 @@ public class Main extends Activity {
                     iv.setImageDrawable(d);
                     iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
                     row.addView(iv, new LinearLayout.LayoutParams((int) (36 * s), (int) (36 * s)));
-                    t = tv(String.valueOf(r.loadLabel(pm)), 17, LIGHT ? 0xFF1A1A1A : Color.WHITE, false);
+                    t = tv(appLabel(r), 17, LIGHT ? 0xFF1A1A1A : Color.WHITE, false);
                 }
                 t.setPadding((int) (16 * s), 0, 0, 0);
                 row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -10603,7 +10603,7 @@ public class Main extends Activity {
         }
         for (String[] sl : SLOTS) if (sl[0].equals(key)) {
             ResolveInfo r = find(sl[2], sl[3]);
-            return r != null ? "Automático · " + r.loadLabel(getPackageManager()) : "No encontrada";
+            return r != null ? "Automático · " + appLabel(r) : "No encontrada";
         }
         return "Automático";
     }
@@ -13727,21 +13727,78 @@ public class Main extends Activity {
 
     // ───────────────────────── apps ─────────────────────────
 
-    private void loadApps() {
-        apps.clear();
+    /** Etiquetas de las apps por «paquete/clase»: loadLabel() abre recursos del APK y es lento en pantallas de gama baja. */
+    private final java.util.concurrent.ConcurrentHashMap<String, String> labelCache = new java.util.concurrent.ConcurrentHashMap<String, String>();
+    private boolean appsLoaded;
+    private int appsGen, appsAppliedGen;
+
+    /** Etiqueta de la app, desde el caché (la calcula y guarda si aún no está). */
+    private String appLabel(ResolveInfo r) {
+        String k = compKey(r);
+        String l = labelCache.get(k);
+        if (l == null) {
+            l = String.valueOf(r.loadLabel(getPackageManager()));
+            labelCache.put(k, l);
+        }
+        return l;
+    }
+
+    /** Olvida las etiquetas de un solo paquete (instalado, actualizado, cambiado o quitado). */
+    private void invalidateLabels(String pkg) {
+        if (pkg == null) return;
+        String pre = pkg + "/";
+        for (String k : labelCache.keySet()) if (k.startsWith(pre)) labelCache.remove(k);
+    }
+
+    /** Consulta las apps con lanzador, ordenadas por nombre. No toca la UI: se puede llamar fuera del hilo principal. */
+    private List<ResolveInfo> queryApps() {
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.addCategory(Intent.CATEGORY_LAUNCHER);
-        final PackageManager pm = getPackageManager();
-        for (ResolveInfo r : pm.queryIntentActivities(i, 0)) {
-            if (!getPackageName().equals(r.activityInfo.packageName)) apps.add(r);
+        List<ResolveInfo> out = new ArrayList<ResolveInfo>();
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(i, 0)) {
+            if (!getPackageName().equals(r.activityInfo.packageName)) out.add(r);
         }
         final HashMap<ResolveInfo, String> labels = new HashMap<ResolveInfo, String>();
-        for (ResolveInfo r : apps) labels.put(r, String.valueOf(r.loadLabel(pm)));
-        Collections.sort(apps, new Comparator<ResolveInfo>() {
+        for (ResolveInfo r : out) labels.put(r, appLabel(r));
+        Collections.sort(out, new Comparator<ResolveInfo>() {
             public int compare(ResolveInfo a, ResolveInfo b) {
                 return labels.get(a).compareToIgnoreCase(labels.get(b));
             }
         });
+        return out;
+    }
+
+    /** Recarga la lista de apps en un hilo aparte y la aplica en el hilo principal (gana la consulta más reciente). */
+    private void loadApps() {
+        final int gen = ++appsGen;
+        new Thread(new Runnable() {
+            public void run() {
+                List<ResolveInfo> list;
+                try { list = queryApps(); } catch (Throwable e) { return; }
+                final List<ResolveInfo> res = list;
+                h.post(new Runnable() {
+                    public void run() {
+                        if (gen < appsAppliedGen || isFinishing()) return;
+                        appsAppliedGen = gen;
+                        boolean first = !appsLoaded;
+                        apps.clear();
+                        apps.addAll(res);
+                        appsLoaded = true;
+                        // la primera carga llega después del primer dibujo: se reconstruye para que los atajos encuentren sus apps
+                        if (first && builtW > 0) rebuild(); else refreshStates();
+                    }
+                });
+            }
+        }, "apps-load").start();
+    }
+
+    /** Para quien necesita la lista ya: si la carga en segundo plano no ha terminado, la lee aquí mismo. */
+    private void ensureApps() {
+        if (appsLoaded) return;
+        appsAppliedGen = ++appsGen;
+        apps.clear();
+        apps.addAll(queryApps());
+        appsLoaded = true;
     }
 
     private boolean installed(String pkg) {
@@ -13780,7 +13837,7 @@ public class Main extends Activity {
         if (labelKeys.length() > 0) {
             for (String k : labelKeys.split("\\|")) {
                 for (ResolveInfo r : apps) {
-                    String l = String.valueOf(r.loadLabel(pm)).toLowerCase(ES);
+                    String l = appLabel(r).toLowerCase(ES);
                     if (k.length() <= 2 ? l.equals(k) || l.startsWith(k + " ") : l.contains(k)) return r;
                 }
             }
@@ -13925,7 +13982,7 @@ public class Main extends Activity {
         for (ResolveInfo r : apps) {
             String pkg = r.activityInfo.packageName;
             if ("com.android.settings".equals(pkg)) { aospVisible = true; continue; }
-            String l = String.valueOf(r.loadLabel(pm)).toLowerCase(ES).trim();
+            String l = appLabel(r).toLowerCase(ES).trim();
             String pl = pkg.toLowerCase(ES);
             if (pl.contains("bluetooth") || l.contains("bluetooth") || l.contains("wifi") || l.contains("wi-fi")) continue;
             int score = 0;
@@ -14381,7 +14438,7 @@ public class Main extends Activity {
 
     private void openDrawer0() {
         if (drawer != null) return;
-        loadApps();
+        ensureApps();
         drawer = new FrameLayout(this);
         drawer.setBackgroundColor((BG & 0x00FFFFFF) | 0xF5000000);
         drawer.setClickable(true);
@@ -14489,7 +14546,7 @@ public class Main extends Activity {
                 ResolveInfo r = shown.get(p);
                 Drawable d = iconOf(r);
                 im.setImageDrawable(d);
-                lb.setText(r.loadLabel(pm));
+                lb.setText(appLabel(r));
                 return cell;
             }
         });
@@ -14515,12 +14572,12 @@ public class Main extends Activity {
             public boolean onItemLongClick(AdapterView<?> a, View v, int p, long id) {
                 final ResolveInfo r = shown.get(p);
                 new TB(Main.this, dlg())
-                    .setTitle(String.valueOf(r.loadLabel(pm)))
+                    .setTitle(appLabel(r))
                     .setItems(new String[]{"Ocultar del cajón", "Desinstalar", "Información de la app", "Mover"}, new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface d, int w) {
                             if (w == 3) {
                                 moving[0] = r;
-                                titleTv.setText(I18n.t("Toca el lugar donde quieres poner «" + r.loadLabel(pm) + "»"));
+                                titleTv.setText(I18n.t("Toca el lugar donde quieres poner «" + appLabel(r) + "»"));
                                 titleTv.setTextColor(RED);
                                 return;
                             }
@@ -14585,11 +14642,11 @@ public class Main extends Activity {
     }
 
     private void manageHidden0(final Runnable after) {
-        loadApps();
+        ensureApps();
         final PackageManager pm = getPackageManager();
         final java.util.HashSet<String> sel = hiddenApps();
         final HashMap<ResolveInfo, String> labels = new HashMap<ResolveInfo, String>();
-        for (ResolveInfo r : apps) labels.put(r, String.valueOf(r.loadLabel(pm)));
+        for (ResolveInfo r : apps) labels.put(r, appLabel(r));
         // primero las que ya están ocultas, luego el resto (ya vienen en orden alfabético)
         final List<ResolveInfo> all = new ArrayList<ResolveInfo>();
         for (ResolveInfo r : apps) if (sel.contains(compKey(r))) all.add(r);
