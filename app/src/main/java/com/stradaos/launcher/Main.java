@@ -1433,7 +1433,7 @@ public class Main extends Activity {
         insL = insR = 0;
         }
         if (vertical) dh = boardH;
-        clActive = false;
+        clActive = false; clCarb = false; clBaseL = clBaseR = 0; clL = clR = 0;
         if (premium) premiumMetrics(); else layoutColumns();
         getWindow().setBackgroundDrawable(new ColorDrawable(sim > 0 ? Color.BLACK : premium ? Prem.base(LIGHT) : BG));
         if (premium) {
@@ -1557,7 +1557,10 @@ public class Main extends Activity {
     // ───────────────────────── columnas laterales que se esconden en los temas clásicos (2.42) ─────────────────────────
     /** Layout clásico en horizontal con al menos una columna al lado del mapa: inset abierto a cada lado y ancho de cada columna. */
     private boolean clActive;
-    private float clL, clR, clLeftW, clRightW, clX0, clNowL, clNowR;
+    private float clL, clR, clLeftW, clRightW, clX0, clNowL, clNowR, clBaseL, clBaseR;
+    /** Carbono: la columna es la tarjeta del vehículo y la caja flotante del reproductor y el clima (carbOvLive) se centra en lo visible. */
+    private boolean clCarb;
+    private View cbVehOuter;
     private SideRail clRailL, clRailR;
     private FrameLayout audCardView, clStripL, clStripR;
     /** Vistas de la tarjeta del mapa que se corren con los bordes. full: armadas con el mapa entero; open: armadas con el inset abierto. kind: -1 izquierda, 0 centro, 1 derecha. */
@@ -1567,7 +1570,7 @@ public class Main extends Activity {
     private void clReset() {
         if (clRailL != null) clRailL.cancel();
         if (clRailR != null) clRailR.cancel();
-        clRailL = clRailR = null; clStripL = clStripR = null; audCardView = null;
+        clRailL = clRailR = null; clStripL = clStripR = null; audCardView = null; cbVehOuter = null;
         clFull.clear(); clOpen.clear(); clFullK.clear(); clOpenK.clear();
         clNowL = clNowR = 0;
     }
@@ -1587,11 +1590,12 @@ public class Main extends Activity {
             int k = clFullK.get(i);
             clFull.get(i).setTranslationX((k < 0 ? l : k > 0 ? -r : (l - r) / 2f) * s);
         }
-        float dl = l - clL, dr = clR - r;
+        float dl = l - clBaseL, dr = clBaseR - r;
         for (int i = 0; i < clOpen.size(); i++) {
             int k = clOpenK.get(i);
             clOpen.get(i).setTranslationX((k < 0 ? dl : k > 0 ? dr : (dl + dr) / 2f) * s);
         }
+        if (clCarb && carbOvLive != null) carbOvLive.setTranslationX((l - clL) / 2f * s);
         if (clStripL != null) clStripL.setTranslationX(l * s);
         if (clStripR != null) clStripR.setTranslationX(-r * s);
         if (navHud != null) {
@@ -1742,6 +1746,7 @@ public class Main extends Activity {
             mapX = x0;
             mapW = content - 32;
             insL = clL; insR = clR;
+            clBaseL = clL; clBaseR = clR;
         }
     }
 
@@ -5561,6 +5566,7 @@ public class Main extends Activity {
         pill.addView(faroPillTv, new LinearLayout.LayoutParams(0, -2, 1f));
         float pw = Math.min(250, Math.max(140, mapW - 12 - 12 - 40 - 12));
         place(box, pill, 12, 12, pw, 40);
+        clAdd(pill, -1, false);
         pill.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             if (liveMap == null || !liveMap.hasFix()) { fixGps(); return; }
             if ("internal".equals(prefs.getString("nav_app", null))) openNavSearch(); else openNavApp();
@@ -5569,6 +5575,7 @@ public class Main extends Activity {
         // centrar + acercar / alejar
         FrameLayout loc = faroIconBtn(Faro.I_LOCATE, 40, 19, LIGHT ? 0xF2FFFFFF : 0xEB1C1E23);
         place(box, loc, mapW - 12 - 40, 12, 40, 40);
+        clAdd(loc, 1, false);
         loc.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (liveMap != null) liveMap.autoZoom(); } });
         LinearLayout zc = new LinearLayout(this);
         zc.setOrientation(LinearLayout.VERTICAL);
@@ -5579,6 +5586,7 @@ public class Main extends Activity {
         zc.addView(zin, new LinearLayout.LayoutParams((int) (40 * s), (int) (42 * s)));
         zc.addView(zout, new LinearLayout.LayoutParams((int) (40 * s), (int) (42 * s)));
         place(box, zc, mapW - 12 - 40, 60, 40, 84);
+        clAdd(zc, 1, false);
         zin.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (liveMap != null) liveMap.zoomBy(1); } });
         zout.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (liveMap != null) liveMap.zoomBy(-1); } });
         if (mapH < 200) zc.setVisibility(View.GONE);
@@ -7255,7 +7263,7 @@ public class Main extends Activity {
         float m = 8;
         FrameLayout outer = new FrameLayout(this);
         outer.setBackground(new Faro.Card(LIGHT, 18 * s, m * s, s));
-        place(carbOv, outer, x - mapX - m, y - mapY - m, w + 2 * m, hh + 2 * m);
+        place(carbOv, outer, x - cbOvX - m, y - mapY - m, w + 2 * m, hh + 2 * m);
         FrameLayout inner = new FrameLayout(this);
         place(outer, inner, m, m, w, hh);
         carbOvViews.add(outer);
@@ -7274,7 +7282,7 @@ public class Main extends Activity {
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams((int) (18 * s), (int) (18 * s));
         clp.gravity = Gravity.CENTER;
         handle.addView(chev, clp);
-        place(carbOv, handle, (mapW - 64) / 2, cbOvY - mapY - 32, 64, 24);
+        place(carbOv, handle, (cbOvW - 64) / 2, cbOvY - mapY - 32, 64, 24);
         final float shift = (cbOvH + 14) * s;
         final List<View> moving = new ArrayList<View>(carbOvViews);
         moving.add(handle);
@@ -7349,6 +7357,31 @@ public class Main extends Activity {
         }
         cardH = mapH; rowY = mapY; insL = insR = 0;
         carX = audX = 16; audW = 248;
+        cbOvX = mapX; cbOvW = mapW;   // la caja del reproductor y el clima se arma con el mapa «abierto»
+        if (!vertical && cbVW > 0) {
+            // 2.42: la tarjeta del vehículo se esconde; el mapa ocupa desde su borde y ella es un inset (ancho + holgura)
+            clActive = true; clCarb = true;
+            clL = mapX - cbVX; clR = 0; clBaseL = 0; clBaseR = 0;
+            mapX = cbVX; mapW = W0 - m - cbVX;
+        }
+    }
+
+    private float cbOvX, cbOvW;
+
+    /** Carbono: la tarjeta del vehículo pasa a poder esconderse hacia la izquierda y el mapa llena el espacio. */
+    private void buildCarbonoRail() {
+        if (!clCarb || cbVehOuter == null || clL <= 0) return;
+        cbVehOuter.bringToFront();
+        ClassicColumn host = new ClassicColumn(1, cbVehOuter, -(cbVX + cbVW + 16) * s);
+        clRailL = new SideRail(prefs, "split_carbono_l", null, s, 1, host);
+        clRailL.setInsets(clL, 0);
+        clRailL.animMs = dur(280);
+        clRailL.place(clRailL.saved());
+        clNowL = clRailL.now();
+        cbVehOuter.setTranslationX(clRailL.state() == SideRail.HIDDEN ? host.hide : 0f);
+        clStripL = newRailStrip(mapX, mapY, mapH);
+        clRailL.bindStrip(clStripL);
+        applyClassicInsets(true);
     }
 
     private void buildCarbono() {
@@ -7368,7 +7401,7 @@ public class Main extends Activity {
         // el reproductor y el clima flotan sobre el mapa dentro de una caja del tamaño del mapa: al esconderlos bajan y
         // quedan recortados por su borde (la caja no toma toques: el mapa sigue respondiendo)
         carbOv = new FrameLayout(this);
-        place(board, carbOv, mapX, mapY, mapW, mapH);
+        place(board, carbOv, cbOvX, mapY, cbOvW, mapH);
         carbOvViews.clear();
         if (cbPlW > 0) buildCarbPlayer(cbPlX, cbOvY, cbPlW, cbOvH);
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
@@ -7381,6 +7414,7 @@ public class Main extends Activity {
             carbOvLive.setAlpha(0f);
             carbOvLive.setVisibility(View.INVISIBLE);
         }
+        buildCarbonoRail();
         if (!noDock) buildCarbDock();
         updateOilBadge();
     }
@@ -7494,6 +7528,7 @@ public class Main extends Activity {
     private void buildCarbVehicle() {
         float w = cbVW, hh = cbVH, in = 16;
         FrameLayout card = faroCard(cbVX, cbVY, w, hh);
+        cbVehOuter = (View) card.getParent();
         carTv = tv(prefs.getString("car_name", "Mi vehículo"), 13, MUTED, true);   // no se muestra
         chipTv = null;
         oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null;
