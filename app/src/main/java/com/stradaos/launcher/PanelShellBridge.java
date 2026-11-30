@@ -193,13 +193,6 @@ public final class PanelShellBridge {
             + "com.stradaos.launcher.PanelPrivilegeServer " + sock + " " + tok + " >/dev/null 2>&1 &\"";
     }
 
-    /** true si el motor intentó reconectar hace poco: un toque que falla en ese momento no significa que la app murió. */
-    public static boolean reconnectingRecently() {
-        synchronized (LOCK) {
-            return lastReconnectTry > 0 && SystemClock.elapsedRealtime() - lastReconnectTry < 5000;
-        }
-    }
-
     public static boolean ensureDaemonConnected(Context c, boolean forceNow) {
         synchronized (LOCK) {
             if (daemonSock != null && daemonOut != null) {

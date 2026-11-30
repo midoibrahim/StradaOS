@@ -286,9 +286,7 @@ public class AppPanelView extends FrameLayout {
                 float vw = Math.max(1f, v.getWidth());
                 float vh = Math.max(1f, v.getHeight());
                 boolean ok = PanelShellBridge.injectMotion(c, event, displayId, vdWidth / vw, vdHeight / vh);
-                // un fallo suelto (el motor se reconectaba) se reintenta una vez antes de dar la app por muerta
-                if (!ok) ok = PanelShellBridge.injectMotion(c, event, displayId, vdWidth / vw, vdHeight / vh);
-                if (!ok && act == MotionEvent.ACTION_DOWN && !PanelShellBridge.reconnectingRecently()
+                if (!ok && act == MotionEvent.ACTION_DOWN
                         && android.os.SystemClock.uptimeMillis() - lastLaunchAt > 3000) {
                     // Si la app alojada murió o salió con «Atrás», el primer toque la relanza automáticamente
                     launched = false;
