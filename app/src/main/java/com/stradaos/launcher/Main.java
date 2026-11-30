@@ -1610,26 +1610,28 @@ public class Main extends Activity {
     /** Una columna lateral (la del vehículo o la del audio) sobre la mecánica SideRail. */
     private final class ClassicColumn implements SideRail.Host {
         final int side;
-        final View col;
+        final View[] cols;
         final float hide;   // cuánto se corre (con signo) para salir de la pantalla
         float tx0, tx1;
-        ClassicColumn(int side, View col, float hide) { this.side = side; this.col = col; this.hide = hide; }
+        ClassicColumn(int side, View col, float hide) { this(side, new View[]{col}, hide); }
+        ClassicColumn(int side, View[] cols, float hide) { this.side = side; this.cols = cols; this.hide = hide; }
+        void tx(float v) { for (View c : cols) c.setTranslationX(v); }
         public void inset(float v, boolean fin) {
             if (side > 0) clNowL = v; else clNowR = v;
             applyClassicInsets(fin);
         }
         public void drag(float v) {
             float open = side > 0 ? clL : clR;
-            col.setTranslationX(open > 0 ? hide * (1f - Math.max(0f, Math.min(1f, v / open))) : 0f);
+            tx(open > 0 ? hide * (1f - Math.max(0f, Math.min(1f, v / open))) : 0f);
             if (side > 0) clNowL = v; else clNowR = v;
             applyClassicInsets(false);
         }
         public void changed(int st, boolean animate) {
-            tx0 = col.getTranslationX();
+            tx0 = cols.length > 0 ? cols[0].getTranslationX() : 0f;
             tx1 = st == SideRail.HIDDEN ? hide : 0f;
         }
-        public void frame(float f) { col.setTranslationX(tx0 + (tx1 - tx0) * f); }
-        public void settled(int st) { col.setTranslationX(tx1); }
+        public void frame(float f) { tx(tx0 + (tx1 - tx0) * f); }
+        public void settled(int st) { tx(tx1); }
     }
 
     private FrameLayout newRailStrip(float x, float y, float hh) {
@@ -4717,6 +4719,30 @@ public class Main extends Activity {
         mapH = Math.max(120, dockTop - (noDock ? 16 : 12) - mapY);
         cardH = mapH; rowY = mapY; insL = insR = 0;
         carX = audX = 16; audW = 248;
+        if (premWide) {
+            // 2.42: la columna izquierda de Aurora ancho se esconde; el mapa ocupa todo el ancho por debajo y la columna es un inset
+            clActive = true;
+            clL = premColW + 12; clR = 0;
+            mapX = 16; mapW = premW() - 32;
+            insL = clL; clBaseL = clL; clBaseR = 0;
+        }
+    }
+
+    /** Aurora ancho: la columna izquierda (hora, música, vehículo y clima) se esconde hacia la izquierda. */
+    private void buildAuroraRail() {
+        if (clL <= 0 || premHeadViews.isEmpty()) return;
+        View[] cols = premHeadViews.toArray(new View[0]);
+        for (View v : cols) v.bringToFront();
+        ClassicColumn host = new ClassicColumn(1, cols, -(premColW + 24) * s);
+        clRailL = new SideRail(prefs, "split_aurora_l", null, s, 1, host);
+        clRailL.setInsets(clL, 0);
+        clRailL.animMs = dur(280);
+        clRailL.place(clRailL.saved());
+        clNowL = clRailL.now();
+        host.tx(clRailL.state() == SideRail.HIDDEN ? host.hide : 0f);
+        clStripL = newRailStrip(mapX, mapY, mapH);
+        clRailL.bindStrip(clStripL);
+        applyClassicInsets(true);
     }
 
     private void buildPremium() {
@@ -4731,6 +4757,7 @@ public class Main extends Activity {
         if (mapOnly) premiumDetached();
         else if (Prem.cob()) buildCobalto();
         else buildPremiumHeader();
+        if (clActive && premWide && !mapOnly) buildAuroraRail();
         if (!noDock) buildPremiumDock();
         setGps(false, 0);
     }
