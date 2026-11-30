@@ -95,6 +95,14 @@ public class AppPanelView extends FrameLayout {
     private int vdHeight;
     private int vdDpi;
     private float leftInsetPx;
+    /** Mientras el reproductor se desliza, el display virtual no se redimensiona cuadro a cuadro: una sola vez al final. */
+    private boolean deferResize;
+    private final Runnable resizeRun = new Runnable() {
+        public void run() {
+            deferResize = false;
+            resizeDisplayIfNeeded(tex.getWidth(), tex.getHeight());
+        }
+    };
     private boolean pageActive = true;
     private boolean launched;
     private long lastLaunchAt;
@@ -249,6 +257,7 @@ public class AppPanelView extends FrameLayout {
                 onSurfaceReady(st, width, height);
             }
             public void onSurfaceTextureSizeChanged(SurfaceTexture st, int width, int height) {
+                if (deferResize) return;   // lo recoge resizeRun cuando termina el movimiento
                 resizeDisplayIfNeeded(width, height);
             }
             public boolean onSurfaceTextureDestroyed(SurfaceTexture st) {
@@ -485,8 +494,16 @@ public class AppPanelView extends FrameLayout {
         return currentComp != null ? currentComp.getPackageName() : null;
     }
 
-    /** Premium Cards: desplaza el área visible cuando el reproductor izquierdo entra o sale. */
+    /**
+     * Premium Cards: desplaza el área visible cuando el reproductor izquierdo entra o sale. Durante el movimiento
+     * (finished = false) no se toca el margen ni se redimensiona el display virtual; al terminar se aplica el margen
+     * y, 120 ms después del último cambio, se hace un único resize.
+     */
     public void setLeftInset(float px, boolean finished) {
+        deferResize = true;
+        h.removeCallbacks(resizeRun);
+        h.postDelayed(resizeRun, 120);
+        if (!finished) return;
         int want = Math.max(0, Math.round(px));
         if (getWidth() > 0) want = Math.min(want, Math.max(0, getWidth() - Math.round(140 * s)));
         leftInsetPx = want;
@@ -494,9 +511,6 @@ public class AppPanelView extends FrameLayout {
         if (lp != null && lp.leftMargin != want) {
             lp.leftMargin = want;
             viewport.setLayoutParams(lp);
-        }
-        if (finished && viewport.getWidth() > 0 && viewport.getHeight() > 0) {
-            resizeDisplayIfNeeded(Math.max(160, getWidth() - want), viewport.getHeight());
         }
     }
 
@@ -543,6 +557,8 @@ public class AppPanelView extends FrameLayout {
 
     /** Deja el margen izquierdo en cero (al reutilizar el panel en otra tarjeta: el tema nuevo vuelve a fijar el suyo). */
     public void resetLeftInset() {
+        h.removeCallbacks(resizeRun);
+        deferResize = false;
         leftInsetPx = 0;
         LayoutParams lp = (LayoutParams) viewport.getLayoutParams();
         if (lp != null && lp.leftMargin != 0) {
@@ -553,6 +569,7 @@ public class AppPanelView extends FrameLayout {
 
     public void release() {
         h.removeCallbacks(launchRun);
+        h.removeCallbacks(resizeRun);
         releaseSurfaceOnly();
         releaseVirtualDisplay();
     }
