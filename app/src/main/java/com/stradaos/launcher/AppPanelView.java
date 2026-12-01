@@ -93,10 +93,29 @@ public class AppPanelView extends FrameLayout {
     private float leftInsetPx, rightInsetPx;
     /** Mientras el reproductor se desliza, el display virtual no se redimensiona cuadro a cuadro: una sola vez al final. */
     private boolean deferResize;
-    private final Runnable resizeRun = new Runnable() {
+    private int resizeFramesMark;
+    private final Runnable reattachRun = new Runnable() {
         public void run() {
-            deferResize = false;
-            resizeDisplayIfNeeded(tex.getWidth(), tex.getHeight());
+            if (Build.VERSION.SDK_INT < 26 || virtualDisplay == null || tex == null) return;
+            SurfaceTexture st = tex.getSurfaceTexture();
+            if (st == null) return;
+            try { st.setDefaultBufferSize(vdWidth, vdHeight); } catch (Throwable ignored) { }
+            releaseSurfaceOnly();
+            surface = new Surface(st);
+            try {
+                virtualDisplay.setSurface(surface);
+                virtualDisplay.resize(vdWidth, vdHeight, vdDpi);
+            } catch (Throwable ignored) { }
+            resizeFramesMark = frames;
+            h.removeCallbacks(resizeNudgeRun);
+            h.postDelayed(resizeNudgeRun, 500);
+        }
+    };
+    private final Runnable resizeNudgeRun = new Runnable() {
+        public void run() {
+            if (!pageActive || !launched || displayId <= 0 || currentComp == null) return;
+            if (frames != resizeFramesMark) return;
+            PanelShellBridge.launchComponentOnDisplay(getContext(), currentComp, displayId, false);
         }
     };
     private boolean pageActive = true;
@@ -235,7 +254,7 @@ public class AppPanelView extends FrameLayout {
                 onSurfaceReady(st, width, height);
             }
             public void onSurfaceTextureSizeChanged(SurfaceTexture st, int width, int height) {
-                if (deferResize) return;   // lo recoge resizeRun cuando termina el movimiento
+                if (deferResize) return;   // espera a que termine el movimiento
                 resizeDisplayIfNeeded(width, height);
             }
             public boolean onSurfaceTextureDestroyed(SurfaceTexture st) {
@@ -343,11 +362,14 @@ public class AppPanelView extends FrameLayout {
 
     private void onSurfaceReady(SurfaceTexture st, int width, int height) {
         if (Build.VERSION.SDK_INT < 26 || width <= 0 || height <= 0) return;
+        h.removeCallbacks(reattachRun);
+        h.removeCallbacks(resizeNudgeRun);
         releaseSurfaceOnly();
-        surface = new Surface(st);
         vdWidth = Math.max(160, width);
         vdHeight = Math.max(120, height);
         vdDpi = computePanelDpi();
+        try { st.setDefaultBufferSize(vdWidth, vdHeight); } catch (Throwable ignored) { }
+        surface = new Surface(st);
 
         if (virtualDisplay != null && displayId > 0) {
             try {
@@ -395,12 +417,21 @@ public class AppPanelView extends FrameLayout {
         int hh = Math.max(120, height);
         int dpi = computePanelDpi();
         if (Math.abs(w - vdWidth) < 4 && Math.abs(hh - vdHeight) < 4 && dpi == vdDpi) return;
+        h.removeCallbacks(reattachRun);
+        h.removeCallbacks(resizeNudgeRun);
         vdWidth = w;
         vdHeight = hh;
         vdDpi = dpi;
+        if (displayId > 0) PanelShellBridge.clearDisplayCache(displayId);
+        SurfaceTexture st = tex != null ? tex.getSurfaceTexture() : null;
+        if (st != null) {
+            try { st.setDefaultBufferSize(vdWidth, vdHeight); } catch (Throwable ignored) { }
+        }
+        releaseSurfaceOnly();
         try {
             virtualDisplay.resize(vdWidth, vdHeight, vdDpi);
         } catch (Throwable ignored) { }
+        h.postDelayed(reattachRun, 60);
     }
 
     private void maybeLaunchApp(final boolean clearTask) {
@@ -475,13 +506,10 @@ public class AppPanelView extends FrameLayout {
         setInsets(px, rightInsetPx, finished);
     }
 
-    /** Margen a cada lado (columnas laterales que tapan el mapa). Durante el movimiento no se redimensiona; al terminar, un resize inmediato. */
+    /** Margen a cada lado (columnas laterales que tapan el mapa). Durante el movimiento no se redimensiona; al terminar, espera al layout real de TextureView. */
     public void setInsets(float left, float right, boolean finished) {
-        h.removeCallbacks(resizeRun);
         if (!finished) {
-            // durante el arrastre no se redimensiona cuadro a cuadro; si no llega el final, resizeRun lo hace
             deferResize = true;
-            h.postDelayed(resizeRun, 120);
             return;
         }
         deferResize = false;
@@ -496,14 +524,13 @@ public class AppPanelView extends FrameLayout {
         leftInsetPx = wl;
         rightInsetPx = wr;
         LayoutParams lp = (LayoutParams) viewport.getLayoutParams();
-        if (lp != null && (lp.leftMargin != wl || lp.rightMargin != wr)) {
+        boolean marginsChanged = lp != null && (lp.leftMargin != wl || lp.rightMargin != wr);
+        if (marginsChanged) {
             lp.leftMargin = wl;
             lp.rightMargin = wr;
             viewport.setLayoutParams(lp);
-        }
-        // al terminar: resize inmediato con el tamaño final, como en 2.40 (no 120 ms después con la bandera puesta)
-        if (viewport.getWidth() > 0 && viewport.getHeight() > 0 && getWidth() > 0) {
-            resizeDisplayIfNeeded(Math.max(160, getWidth() - wl - wr), viewport.getHeight());
+        } else if (tex != null && tex.getWidth() > 0 && tex.getHeight() > 0) {
+            resizeDisplayIfNeeded(tex.getWidth(), tex.getHeight());
         }
     }
 
@@ -514,11 +541,17 @@ public class AppPanelView extends FrameLayout {
     }
 
     public void onHostResume() {
+        if (Build.VERSION.SDK_INT >= 26 && virtualDisplay != null && surface == null && tex != null && tex.isAvailable()) {
+            h.removeCallbacks(reattachRun);
+            h.post(reattachRun);
+        }
         if (pageActive && displayId > 0 && !launched) maybeLaunchApp(false);
     }
 
     public void onHostPause() {
         h.removeCallbacks(launchRun);
+        h.removeCallbacks(reattachRun);
+        h.removeCallbacks(resizeNudgeRun);
     }
 
     public String diag() {
@@ -550,7 +583,8 @@ public class AppPanelView extends FrameLayout {
 
     public void release() {
         h.removeCallbacks(launchRun);
-        h.removeCallbacks(resizeRun);
+        h.removeCallbacks(reattachRun);
+        h.removeCallbacks(resizeNudgeRun);
         releaseSurfaceOnly();
         releaseVirtualDisplay();
     }
@@ -559,6 +593,8 @@ public class AppPanelView extends FrameLayout {
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         h.removeCallbacks(launchRun);
+        h.removeCallbacks(reattachRun);
+        h.removeCallbacks(resizeNudgeRun);
     }
 
     /** Iconos vectoriales limpios para la píldora de control (compatibles desde Android 4.1 sin fuentes externas). */
