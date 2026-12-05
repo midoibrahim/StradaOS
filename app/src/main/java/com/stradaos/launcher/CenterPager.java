@@ -47,6 +47,8 @@ public class CenterPager extends FrameLayout {
     private int gateDir, lastDir;
     private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG), shade = new Paint(Paint.ANTI_ALIAS_FLAG);
     private long dotsUntil;
+    /** Fase 1: solo se cambia de página desde el borde de la tarjeta, o tocando los puntitos. 0 = todo el ancho. */
+    private float edgeOnly;
 
     public CenterPager(Context c, float scale) {
         super(c);
@@ -67,6 +69,9 @@ public class CenterPager extends FrameLayout {
     private float dotsUp = -1;
     void setVirtualDots(int count, int index) { vCount = count; vIndex = index; showDots(); }
     void setDotsBottom(float px) { dotsUp = px; invalidate(); }
+
+    /** Fase 1: las páginas solo se cambian desde una franja en cada borde (la app se queda con el resto). */
+    void setEdgeOnly(float px) { edgeOnly = px; invalidate(); }
 
     /** Hacia dónde fue el último cambio de página: +1 siguiente, -1 anterior (0 sin animación). */
     int lastDir() { return lastDir; }
@@ -158,6 +163,18 @@ public class CenterPager extends FrameLayout {
 
     private boolean active() { return getChildCount() >= 2 || (gate != null && getChildCount() == 1); }
 
+    /** ¿El dedo empezó en la franja de los bordes? */
+    private boolean inEdge(float x) {
+        return edgeOnly > 0 && getWidth() > 0 && (x <= edgeOnly || x >= getWidth() - edgeOnly);
+    }
+
+    private float dotsY() { return getHeight() - (dotsUp >= 0 ? dotsUp : 8 * s); }
+
+    /** ¿El dedo empezó en la franja de los puntitos? (tocar ahí salta a esa página) */
+    private boolean inDotsBand(float y) {
+        return edgeOnly > 0 && Math.abs(y - dotsY()) <= 22 * s;
+    }
+
     @Override public boolean onInterceptTouchEvent(MotionEvent e) {
         if (!active()) return false;
         switch (e.getActionMasked()) {
@@ -165,6 +182,7 @@ public class CenterPager extends FrameLayout {
                 downX = e.getX(); downY = e.getY(); dragging = false; gated = false;
                 track(e, true);
                 showDots();
+                if (inEdge(downX) || inDotsBand(downY)) return true;   // el carrusel se queda el gesto
                 return settling;
             case MotionEvent.ACTION_MOVE:
                 track(e, false);
@@ -179,6 +197,7 @@ public class CenterPager extends FrameLayout {
     private boolean startDrag(MotionEvent e) {
         float ddx = e.getX() - downX, ddy = e.getY() - downY;
         if (settling || Math.abs(ddx) < slop || Math.abs(ddx) < Math.abs(ddy) * 1.3f) return false;
+        if (edgeOnly > 0 && !inEdge(downX)) return false;   // fuera del borde, el gesto es de la app
         int dir = ddx < 0 ? 1 : -1;
         if (gate != null && page == 0 && (getChildCount() < 2 || gate.handles(dir))) {
             gated = true;
@@ -223,6 +242,14 @@ public class CenterPager extends FrameLayout {
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                if (!dragging && e.getActionMasked() == MotionEvent.ACTION_UP && inDotsBand(downY)) {
+                    // tocar los puntitos salta a esa página
+                    int n = getChildCount();
+                    float gap = 12 * s;
+                    float x0 = getWidth() / 2f - (n - 1) * gap / 2f;
+                    int target = Math.round((e.getX() - x0) / gap);
+                    if (target >= 0 && target < n && target != page) setPage(target);
+                }
                 if (dragging) {
                     float v = 0;
                     if (vt != null) { vt.addMovement(e); vt.computeCurrentVelocity(1000); v = vt.getXVelocity(); }

@@ -1338,6 +1338,7 @@ public class Main extends Activity {
     }
 
     private void build0(int W, int H) {
+        releaseCardPages();
         root.removeAllViews();
         idleView = null; idleClock = idleDate = idleSpeedTv = null; idleGauge = null;
         // versión de prueba: simular otra pantalla (p. ej. una ancha de 1920x720 en una tablet)
@@ -3108,6 +3109,8 @@ public class Main extends Activity {
     private FrameLayout carbOvLive;
     /** Panel de app en vivo (Google Maps, Waze, Spotify…) incrustado dentro de la tarjeta del inicio. */
     private AppPanelView appPanel;
+    /** Fase 1: las vistas de app de las páginas 2 a 4 de la tarjeta del reproductor (null si la página está vacía). */
+    private AppPanelView[] cardPagePanels = new AppPanelView[CardPages.SLOTS];
 
     private boolean wantEmbeddedPanel() {
         return SDK >= 26 && "embedded".equals(prefs.getString("map_mode", "embedded")) && PanelShellBridge.canEmbed(this);
@@ -4084,8 +4087,24 @@ public class Main extends Activity {
     }
 
     private void buildAudioCard() {
-        final FrameLayout card = card(audX, rowY, audW, cardH, CARD);
-        audCardView = card;
+        // Fase 1: con apps asignadas, la tarjeta alta se vuelve un carrusel (reproductor + páginas de app).
+        // Solo en la tarjeta alta: en la franja ancha y en la corta no cabe una app, así que se queda como está.
+        final boolean tallCard = (cardH - 380 >= 60 || shortVertical) && !(vertical && cardH < 240);
+        final boolean paged = tallCard && CardPages.any(prefs);
+        final String[] pageApps = CardPages.apps(prefs);
+        final int pageCount = CardPages.count(prefs);
+        final FrameLayout outer = card(audX, rowY, audW, cardH, CARD);
+        audCardView = outer;
+        CenterPager playerPager = null;
+        FrameLayout card = outer;
+        if (paged) {
+            playerPager = new CenterPager(this, s);
+            playerPager.setEdgeOnly(28 * s);   // se pasa de página desde el borde; el resto del gesto es de la app
+            outer.addView(playerPager, new FrameLayout.LayoutParams(-1, -1));
+            card = new FrameLayout(this);
+            playerPager.addPage(card);
+        }
+        float dotsFromBottom = 0;
         // contenido centrado: la tarjeta es más ancha sin la del vehículo y más alta con la barra compacta
         final float dx = (audW - 248) / 2, dy = (cardH - 380) / 2;
         final TextView audioLbl = tv("AUDIO", 11, MUTED, true);
@@ -4149,6 +4168,7 @@ public class Main extends Activity {
             play = circleIcon("play_arrow", ps, ps * 0.47f, RED);
             next = circleIcon("skip_next", bs, bs / 2, BTN);
             float x0 = (audW - (bs * 2 + ps + gap * 2)) / 2;
+            dotsFromBottom = ps + 36;   // los puntitos van justo encima de los botones
             place(card, prev, x0, yb + (ps - bs) / 2, bs, bs);
             place(card, play, x0 + bs + gap, yb, ps, ps);
             place(card, next, x0 + bs + gap + ps + gap, yb + (ps - bs) / 2, bs, bs);
@@ -4205,8 +4225,150 @@ public class Main extends Activity {
             public void onClick(View v) { openMusicApp(); }
         });
         renderTrack();
+        if (playerPager != null) {
+            playerPager.setDotsBottom((dotsFromBottom > 0 ? dotsFromBottom : 60) * s);
+            buildCardPages(playerPager, pageApps, pageCount);
+        }
         // Oculta (2.18): se arma igual (la música sigue actualizándose sin fallar) pero no se muestra
-        if (!showPlayer) board.removeView(card);
+        if (!showPlayer) board.removeView(outer);
+    }
+
+    // ───────────────────── páginas de la tarjeta del reproductor (fase 1) ─────────────────────
+    // Página 1: el reproductor de siempre. Páginas 2 a 4: apps que arrancan la primera vez que se ven y siguen
+    // vivas detrás (no se pausan al pasar de página). El carrusel solo se lleva los gestos que empiezan en el
+    // borde o en los puntitos, así la app conserva los suyos y la canción se sigue cambiando con el deslizamiento
+    // en la página 1.
+
+    /** Suelta los displays de las páginas antes de tirar el árbol de vistas (build0 se llama en cada rebuild). */
+    private void releaseCardPages() {
+        if (cardPagePanels == null) return;
+        for (int i = 0; i < cardPagePanels.length; i++) {
+            if (cardPagePanels[i] != null) {
+                try { cardPagePanels[i].release(); } catch (Throwable ignored) { }
+                cardPagePanels[i] = null;
+            }
+        }
+    }
+
+    /** Arma las páginas 2 a 4 dentro del carrusel y se encarga de arrancarlas al mostrarlas. */
+    private void buildCardPages(final CenterPager pager, String[] apps, int pageCount) {
+        cardPagePanels = new AppPanelView[CardPages.SLOTS];
+        for (int i = 0; i < CardPages.SLOTS && i + 1 < pageCount; i++) {
+            final int slot = i;
+            final String flat = apps[i];
+            if (flat.length() == 0) {
+                pager.addPage(plusTile(slot));
+                continue;
+            }
+            AppPanelView v = new AppPanelView(this, s, 20 * s, prefs, new AppPanelView.Host() {
+                public void onPickPanelApp() { pickCardPageApp(slot); }
+                public void onPanelMenu() { showCardPageMenu(slot); }
+                public void onFlipToVideo() { }
+                public void onOpenFullscreen(ComponentName cn) {
+                    if (cn != null && launchComponent(cn)) markUsed(cn.getPackageName());
+                }
+                public String defaultPanelPkg() { return CardPages.pkg(flat); }
+            }, false);
+            v.setAppOverride(flat);
+            v.setPageActive(false);   // no arranca hasta que la página se vea por primera vez
+            cardPagePanels[i] = v;
+            pager.addPage(v);
+        }
+        pager.setListener(new CenterPager.Listener() {
+            public void onPage(int pg) {
+                if (pg <= 0) return;
+                int i = pg - 1;
+                if (cardPagePanels == null || i < 0 || i >= cardPagePanels.length) return;
+                final AppPanelView v = cardPagePanels[i];
+                if (v == null) return;
+                v.setPageActive(true);
+                if (!v.displayAlive()) {
+                    // Defensivo: si el display ya no estaba (memoria, un rebuild a medias), se relanza y se dice.
+                    android.util.Log.i("CardPages", "pagina " + pg + ": el display no estaba, relanzo la app");
+                    v.reloadApp(false);
+                }
+            }
+        });
+    }
+
+    /** Recuadro de una página vacía: un «+» que abre el selector de apps. */
+    private View plusTile(final int slot) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setBackground(round(CARD, 20));
+        TextView plus = tv("+", 46, MUTED, true);
+        plus.setGravity(Gravity.CENTER);
+        TextView lbl = tv(I18n.t("Añadir app"), 13, MUTED, false);
+        lbl.setGravity(Gravity.CENTER);
+        box.addView(plus);
+        box.addView(lbl);
+        box.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pickCardPageApp(slot); } });
+        return box;
+    }
+
+    /** Selector de app para una página (slot 0 = página 2). */
+    private void pickCardPageApp(final int slot) {
+        List<String[]> extra = new ArrayList<String[]>();
+        extra.add(new String[]{"none", "✕  Quitar app", "close"});
+        pickApp(I18n.t("¿Qué app va en esta página?"), extra, new String[0], true, new TargetCb() {
+            public void on(String target) {
+                if ("none".equals(target)) {
+                    CardPages.set(prefs, slot, "");
+                    toast(I18n.t("Página vacía"));
+                } else {
+                    String comp = target.startsWith("app:") ? target.substring(4) : target;
+                    CardPages.set(prefs, slot, comp);
+                    toast(I18n.t("Guardado:") + " " + labelOf(comp));
+                }
+                rebuild();
+                if (settingsView != null) showSettings(settingsCat);
+            }
+        });
+    }
+
+    /** Menú de una página con app: cambiar, recargar, quitar. */
+    private void showCardPageMenu(final int slot) {
+        final List<String> labels = new ArrayList<String>();
+        final List<Runnable> acts = new ArrayList<Runnable>();
+        labels.add(I18n.t("Cambiar app"));
+        acts.add(new Runnable() { public void run() { pickCardPageApp(slot); } });
+        labels.add(I18n.t("Recargar app"));
+        acts.add(new Runnable() { public void run() {
+            if (cardPagePanels != null && slot < cardPagePanels.length && cardPagePanels[slot] != null) {
+                cardPagePanels[slot].reloadApp(true);
+            }
+        }});
+        labels.add(I18n.t("Quitar de la página"));
+        acts.add(new Runnable() { public void run() {
+            CardPages.set(prefs, slot, "");
+            rebuild();
+        }});
+        new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Página ") + (slot + 2))
+            .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) { if (w >= 0 && w < acts.size()) acts.get(w).run(); }
+            })
+            .setNegativeButton(I18n.t("Cerrar"), null)
+            .show();
+    }
+
+    /** Lista de páginas para Ajustes: la 1 es el reproductor y las demás se asignan una por una. */
+    private void showCardPages() {
+        final String[] apps = CardPages.apps(prefs);
+        String[] items = new String[CardPages.SLOTS + 1];
+        items[0] = I18n.t("Página 1") + " · " + I18n.t("Reproductor (fija)");
+        for (int i = 0; i < CardPages.SLOTS; i++) {
+            items[i + 1] = I18n.t("Página ") + (i + 2) + " · "
+                + (apps[i].length() == 0 ? I18n.t("Vacía, toca para elegir una app") : labelOf(apps[i]));
+        }
+        new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Páginas de la tarjeta"))
+            .setItems(items, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) { if (w > 0) pickCardPageApp(w - 1); }
+            })
+            .setNegativeButton(I18n.t("Cerrar"), null)
+            .show();
     }
 
     private void buildWebCard() {
@@ -12463,6 +12625,10 @@ public class Main extends Activity {
 
     /** Pantalla de inicio: qué tarjetas se ven, el mapa y la barra de arriba. */
     private void catHome(LinearLayout body) {
+        LinearLayout pagesSec = section(body, I18n.t("Tarjeta del reproductor"));
+        row(pagesSec, I18n.t("Páginas de la tarjeta"),
+            I18n.t("El reproductor es la página 1. Añade hasta 3 apps que se abren al pasar la tarjeta y siguen vivas detrás."),
+            I18n.t("Abrir"), new Runnable() { public void run() { showCardPages(); } });
         if (premiumActive()) {
             LinearLayout pn = section(body, "Tema premium");
             String pid = prefs.getString("premium_theme", Aurora.ID);

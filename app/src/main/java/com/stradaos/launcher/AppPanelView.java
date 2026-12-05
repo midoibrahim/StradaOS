@@ -125,6 +125,8 @@ public class AppPanelView extends FrameLayout {
     private int usedFlags;
     private ComponentName currentComp;
     private Intent pendingIntent;
+    /** Fase 1: app fija de esta vista, para poder tener varias páginas con apps distintas en la misma tarjeta. */
+    private String appOverride;
 
     public AppPanelView(final Context c, float scale, float radiusPx, SharedPreferences p, final Host hs, boolean showVideoFlip) {
         super(c);
@@ -292,8 +294,32 @@ public class AppPanelView extends FrameLayout {
         return tv;
     }
 
+    /** Fase 1: la app de esta página, sin pasar por la preferencia única de la tarjeta. */
+    public void setAppOverride(String flat) {
+        appOverride = flat;
+        currentComp = null;
+    }
+
+    /** Fase 1: ¿el display de esta página sigue existiendo? Si no, hay que relanzar al volver a verla. */
+    public boolean displayAlive() { return displayId > 0; }
+
     private ComponentName resolveTargetComponent() {
         PackageManager pm = getContext().getPackageManager();
+        if (appOverride != null && appOverride.length() > 0) {
+            ComponentName cn = ComponentName.unflattenFromString(appOverride);
+            if (cn != null) {
+                try {
+                    pm.getActivityInfo(cn, 0);
+                    currentComp = cn;
+                    return cn;
+                } catch (Throwable ignored) { }
+            }
+            Intent li = pm.getLaunchIntentForPackage(appOverride);
+            if (li != null && li.getComponent() != null) {
+                currentComp = li.getComponent();
+                return currentComp;
+            }
+        }
         String saved = prefs.getString("panel_app", null);
         if (saved != null && saved.length() > 0) {
             ComponentName cn = ComponentName.unflattenFromString(saved);
