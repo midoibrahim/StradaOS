@@ -492,7 +492,6 @@ public class Main extends Activity {
         super.onDestroy();
     }
 
-    @Override
     /**
      * Fase 1: las teclas del volante y del D-pad van a la app de la página que se está viendo. Atrás vuelve a la
      * página del reproductor; en la página 1, Atrás hace lo de siempre.
@@ -513,6 +512,7 @@ public class Main extends Activity {
         return super.dispatchKeyEvent(e);
     }
 
+    @Override
     protected void onResume() {
         super.onResume();
         if (videoCard != null) videoCard.onResume();
