@@ -51,7 +51,15 @@ public class I18n {
         String v = p.getString("lang", null);
         if (v == null) {
             v = p.getBoolean("setup_done", false) ? "en" : "auto";
-            p.edit().putString("lang", v).apply();
+            p.edit().putString("lang", v).putBoolean("lang_en_once", true).apply();
+        } else if (!p.getBoolean("lang_en_once", false)) {
+            // Una sola vez (dic. 2026): las instalaciones que venían en español pasan a inglés. La marca queda
+            // puesta, así que si después elige otro idioma a mano no se vuelve a cambiar.
+            p.edit().putBoolean("lang_en_once", true).apply();
+            if ("es".equals(v) || "auto".equals(v)) {
+                v = "en";
+                p.edit().putString("lang", v).apply();
+            }
         }
         return v;
     }
