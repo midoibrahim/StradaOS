@@ -386,6 +386,30 @@ PY
   ls -l $OUT
   exit 0
 fi
+if [ "$MODO" = revision-en ]; then
+  # Revisión del inglés (dic. 2026): pantallas principales con el idioma en inglés y la lista de textos que
+  # quedaron sin traducir. La lista sale del logcat StradaI18n, que solo escribe en StradaOS Prueba.
+  go idioma:en 8; go unidad:auto 4; go tema:oscuro 6; go diseno:base 6
+  go 'pref:player_pages=s:["com.android.settings","",""]' 4
+  go pista-demo 4
+  adb logcat -c
+  adb shell am start -n $ACT >/dev/null; sleep 10
+  prep; sleep 4; shot en-1-inicio
+  go pagina:1 5; shot en-2-pagina-app
+  go pagina:0 4
+  go paginas-lista 6; shot en-3-paginas-lista
+  go paginas-selector:0 6; shot en-4-selector-app
+  adb shell input keyevent 4; sleep 2
+  go cajon 6; shot en-5-cajon
+  adb shell input keyevent 4; sleep 2
+  for C in 0 1 3 4 5 8 9 10; do go ajustes:$C 6; shot en-6-ajustes-$C; adb shell input keyevent 4; sleep 2; done
+  adb logcat -d -s StradaI18n:W | sed 's/^.*StradaI18n: //' | sort -u > $OUT/misses-en.txt
+  echo "textos sin traducir: $(wc -l < $OUT/misses-en.txt)"
+  head -100 $OUT/misses-en.txt
+  kill $GEO 2>/dev/null
+  ls -l $OUT
+  exit 0
+fi
 if [ "$MODO" = proyecto ]; then
   # Imágenes del proyecto (README, tiendas, página): una de cada función, alternando oscuro y claro
   if [ -s colombia.map ]; then

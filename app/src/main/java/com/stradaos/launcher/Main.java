@@ -785,6 +785,8 @@ public class Main extends Activity {
                     rebuild();
                 }
                 else if (v.startsWith("pagina:")) { if (centerPager != null) centerPager.flip(Integer.parseInt(v.substring(7))); }
+                else if ("paginas-lista".equals(v)) showCardPages();   // prueba: lista de páginas de la tarjeta
+                else if (v.startsWith("paginas-selector:")) pickCardPageApp(Integer.parseInt(v.substring(17)));   // prueba: selector de app de una página
                 else if (v.startsWith("cabina:")) { String k = v.substring(7); ckSetWide(k.startsWith("1"), k.endsWith("a")); }   // 1/0, «a» = con animación
                 // velocidad para el video: «video-vel:0», «video-vel:40», «video-vel:nan» (sin datos), «video-vel:x» (la real)
                 else if (v.startsWith("video-vel:")) {
