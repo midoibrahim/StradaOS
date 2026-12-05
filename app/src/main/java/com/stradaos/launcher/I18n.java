@@ -30,6 +30,10 @@ public class I18n {
     static Locale num = loc;
     private static final HashMap<String, String> map = new HashMap<String, String>();
     private static final List<Pat> pats = new ArrayList<Pat>();
+    /** Inglés de respaldo: si el idioma de ahora no trae un texto, se muestra en inglés y no en español. */
+    private static final HashMap<String, String> enMap = new HashMap<String, String>();
+    private static final List<Pat> enPats = new ArrayList<Pat>();
+    private static boolean enLoaded;
     private static final HashMap<String, String> cache = new HashMap<String, String>();
     /** Solo en StradaOS Prueba: anota en el logcat (StradaI18n) cada texto que quedó sin traducir. */
     private static boolean audit;
@@ -46,7 +50,7 @@ public class I18n {
     static String pref(SharedPreferences p) {
         String v = p.getString("lang", null);
         if (v == null) {
-            v = p.getBoolean("setup_done", false) ? "es" : "auto";
+            v = p.getBoolean("setup_done", false) ? "en" : "auto";
             p.edit().putString("lang", v).apply();
         }
         return v;
@@ -81,6 +85,7 @@ public class I18n {
         pats.clear();
         cache.clear();
         if ("es".equals(code)) return;
+        if (!"en".equals(code)) loadEn(c);
         try {
             BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("i18n/" + code + ".txt"), "UTF-8"));
             String line;
@@ -102,7 +107,50 @@ public class I18n {
         });
     }
 
+    /** Carga en.txt una vez: es el idioma al que se cae cuando el de ahora no tiene el texto. */
+    private static synchronized void loadEn(Context c) {
+        if (enLoaded || c == null) return;
+        enLoaded = true;
+        try {
+            BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("i18n/en.txt"), "UTF-8"));
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.length() == 0 || line.startsWith("#")) continue;
+                int tab = line.indexOf('\t');
+                if (tab <= 0) continue;
+                String k = line.substring(0, tab).replace("\\n", "\n");
+                String t = line.substring(tab + 1).replace("\\n", "\n");
+                if (k.contains("{}")) enPats.add(pattern(k, t));
+                else enMap.put(k, t);
+            }
+            r.close();
+            java.util.Collections.sort(enPats, new java.util.Comparator<Pat>() {
+                public int compare(Pat a, Pat b) { return b.lit - a.lit; }
+            });
+        } catch (Throwable ignored) { }
+    }
+
+    /** Texto en inglés para un texto que el idioma de ahora no trae (mapa exacto y patrones). */
+    private static String trEn(String s) {
+        String hit = enMap.get(s);
+        if (hit != null) return hit;
+        String trim = s.trim();
+        if (trim.length() != s.length() && trim.length() > 0) {
+            String in = enMap.get(trim);
+            if (in != null) return s.replace(trim, in);
+        }
+        for (Pat p : enPats) {
+            Matcher m = p.re.matcher(s);
+            if (m.matches()) return m.replaceFirst(p.out.replace("{1}", "$1").replace("{2}", "$2"));
+        }
+        return s;
+    }
+
     private static void addPattern(String k, String t) {
+        pats.add(pattern(k, t));
+    }
+
+    private static Pat pattern(String k, String t) {
         StringBuilder re = new StringBuilder("^");
         String[] parts = k.split("\\{\\}", -1);
         int lit = 0;
@@ -116,7 +164,7 @@ public class I18n {
         p.re = Pattern.compile(re.toString(), Pattern.DOTALL);
         p.out = t;
         p.lit = lit;
-        pats.add(p);
+        return p;
     }
 
     static String t(CharSequence cs) {
@@ -194,6 +242,7 @@ public class I18n {
                 break;
             }
         }
+        if (out.equals(s) && enLoaded) out = trEn(s);   // sin traducción aquí: inglés, no español
         if (audit && out.equals(s) && missed.size() < 3000 && WORD.matcher(s).find() && missed.add(s))
             android.util.Log.w("StradaI18n", lang + "\t" + s.replace("\n", "\\n"));
         if (cache.size() > 3000) cache.clear();

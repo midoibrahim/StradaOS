@@ -4338,7 +4338,7 @@ public class Main extends Activity {
     /** Selector de app para una página (slot 0 = página 2). */
     private void pickCardPageApp(final int slot) {
         List<String[]> extra = new ArrayList<String[]>();
-        extra.add(new String[]{"none", "✕  Quitar app", "close"});
+        extra.add(new String[]{"none", I18n.t("✕  Quitar app"), "close"});
         pickApp(I18n.t("¿Qué app va en esta página?"), extra, new String[0], true, new TargetCb() {
             public void on(String target) {
                 if ("none".equals(target)) {
@@ -4347,7 +4347,7 @@ public class Main extends Activity {
                 } else {
                     String comp = target.startsWith("app:") ? target.substring(4) : target;
                     CardPages.set(prefs, slot, comp);
-                    toast(I18n.t("Guardado:") + " " + labelOf(comp));
+                    toast(I18n.t("Guardado: {}").replace("{}", labelOf(comp)));
                 }
                 rebuild();
                 if (settingsView != null) showSettings(settingsCat);
@@ -4373,7 +4373,7 @@ public class Main extends Activity {
             rebuild();
         }});
         new TB(this, dlg()).raw()
-            .setTitle(I18n.t("Página ") + (slot + 2))
+            .setTitle(I18n.t("Página {}").replace("{}", String.valueOf(slot + 2)))
             .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) { if (w >= 0 && w < acts.size()) acts.get(w).run(); }
             })
@@ -4385,9 +4385,9 @@ public class Main extends Activity {
     private void showCardPages() {
         final String[] apps = CardPages.apps(prefs);
         String[] items = new String[CardPages.SLOTS + 1];
-        items[0] = I18n.t("Página 1") + " · " + I18n.t("Reproductor (fija)");
+        items[0] = I18n.t("Página {}").replace("{}", "1") + " · " + I18n.t("Reproductor (fija)");
         for (int i = 0; i < CardPages.SLOTS; i++) {
-            items[i + 1] = I18n.t("Página ") + (i + 2) + " · "
+            items[i + 1] = I18n.t("Página {}").replace("{}", String.valueOf(i + 2)) + " · "
                 + (apps[i].length() == 0 ? I18n.t("Vacía, toca para elegir una app") : labelOf(apps[i]));
         }
         new TB(this, dlg()).raw()

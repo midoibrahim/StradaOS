@@ -2022,3 +2022,14 @@ Error al conectar con ADB local	Error connecting to local ADB
 ADB cerró la conexión (¿autorizaste la ventana de depuración?)	ADB closed the connection (did you allow the USB/Wireless debugging prompt?)
 No hay ADB activo en 127.0.0.1:{}. Activa «Depuración inalámbrica» o ejecuta «adb tcpip 5555» una vez.	No ADB listening on 127.0.0.1:{}. Enable "Wireless debugging" or run "adb tcpip 5555" once.
 No se pudo conectar por ADB	Couldn't connect via ADB
+Añadir app	Add app
+✕  Quitar app	✕  Remove app
+¿Qué app va en esta página?	Which app goes on this page?
+Página vacía	Page cleared
+Cambiar app	Change app
+Quitar de la página	Remove from page
+Página {}	Page {}
+Reproductor (fija)	Player (fixed)
+Vacía, toca para elegir una app	Empty, tap to choose an app
+Páginas de la tarjeta	Player card pages
+El reproductor es la página 1. Añade hasta 3 apps que se abren al pasar la tarjeta y siguen vivas detrás.	The player is page 1. Add up to 3 apps that open when you swipe the card and keep running behind it.
