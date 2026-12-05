@@ -493,6 +493,26 @@ public class Main extends Activity {
     }
 
     @Override
+    /**
+     * Fase 1: las teclas del volante y del D-pad van a la app de la página que se está viendo. Atrás vuelve a la
+     * página del reproductor; en la página 1, Atrás hace lo de siempre.
+     */
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (cardPager != null && cardPageNow > 0) {
+            if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                if (e.getAction() == KeyEvent.ACTION_UP) cardPager.setPage(0);
+                return true;
+            }
+            int i = cardPageNow - 1;
+            AppPanelView v = cardPagePanels != null && i >= 0 && i < cardPagePanels.length ? cardPagePanels[i] : null;
+            if (v != null && v.displayAlive()) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN) v.injectKey(e.getKeyCode());
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     protected void onResume() {
         super.onResume();
         if (videoCard != null) videoCard.onResume();
@@ -3111,6 +3131,9 @@ public class Main extends Activity {
     private AppPanelView appPanel;
     /** Fase 1: las vistas de app de las páginas 2 a 4 de la tarjeta del reproductor (null si la página está vacía). */
     private AppPanelView[] cardPagePanels = new AppPanelView[CardPages.SLOTS];
+    /** Fase 1: el carrusel de la tarjeta del reproductor y la página que se está viendo (0 = reproductor). */
+    private CenterPager cardPager;
+    private int cardPageNow;
 
     private boolean wantEmbeddedPanel() {
         return SDK >= 26 && "embedded".equals(prefs.getString("map_mode", "embedded")) && PanelShellBridge.canEmbed(this);
@@ -4241,6 +4264,8 @@ public class Main extends Activity {
 
     /** Suelta los displays de las páginas antes de tirar el árbol de vistas (build0 se llama en cada rebuild). */
     private void releaseCardPages() {
+        cardPager = null;
+        cardPageNow = 0;
         if (cardPagePanels == null) return;
         for (int i = 0; i < cardPagePanels.length; i++) {
             if (cardPagePanels[i] != null) {
@@ -4252,6 +4277,8 @@ public class Main extends Activity {
 
     /** Arma las páginas 2 a 4 dentro del carrusel y se encarga de arrancarlas al mostrarlas. */
     private void buildCardPages(final CenterPager pager, String[] apps, int pageCount) {
+        cardPager = pager;
+        cardPageNow = 0;
         cardPagePanels = new AppPanelView[CardPages.SLOTS];
         for (int i = 0; i < CardPages.SLOTS && i + 1 < pageCount; i++) {
             final int slot = i;
@@ -4276,6 +4303,7 @@ public class Main extends Activity {
         }
         pager.setListener(new CenterPager.Listener() {
             public void onPage(int pg) {
+                cardPageNow = pg;
                 if (pg <= 0) return;
                 int i = pg - 1;
                 if (cardPagePanels == null || i < 0 || i >= cardPagePanels.length) return;
@@ -4997,11 +5025,25 @@ public class Main extends Activity {
     private static float cobMid(float w, float hh, float sk, float y) { return (w + sk * Math.max(0, Math.min(1, y / hh))) / 2; }
 
     private void buildCobMusic(float x, float y, float w, float hh) {
-        final FrameLayout card = new FrameLayout(this);
         final float sk = vertical ? 0 : cobSkew(w, hh);   // en vertical, rectas (mismas luces y línea)
-        card.setBackground(new Cobalto.SkewCard(LIGHT, 24 * s, sk * s, s));
-        place(board, card, x, y, w, hh);
-        premHeadViews.add(card);
+        final FrameLayout cobOuter = new FrameLayout(this);
+        cobOuter.setBackground(new Cobalto.SkewCard(LIGHT, 24 * s, sk * s, s));
+        place(board, cobOuter, x, y, w, hh);
+        premHeadViews.add(cobOuter);
+        // Fase 1: páginas en Cobalto. Solo con la tarjeta recta: en horizontal la tarjeta es un paralelogramo
+        // y una página de app rectangular se saldría de la forma, así que ahí se queda el reproductor de siempre.
+        CenterPager cobPager = null;
+        FrameLayout cobPage = new FrameLayout(this);
+        cobOuter.addView(cobPage, new FrameLayout.LayoutParams(-1, -1));
+        if (CardPages.any(prefs) && sk == 0) {
+            cobPager = new CenterPager(this, s);
+            cobPager.setEdgeOnly(28 * s);
+            cobPage.addView(cobPager, new FrameLayout.LayoutParams(-1, -1));
+            FrameLayout first = new FrameLayout(this);
+            cobPager.addPage(first);
+            cobPage = first;
+        }
+        final FrameLayout card = cobPage;
         float m = 16;
         placeWrap(card, tv("Música", 12, MUTED, true), m + 6, 16);
         sourceTv = tv("", 11, RED, true);
@@ -5061,6 +5103,10 @@ public class Main extends Activity {
         card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
         card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
         renderTrack();
+        if (cobPager != null) {
+            cobPager.setDotsBottom(26 * s);
+            buildCardPages(cobPager, CardPages.apps(prefs), CardPages.count(prefs));
+        }
     }
 
     /** Vehículo: velocímetro arriba (digital, analógico o mixto), el auto en el medio y el mantenimiento abajo. */
@@ -6277,11 +6323,22 @@ public class Main extends Activity {
         final FrameLayout outer = new FrameLayout(this);
         outer.setBackground(new Faro.Card(LIGHT, 18 * s, m * s, s));
         place(clip, outer, 0, 0, w + 2 * m, hh + 2 * m);
-        final FrameLayout card = new FrameLayout(this);
-        place(outer, card, m, m, w, hh);
+        // Fase 1: la tarjeta tambien es un carrusel cuando hay apps asignadas (Premium Cards).
+        CenterPager cardsPager = null;
+        FrameLayout cardsPage = new FrameLayout(this);
+        place(outer, cardsPage, m, m, w, hh);
+        if (CardPages.any(prefs)) {
+            cardsPager = new CenterPager(this, s);
+            cardsPager.setEdgeOnly(28 * s);
+            cardsPage.addView(cardsPager, new FrameLayout.LayoutParams(-1, -1));
+            FrameLayout first = new FrameLayout(this);
+            cardsPager.addPage(first);
+            cardsPage = first;
+        }
+        final FrameLayout card = cardsPage;
         cdPlayerOuter = outer;
         cdPlClip = clip;
-        cdPlCard = card;
+        cdPlCard = cardsPager != null ? cardsPager : card;
         float p = 18;
         // flechita para esconderlo
         FrameLayout hide = new FrameLayout(this);
@@ -6429,6 +6486,10 @@ public class Main extends Activity {
         if (cdRail.state() == SPLIT_MINI) applyMiniLayout(true);
         buildSplitStrip(x, y, hh);
         renderTrack();
+        if (cardsPager != null) {
+            cardsPager.setDotsBottom(54 * s);
+            buildCardPages(cardsPager, CardPages.apps(prefs), CardPages.count(prefs));
+        }
     }
 
     /** Posiciona el reproductor, su pestaña y el mapa para un inset a mitad de arrastre (sin tocar el display virtual). */

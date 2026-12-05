@@ -303,6 +303,11 @@ public class AppPanelView extends FrameLayout {
     /** Fase 1: ¿el display de esta página sigue existiendo? Si no, hay que relanzar al volver a verla. */
     public boolean displayAlive() { return displayId > 0; }
 
+    /** Fase 1: manda una tecla a la app de esta página, si su display sigue vivo. */
+    public boolean injectKey(int keyCode) {
+        return displayId > 0 && PanelShellBridge.injectKey(getContext(), displayId, keyCode);
+    }
+
     private ComponentName resolveTargetComponent() {
         PackageManager pm = getContext().getPackageManager();
         if (appOverride != null && appOverride.length() > 0) {
