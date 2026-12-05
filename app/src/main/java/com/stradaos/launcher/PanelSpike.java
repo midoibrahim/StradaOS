@@ -43,12 +43,11 @@ public class PanelSpike extends Activity {
     private static final String TAG = "PanelSpike";
 
     // Ritmo de la prueba, en milisegundos. Se puede cambiar aquí y volver a compilar.
-    private static final long T_BOTH_UP = 7000;    // las dos visibles, ya con la app arrancada
-    private static final long T_HIDDEN = 15000;    // la B oculta con GONE
-    private static final long T_BACK = 17000;      // la B vuelve a verse
-    private static final long T_REATTACHED = 25000; // la B otra vez con superficie
-    private static final long T_PARKED = 27000;    // la B aparcada fuera de la pantalla
-    private static final long T_END = 35000;       // informe final
+    private static final long T_BOTH_UP = 7000;    // informe con las dos visibles; la B pasa a GONE
+    private static final long T_HIDDEN = 25000;    // la B lleva 18 s oculta: informe; la B vuelve a verse
+    private static final long T_BACK = 35000;      // la B lleva 10 s de vuelta: informe; la B se aparca
+    private static final long T_PARKED = 45000;    // la B lleva 10 s aparcada: informe final y archivo
+    private static final long T_END = 50000;       // ultimo informe
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private final ArrayList<String> report = new ArrayList<String>();
@@ -130,7 +129,7 @@ public class PanelSpike extends Activity {
             stage("4/4 B aparcada fuera de la pantalla (superficie viva)");
             // Aparcada: sigue VISIBLE, así el TextureView conserva su superficie, pero nadie la ve.
             panelB.setTranslationX(panelB.getWidth() + 80);
-        }}, T_REATTACHED);
+        }}, T_BACK);
 
         h.postDelayed(new Runnable() { public void run() {
             dump("B aparcada");

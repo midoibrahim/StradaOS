@@ -23,12 +23,11 @@ adb shell am start -n com.stradaos.launcher.debug/com.stradaos.launcher.PanelSpi
 | Momento | Qué pasa |
 | --- | --- |
 | 0 s | Se crean los dos paneles, cada uno con su display virtual y su app. Los dos se ven. |
-| 7 s | Informe «las dos visibles». |
-| 15 s | B pasa a GONE: el TextureView se destruye y el display queda **sin superficie**. Informe. |
-| 17 s | B vuelve a verse: se reengancha la superficie al mismo display. |
-| 25 s | Informe «B de vuelta». B se **aparca**: sigue VISIBLE pero corrida fuera de la pantalla. |
-| 27 s | Informe «B aparcada». |
-| 35 s | Informe final y archivo. |
+| 7 s | Informe «las dos visibles». Acto seguido B pasa a GONE: el TextureView se destruye y el display queda **sin superficie**. |
+| 25 s | Informe «B oculta con GONE»: lleva 18 s oculta, tiempo de sobra para lanzar dumpsys. Acto seguido B vuelve a verse. |
+| 35 s | Informe «B de vuelta»: 10 s con la superficie reenganchada. Acto seguido B se **aparca**: sigue VISIBLE pero corrida fuera de la pantalla. |
+| 45 s | Informe «B aparcada», con los cuadros recibidos. |
+| 50 s | Informe final y archivo. |
 
 Cada informe trae, por panel: modo del motor, número de display, tamaño y banderas, app, y cuadros recibidos.
 
@@ -41,7 +40,7 @@ Cada informe trae, por panel: modo del motor, número de display, tamaño y band
 
 ## Qué mirar por fuera, en cada paso
 
-Con el teléfono conectado, en otra terminal, en los momentos 7 s, 15 s, 25 s y 27 s:
+Con el teléfono conectado, en otra terminal, en los momentos 7 s, 20 s (B oculta), 35 s y 45 s:
 
 ```
 adb shell dumpsys display | grep -E "Display [0-9]+|mDisplayState|state="
