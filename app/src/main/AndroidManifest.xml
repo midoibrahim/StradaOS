@@ -51,6 +51,10 @@
         <activity android:name="com.stradaos.launcher.ObdActivity" android:label="@string/obd_label"
             android:excludeFromRecents="true" android:screenOrientation="unspecified"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"/>
+        <!-- Prueba de fase 1 (temporal): se lanza solo a mano con --ez go true y se borra al empezar la fase 2. -->
+        <activity android:name="com.stradaos.launcher.PanelSpike" android:exported="true"
+            android:excludeFromRecents="true" android:screenOrientation="unspecified"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"/>
         <service android:name="com.stradaos.launcher.ObdService" android:exported="false"/>
         <receiver android:name="com.stradaos.launcher.BootReceiver" android:exported="true">
             <intent-filter>
