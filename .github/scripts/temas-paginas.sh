@@ -1,8 +1,9 @@
 #!/bin/bash
 # Temas con páginas (dic. 2026): capturas de la tarjeta del reproductor con apps asignadas (cuatro páginas) en cada
 # tema premium y en el clásico, en horizontal (1024x600, el diseño de casa estándar) y en vertical (964x1460, como la
-# unidad del usuario). Además desliza con el dedo sobre el paginador que encuentra en la pantalla para comprobar que
-# el gesto cambia de página, no solo el gancho de prueba.
+# unidad del usuario). Además desliza con el dedo de verdad sobre la tarjeta del clásico (las coordenadas salen del
+# diseño: la tarjeta queda en 760..1008 x 64..444 en horizontal y en 328..704 x 554..934 en vertical) y saca la
+# pantalla antes y después, para comprobar que el gesto cambia de página y no solo el gancho de prueba.
 PKG=com.stradaos.launcher.debug
 ACT=$PKG/com.stradaos.launcher.Main
 OUT=capturas; mkdir -p $OUT
@@ -19,28 +20,13 @@ adb shell am start -n $ACT --es prueba saltar >/dev/null; sleep 15
 go idioma:en 8; go tema:oscuro 6; go diseno:base 6; go pista-demo:Night_Drive 4
 go paginas-apps:com.android.settings,com.android.documentsui,com.android.deskclock 8
 
-# Deslizar con el dedo sobre el paginador alto que haya en pantalla (el de la tarjeta con páginas): el dump de vistas
-# da sus coordenadas reales, así el gesto empieza en la franja del borde izquierdo de la tarjeta.
+# Deslizar con el dedo sobre la tarjeta con páginas: desde 8 dp dentro del borde izquierdo hacia la derecha.
 swipe_test() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
-  [ -s /tmp/ui.xml ] || { echo "sin dump de vistas"; return; }
-  grep -o 'class="com.stradaos.launcher.CenterPager"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' /tmp/ui.xml \
-    | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/' > /tmp/boxes.txt
-  echo "paginadores en pantalla:"; cat /tmp/boxes.txt
-  local i=0
-  while read -r x1 y1 x2 y2; do
-    [ -n "$x1" ] || continue
-    local w=$((x2 - x1)) h=$((y2 - y1))
-    [ "$h" -ge 560 ] || continue          # 280 dp: solo la tarjeta alta con páginas
-    local ym=$((y1 + h / 2))
-    shot "$1-dedo-$i-antes"
-    adb shell input swipe $((x1 + 24)) $ym $((x1 + w * 7 / 10)) $ym 260; sleep 3
-    shot "$1-dedo-$i-despues"
-    adb shell input swipe $((x1 + w * 7 / 10)) $ym $((x1 + 24)) $ym 260; sleep 3
-    i=$((i + 1))
-  done < /tmp/boxes.txt
-  echo "deslizadas: $i"
+  shot "$1-antes"
+  adb shell input swipe $2 $3 $4 $5 260; sleep 3
+  shot "$1-despues"
+  adb shell input swipe $4 $5 $2 $3 260; sleep 3
+  shot "$1-vuelta"
 }
 
 for TH in "" aurora cobalto faro carbono cockpit cards mirage; do
@@ -50,7 +36,8 @@ for TH in "" aurora cobalto faro carbono cockpit cards mirage; do
   go tarjeta-pagina:1 1; shot "h-$N-2-1s"; sleep 4; shot "h-$N-2-apps"
 done
 go "tema-premium:" 8
-swipe_test h-clasico
+go tarjeta-pagina:0 4
+swipe_test h-clasico-dedo 1536 508 1880 508
 adb logcat -d -s StradaPager:W | sed "s/^.*StradaPager: //" > $OUT/pager.txt
 
 adb shell wm size 964x1460; adb shell wm density 320; sleep 10
@@ -61,6 +48,7 @@ for TH in "" aurora cobalto faro carbono cockpit cards mirage; do
   go tarjeta-pagina:1 1; shot "v-$N-2-1s"; sleep 4; shot "v-$N-2-apps"
 done
 go "tema-premium:" 8
-swipe_test v-clasico
+go tarjeta-pagina:0 4
+swipe_test v-clasico-dedo 450 996 814 996
 adb logcat -d -s StradaPager:W | sed "s/^.*StradaPager: //" >> $OUT/pager.txt; cat $OUT/pager.txt
 ls -l $OUT
