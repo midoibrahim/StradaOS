@@ -83,6 +83,11 @@ jobs:
   publicar:
     needs: emulador
     if: always() && needs.build.result == 'success'
+    # dos corridas del mismo commit (o de dos commits seguidos) publican la rama «pruebas» a la vez y una pierde
+    # el empuje: se pone en fila, sin cancelar la que ya está publicando
+    concurrency:
+      group: pruebas-publicar
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -112,4 +117,12 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
           git commit -q -m "Capturas de ${SHA::7}"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pruebas
+          # el empuje se reintenta: si otra corrida publica al mismo tiempo, el primero puede perder y no debe
+          # tumbar la corrida entera cuando los nueve emuladores y el build pasaron
+          ok=0
+          for i in 1 2 3; do
+            if git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pruebas; then ok=1; break; fi
+            echo "empuje $i falló; se reintenta"
+            sleep $(( RANDOM % 6 + 3 ))
+          done
+          if [ "$ok" != "1" ]; then echo "::error::no se pudo subir la rama pruebas tras 3 intentos"; exit 1; fi
