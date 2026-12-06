@@ -77,11 +77,19 @@ jobs:
             ./gradlew --no-daemon assemblePlatform
           fi
 
+      - name: Revisar StradaOS Link (link/StradaOS-Link.apk)
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --print-certs link/StradaOS-Link.apk | tee link-firma.txt
+          grep -qi "1b8baec0fdb9e79a03fc0ae2c77db1c3c4b1efaaf269242c8a204cb7fe605d99" link-firma.txt || { echo "::error::StradaOS Link no tiene la firma de StradaOS"; exit 1; }
+
       - name: Stage release artifacts & notes
         if: steps.check.outputs.skip != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/dist"
           cp app/build/outputs/apk/platform/StradaOS-*-platform.apk "$RUNNER_TEMP/dist/"
+          cp link/StradaOS-Link.apk "$RUNNER_TEMP/dist/"
           if [ "${{ steps.sign.outputs.has_key }}" = "true" ]; then
             cp app/build/outputs/apk/release/StradaOS-*.apk "$RUNNER_TEMP/dist/"
           fi
@@ -93,6 +101,7 @@ jobs:
             if [ "${{ steps.sign.outputs.has_key }}" = "true" ]; then
               echo "- **\`StradaOS-$VERSION.apk\`** — **Standard Android head units, tablets & phones**: activate the in-card engine via Wireless ADB, Root, or Shizuku in *Settings → Map & weather*."
             fi
+            echo "- **\`StradaOS-Link.apk\`** — **The phone app**: mirrors your phone into the panel over the local network, with touch control and the Rotate button."
           } > "$RUNNER_TEMP/notes.md"
           if [ -f "changelogs/$VERSION.md" ]; then
             echo "" >> "$RUNNER_TEMP/notes.md"

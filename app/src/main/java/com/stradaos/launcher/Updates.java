@@ -18,6 +18,7 @@ public class Updates {
     public static final String OWNER = "midoibrahim";
     public static final String REPO = "StradaOS";
     public static final String REPO_URL = "https://github.com/" + OWNER + "/" + REPO;
+    public static final String SITE_URL = "https://" + OWNER + ".github.io/" + REPO + "/";
     public static final String RELEASES_URL = REPO_URL + "/releases/latest";
     public static final String ISSUES_URL = REPO_URL + "/issues";
     public static final String DONATE_DEFAULT = REPO_URL + "#-apoya-el-proyecto";
