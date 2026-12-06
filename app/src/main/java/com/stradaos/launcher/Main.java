@@ -1482,7 +1482,7 @@ public class Main extends Activity {
         sideDock = "side".equals(dm);
         compactDock = "compact".equals(dm);
         noDock = "none".equals(dm);   // 2.19 (MIGSGx #12): sin barra; el botón Apps va arriba junto al engranaje
-        dockCount = Math.max(4, Math.min(10, prefs.getInt("dock_count", 7)));
+        dockCount = Math.max(4, Math.min(10, prefs.getInt("dock_count", 8)));
         int fs = prefs.getInt("font_size", 1);
         FONT = fs == 0 ? 0.9f : fs == 2 ? 1.12f : fs == 3 ? 1.25f : 1f;
         playerLeft = "left".equals(prefs.getString("player_side", "right"));
@@ -4560,6 +4560,8 @@ public class Main extends Activity {
     /** Función de fábrica del botón i según la cantidad de botones: «Apps» siempre al final (2.19). Con 7, lo de siempre. */
     private String dockDefault(int i) {
         if (i == dockCount - 1) return "apps";
+        // 2.46: con ocho botones el penúltimo es el celular (la pestaña del borde ya no se usa)
+        if (dockCount >= 8 && i == dockCount - 2) return "phone";
         if (i < 6) return DOCK_DEFAULT[i];
         String[] extra = {"music", "nav", "aa"};
         return extra[Math.min(extra.length - 1, i - 6)];
@@ -14416,7 +14418,7 @@ public class Main extends Activity {
         if (phoneOn()) {
             row(ph, "Abrir el panel del celular", "También con la pestaña del borde o un botón «Celular» en la barra", null,
                 new Runnable() { public void run() { openPhonePanel(); } });
-            toggle(ph, "Pestaña en el borde", "Del lado contrario al panel del vehículo", prefs.getBoolean("link_handle", true), new IntCb() { public void on(int i) {
+            toggle(ph, "Pestaña en el borde", "Del lado contrario al panel del vehículo", prefs.getBoolean("link_handle", false), new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("link_handle", i == 1).apply(); attachPhone(); showSettings(C_CONN);
             }});
             toggle(ph, "Tarjetas junto al celular", "Clima, velocidad y accesos directos al lado del video", prefs.getBoolean("link_cards", true), new IntCb() { public void on(int i) {
@@ -17366,7 +17368,7 @@ public class Main extends Activity {
         if (at >= 0) root.addView(ppanel, at, new FrameLayout.LayoutParams(-1, -1));
         else root.addView(ppanel, new FrameLayout.LayoutParams(-1, -1));
         // Mirage Glass: el celular ya tiene su ventana en el inicio (la pestana sobraria encima de ella)
-        if (prefs.getBoolean("link_handle", true) && !(premium && Prem.mirage())) {
+        if (prefs.getBoolean("link_handle", false) && !(premium && Prem.mirage())) {
             phandle = new PhonePanel.Handle(this, s, left, new Runnable() { public void run() { openPhonePanel(); } });
             LinkServer srv = LinkServer.get();
             phandle.setConnected(srv != null && srv.state == LinkServer.CONNECTED);
