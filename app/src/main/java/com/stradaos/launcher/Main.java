@@ -8698,6 +8698,9 @@ public class Main extends Activity {
     // piezas de Faro (tarjeta, velocímetro, buscador del mapa, línea de tiempo, clima) con los colores de Carbono.
 
     private float cbTopH, cbDockX, cbDockY, cbDockW, cbDockH, cbVX, cbVY, cbVW, cbVH, cbOvY, cbOvH, cbPlX, cbPlW, cbWxX, cbWxW;
+    /** Reproductor con páginas: deja de ser la franja de abajo y pasa a ser una tarjeta alta sobre el mapa. */
+    private boolean cbPaged;
+    private float cbPlY, cbPlH, cbWxY, cbWxH;
     private FrameLayout carbMaintBox;
     /** Caja del tamaño del mapa donde flotan el reproductor y el clima de Carbono (solo mientras se arma). */
     private FrameLayout carbOv;
@@ -8788,6 +8791,7 @@ public class Main extends Activity {
             float gap = 10, rowW = mapW - 24;
             cbPlX = mapX + 12; cbPlW = !wx ? rowW : !showPlayer ? 0 : (rowW - gap) * 0.58f;
             cbWxX = cbPlX + (cbPlW > 0 ? cbPlW + gap : 0); cbWxW = wx ? mapX + 12 + rowW - cbWxX : 0;
+            carbPagedRow(rowW, gap, wx);
         } else {
             premPillH = noDock ? 0 : 62;
             cbDockW = premPillH; cbDockX = m;
@@ -8802,6 +8806,7 @@ public class Main extends Activity {
             float gap = 10, rowW = mapW - 24;
             cbPlX = mapX + 12; cbPlW = !wx ? rowW : !showPlayer ? 0 : (rowW - gap) * 0.6f;
             cbWxX = cbPlX + (cbPlW > 0 ? cbPlW + gap : 0); cbWxW = wx ? mapX + 12 + rowW - cbWxX : 0;
+            carbPagedRow(rowW, gap, wx);
         }
         cardH = mapH; rowY = mapY; insL = insR = 0;
         carX = audX = 16; audW = 248;
@@ -8812,6 +8817,24 @@ public class Main extends Activity {
             clL = mapX - cbVX; clR = 0; clBaseL = 0; clBaseR = 0;
             mapX = cbVX; mapW = W0 - m - cbVX;
         }
+    }
+
+    /**
+     * Con apps asignadas el reproductor de Carbono deja de ser la franja baja sobre el mapa y pasa a ser una tarjeta
+     * alta con páginas (la misma del clásico y de Faro): a la izquierda del área del reproductor, pegada al borde de
+     * abajo del mapa; el clima se queda a su derecha con su alto de siempre. La flechita de esconder desaparece: la
+     * tarjeta con páginas ya ocupa el alto del mapa y no hay nada que descubrir.
+     */
+    private void carbPagedRow(float rowW, float gap, boolean wx) {
+        cbPaged = showPlayer && CardPages.any(prefs) && mapH >= 392;
+        cbPlY = cbOvY; cbPlH = cbOvH; cbWxY = cbOvY; cbWxH = cbOvH;
+        if (!cbPaged) return;
+        cbPlH = Math.min(430, mapH - 24);
+        cbPlY = mapY + mapH - 12 - cbPlH;
+        cbPlW = Math.min(340, rowW * 0.52f);
+        cbWxX = cbPlX + cbPlW + gap;
+        cbWxW = wx ? mapX + 12 + rowW - cbWxX : 0;
+        cbWxY = cbPlY + cbPlH - cbOvH; cbWxH = cbOvH;
     }
 
     private float cbOvX, cbOvW;
@@ -8851,14 +8874,15 @@ public class Main extends Activity {
         carbOv = new FrameLayout(this);
         place(board, carbOv, cbOvX, mapY, cbOvW, mapH);
         carbOvViews.clear();
-        if (cbPlW > 0) buildCarbPlayer(cbPlX, cbOvY, cbPlW, cbOvH);
+        if (cbPlW > 0) buildCarbPlayer(cbPlX, cbPlY, cbPlW, cbPlH);
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
-        if (cbWxW > 0) buildCarbWeather(cbWxX, cbOvY, cbWxW, cbOvH);
+        if (cbWxW > 0) buildCarbWeather(cbWxX, cbWxY, cbWxW, cbWxH);
         else { faroWxIc = null; panelWx = null; }
-        if (cbOvH > 0) buildCarbOvHandle();
+        if (cbOvH > 0 && !cbPaged) buildCarbOvHandle();
+        else if (liveMap != null && cbPaged) liveMap.setBottomCover((cbPlH + 12) * s);
         carbOvLive = carbOv;
         carbOv = null;
-        if (carbOvLive != null && ((centerPager != null && centerPager.page() == 1) || (liveMap != null && liveMap.isExploring()))) {
+        if (carbOvLive != null && ((!cbPaged && centerPager != null && centerPager.page() == 1) || (liveMap != null && liveMap.isExploring()))) {
             carbOvLive.setAlpha(0f);
             carbOvLive.setVisibility(View.INVISIBLE);
         }
@@ -9166,6 +9190,10 @@ public class Main extends Activity {
      * siguiente con la línea de tiempo abajo. Deslizar a los lados cambia de canción; presión larga = diagnóstico.
      */
     private void buildCarbPlayer(float x, float y, float w, float hh) {
+        if (cbPaged) {
+            buildPagedPlayerCard(carbOv, x - cbOvX, y - mapY, w, hh);
+            return;
+        }
         final FrameLayout card = carbOvCard(x, y, w, hh);
         float p = 12, as = Math.min(56, hh * 0.46f);
         playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
