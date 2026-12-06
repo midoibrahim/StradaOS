@@ -25,6 +25,11 @@ go tarjeta-pagina:1 1; shot en-3a-tarjeta-pagina3-1s; sleep 5; shot en-3b-tarjet
 # de borde a borde con el dedo (franja de borde de la tarjeta), por si el gancho no llega al paginador
 adb shell input swipe 1860 700 1500 700 300; sleep 3; shot en-2c-tarjeta-arrastre
 adb logcat -d -s StradaPager:W | sed "s/^.*StradaPager: //" > $OUT/pager.txt; cat $OUT/pager.txt
+# La tarjeta solo lleva páginas si es alta (440 px de diseño): con el diseño lateral la tarjeta crece
+go diseno:lateral 8; go tarjeta-pagina:1 6; shot en-8-lateral-pagina2
+go tarjeta-pagina:1 6; shot en-9-lateral-pagina3
+adb logcat -d -s StradaPager:W | sed "s/^.*StradaPager: //" >> $OUT/pager.txt; cat $OUT/pager.txt
+go diseno:base 6
 go tarjeta-pagina:0 4
 go paginas-lista 6; shot en-4-paginas-lista
 adb shell input keyevent 4; sleep 2
