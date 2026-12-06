@@ -46,7 +46,15 @@ public class CenterPager extends FrameLayout {
     private boolean gated;
     private int gateDir, lastDir;
     private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG), shade = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint handlePaint = new Paint(Paint.ANTI_ALIAS_FLAG), chevPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private long dotsUntil;
+    /** Asas de los bordes (2.43): se ven al tocar la tarjeta y unos segundos después de cambiar de página. */
+    private boolean handles;
+    private int handleColor = 0xFFFF4A3A;
+    private long handlesUntil;
+    private static final long HANDLE_MS = 3000;
+    /** Los puntitos se quedan fijos mientras la tarjeta tenga páginas. */
+    private boolean dotsAlways;
     /** Fase 1: solo se cambia de página desde el borde de la tarjeta, o tocando los puntitos. 0 = todo el ancho. */
     private float edgeOnly;
 
@@ -69,6 +77,14 @@ public class CenterPager extends FrameLayout {
     private float dotsUp = -1;
     void setVirtualDots(int count, int index) { vCount = count; vIndex = index; showDots(); }
     void setDotsBottom(float px) { dotsUp = px; invalidate(); }
+
+    /** Asas en los bordes: tocar o arrastrar desde ellas pasa de página. */
+    void setHandles(boolean on, int color) { handles = on; handleColor = color; if (on) showHandles(); invalidate(); }
+
+    /** Puntitos fijos mientras haya páginas (antes se desvanecían a los 3,5 s). */
+    void setDotsAlways(boolean on) { dotsAlways = on; invalidate(); }
+
+    private void showHandles() { handlesUntil = SystemClock.uptimeMillis() + HANDLE_MS; }
 
     /** Fase 1: las páginas solo se cambian desde una franja en cada borde (la app se queda con el resto). */
     void setEdgeOnly(float px) { edgeOnly = px; invalidate(); }
@@ -182,6 +198,7 @@ public class CenterPager extends FrameLayout {
                 downX = e.getX(); downY = e.getY(); dragging = false; gated = false;
                 track(e, true);
                 showDots();
+                showHandles();
                 if (inEdge(downX) || inDotsBand(downY)) return true;   // el carrusel se queda el gesto
                 return settling;
             case MotionEvent.ACTION_MOVE:
@@ -231,6 +248,7 @@ public class CenterPager extends FrameLayout {
                 downX = e.getX(); downY = e.getY(); dragging = false; gated = false;
                 track(e, true);
                 showDots();
+                showHandles();
                 return true;
             case MotionEvent.ACTION_MOVE:
                 track(e, false);
@@ -242,6 +260,10 @@ public class CenterPager extends FrameLayout {
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                if (!dragging && e.getActionMasked() == MotionEvent.ACTION_UP && inEdge(downX) && !inDotsBand(downY)) {
+                    // tocar el asa del borde: una página hacia ese lado
+                    flip(downX <= edgeOnly ? -1 : 1);
+                }
                 if (!dragging && e.getActionMasked() == MotionEvent.ACTION_UP && inDotsBand(downY)) {
                     // tocar los puntitos salta a esa página
                     int n = getChildCount();
@@ -269,21 +291,55 @@ public class CenterPager extends FrameLayout {
         int n = vCount > 0 ? vCount : getChildCount(), cur = vCount > 0 ? vIndex : page;
         if (n < 2) return;
         long now = SystemClock.uptimeMillis();
-        float a = now < dotsUntil ? 1f : Math.max(0f, 1f - (now - dotsUntil) / (float) FADE_MS);
-        if (a <= 0) return;
-        float r = 3.2f * s, gap = 12 * s, y = getHeight() - (dotsUp >= 0 ? dotsUp : 8 * s);
-        float x0 = getWidth() / 2f - (n - 1) * gap / 2f;
-        shade.setColor(0x000000);
-        shade.setAlpha(Math.round(90 * a));
-        dot.setColor(0xFFFFFF);
-        for (int i = 0; i < n; i++) {
-            float x = x0 + i * gap;
-            c.drawCircle(x, y, r + 1.4f * s, shade);
-            dot.setAlpha(Math.round((i == cur ? 255 : 110) * a));
-            c.drawCircle(x, y, r, dot);
+        boolean more = false;
+        float a = dotsAlways ? 1f : now < dotsUntil ? 1f : Math.max(0f, 1f - (now - dotsUntil) / (float) FADE_MS);
+        if (!dotsAlways && a < 1f) more = true;
+        if (a > 0) {
+            float r = 3.2f * s, gap = 12 * s, y = getHeight() - (dotsUp >= 0 ? dotsUp : 8 * s);
+            float x0 = getWidth() / 2f - (n - 1) * gap / 2f;
+            shade.setColor(0x000000);
+            shade.setAlpha(Math.round(90 * a));
+            dot.setColor(0xFFFFFF);
+            for (int i = 0; i < n; i++) {
+                float x = x0 + i * gap;
+                c.drawCircle(x, y, r + 1.4f * s, shade);
+                dot.setAlpha(Math.round((i == cur ? 255 : 110) * a));
+                c.drawCircle(x, y, r, dot);
+            }
+        }
+        if (handles && edgeOnly > 0) {
+            float ha = now < handlesUntil ? 1f : Math.max(0f, 1f - (now - handlesUntil) / (float) FADE_MS);
+            if (ha < 1f) more = true;
+            if (ha > 0) {
+                float w = edgeOnly, hh = Math.min(132 * s, getHeight() - 24 * s), cy = getHeight() / 2f;
+                float rad = 16 * s;
+                handlePaint.setColor(handleColor);
+                chevPaint.setColor(0xFFFFFFFF);
+                chevPaint.setStyle(Paint.Style.STROKE);
+                chevPaint.setStrokeWidth(4 * s);
+                chevPaint.setStrokeCap(Paint.Cap.ROUND);
+                // con páginas la tarjeta da la vuelta: las dos asas están siempre
+                drawHandle(c, 0, cy, w, hh, rad, false, ha);
+                drawHandle(c, getWidth() - w, cy, w, hh, rad, true, ha);
+            }
         }
         removeCallbacks(redraw);
-        postDelayed(redraw, now >= dotsUntil ? 32 : dotsUntil - now + 16);
+        if (more) postDelayed(redraw, 40);
+    }
+
+    /** Un asa del borde: rectángulo redondeado con la flecha adentro. */
+    private void drawHandle(Canvas c, float x, float cy, float w, float hh, float rad, boolean right, float alpha) {
+        handlePaint.setAlpha(Math.round(150 * alpha));
+        c.drawRoundRect(x, cy - hh / 2f, x + w, cy + hh / 2f, rad, rad, handlePaint);
+        chevPaint.setAlpha(Math.round(255 * alpha));
+        float cx = x + w / 2f, k = 9 * s, v = 18 * s;
+        if (right) {
+            c.drawLine(cx - k, cy - v, cx + k * 0.6f, cy, chevPaint);
+            c.drawLine(cx + k * 0.6f, cy, cx - k, cy + v, chevPaint);
+        } else {
+            c.drawLine(cx + k, cy - v, cx - k * 0.6f, cy, chevPaint);
+            c.drawLine(cx - k * 0.6f, cy, cx + k, cy + v, chevPaint);
+        }
     }
 
     private final Runnable redraw = new Runnable() { public void run() { invalidate(); } };

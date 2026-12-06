@@ -276,7 +276,9 @@ public class AppPanelView extends FrameLayout {
             public boolean onTouch(View v, MotionEvent event) {
                 int act = event.getActionMasked();
                 if (act == MotionEvent.ACTION_DOWN && getParent() != null) {
-                    getParent().requestDisallowInterceptTouchEvent(true);
+                    // en la franja del asa el gesto es del paginador; en el resto, de la app
+                    boolean inBand = edgeBand > 0 && (event.getX() <= edgeBand || event.getX() >= v.getWidth() - edgeBand);
+                    if (!inBand) getParent().requestDisallowInterceptTouchEvent(true);
                 }
                 if (displayId <= 0 || vdWidth <= 0 || vdHeight <= 0) return true;
                 float vw = Math.max(1f, v.getWidth());
@@ -293,6 +295,11 @@ public class AppPanelView extends FrameLayout {
         });
         return tv;
     }
+
+    /** Ancho de la franja de los bordes que se lleva el paginador (0 = toda la app). */
+    private float edgeBand;
+
+    void setEdgeBand(float px) { edgeBand = px; }
 
     /** Fase 1: la app de esta página, sin pasar por la preferencia única de la tarjeta. */
     public void setAppOverride(String flat) {

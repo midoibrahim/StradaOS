@@ -497,6 +497,13 @@ public class Main extends Activity {
      * página del reproductor; en la página 1, Atrás hace lo de siempre.
      */
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        // D-pad o volante: izquierda y derecha pasan de página, igual que tocar el asa del borde
+        if (cardPager != null && cardPager.getChildCount() > 1 && settingsView == null
+                && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            if (e.getAction() == KeyEvent.ACTION_UP)
+                cardPager.flip(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+            return true;
+        }
         if (cardPager != null && cardPageNow > 0) {
             if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
                 if (e.getAction() == KeyEvent.ACTION_UP) cardPager.setPage(0);
@@ -4230,9 +4237,11 @@ public class Main extends Activity {
         play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
         next.setOnClickListener(goNext);
         // deslizar sobre la tarjeta: ← siguiente canción, → anterior (como pasar páginas)
+        // con páginas asignadas el deslizamiento es del paginador: la canción se cambia con los botones y el anillo
         card.setOnTouchListener(new View.OnTouchListener() {
             float x0, y0;
             public boolean onTouch(View v, MotionEvent e) {
+                if (paged) return false;
                 if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0 = e.getX(); y0 = e.getY(); return false; }
                 if (e.getActionMasked() != MotionEvent.ACTION_UP) return false;
                 float dx = e.getX() - x0, dy = e.getY() - y0;
@@ -4288,6 +4297,9 @@ public class Main extends Activity {
         cardPager = pager;
         cardPageNow = 0;
         cardPagePanels = new AppPanelView[CardPages.SLOTS];
+        pager.setEdgeOnly(44 * s);   // asa de 44 px en cada borde: el mínimo táctil del auto
+        pager.setHandles(true, RED);
+        pager.setDotsAlways(true);
         for (int i = 0; i < CardPages.SLOTS && i + 1 < pageCount; i++) {
             final int slot = i;
             final String flat = apps[i];
@@ -4305,6 +4317,7 @@ public class Main extends Activity {
                 public String defaultPanelPkg() { return CardPages.pkg(flat); }
             }, false);
             v.setAppOverride(flat);
+            v.setEdgeBand(44 * s);    // el asa del borde se lleva el gesto; el resto es de la app
             v.setPageActive(false);   // no arranca hasta que la página se vea por primera vez
             cardPagePanels[i] = v;
             pager.addPage(v);
@@ -5093,9 +5106,11 @@ public class Main extends Activity {
         prev.setOnClickListener(goPrev);
         play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
         next.setOnClickListener(goNext);
+        final boolean cobPaged = cobPager != null;
         card.setOnTouchListener(new View.OnTouchListener() {
             float x0, y0;
             public boolean onTouch(View v, MotionEvent e) {
+                if (cobPaged) return false;   // con páginas, el deslizamiento es del paginador
                 if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0 = e.getX(); y0 = e.getY(); return false; }
                 if (e.getActionMasked() != MotionEvent.ACTION_UP) return false;
                 float dx = e.getX() - x0, dy = e.getY() - y0;
@@ -5703,9 +5718,11 @@ public class Main extends Activity {
         prev.setOnClickListener(goPrev);
         play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
         next.setOnClickListener(goNext);
+        final boolean cardsPaged = cardsPager != null;
         card.setOnTouchListener(new View.OnTouchListener() {
             float x0t, y0t;
             public boolean onTouch(View v, MotionEvent e) {
+                if (cardsPaged) return false;   // con páginas, esconder queda en la pestaña
                 if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0t = e.getX(); y0t = e.getY(); return false; }
                 if (e.getActionMasked() != MotionEvent.ACTION_UP) return false;
                 float dx = e.getX() - x0t, dy = e.getY() - y0t;
