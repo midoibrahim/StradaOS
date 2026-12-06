@@ -1,0 +1,7 @@
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+flip 0 pager=true pages=4
+flip 0 pager=false pages=-1
+flip 0 pager=true pages=4
+flip 0 pager=false pages=-1
