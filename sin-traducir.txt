@@ -1,0 +1,44 @@
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+en	2.45.0-prueba
+en	Android 11
+en	Android Auto
+en	Android Auto and CarPlay
+en	Aurora
+en	Bluetooth
+en	Camera
+en	CarPlay
+en	Carbono
+en	English
+en	Faro
+en	Files
+en	GNU General Public License v3.0
+en	GitHub Releases
+en	Google Maps
+en	Gratis para todos.
+en	Inactive · Using StradaOS map
+en	Material Symbols (Apache 2.0)
+en	Mirage Glass
+en	Mozilla CA (certifi, MPL-2.0)
+en	No brand with its own features was detected
+en	None
+en	Open-Meteo.com (CC BY 4.0)
+en	Order: A-Z
+en	Phone
+en	Premium Cards
+en	QR Code generator library · Project Nayuki (MIT)
+en	Sport Cockpit
+en	StradaOS
+en	StradaOS · Auto Head Unit UI
+en	Theme applied: Aurora
+en	Theme applied: Carbono
+en	Theme applied: Cobalt
+en	Theme applied: Faro
+en	Theme applied: Mirage Glass
+en	Theme applied: Premium Cards
+en	Theme applied: Sport Cockpit
+en	Ukiah
+en	Ukiah (GPS)
+en	github.com/midoibrahim/StradaOS
+en	mph
