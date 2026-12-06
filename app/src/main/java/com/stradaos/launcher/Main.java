@@ -4346,8 +4346,8 @@ public class Main extends Activity {
     /** Selector de app para una página (slot 0 = página 2). */
     private void pickCardPageApp(final int slot) {
         List<String[]> extra = new ArrayList<String[]>();
-        extra.add(new String[]{"none", I18n.t("✕  Quitar app"), "close"});
-        pickApp(I18n.t("¿Qué app va en esta página?"), extra, new String[0], true, new TargetCb() {
+        extra.add(new String[]{"none", "✕  Quitar app", "close"});
+        pickApp("¿Qué app va en esta página?", extra, new String[0], true, new TargetCb() {
             public void on(String target) {
                 if ("none".equals(target)) {
                     CardPages.set(prefs, slot, "");
@@ -12694,10 +12694,10 @@ public class Main extends Activity {
 
     /** Pantalla de inicio: qué tarjetas se ven, el mapa y la barra de arriba. */
     private void catHome(LinearLayout body) {
-        LinearLayout pagesSec = section(body, I18n.t("Tarjeta del reproductor"));
-        row(pagesSec, I18n.t("Páginas de la tarjeta"),
-            I18n.t("El reproductor es la página 1. Añade hasta 3 apps que se abren al pasar la tarjeta y siguen vivas detrás."),
-            I18n.t("Abrir"), new Runnable() { public void run() { showCardPages(); } });
+        LinearLayout pagesSec = section(body, "Tarjeta del reproductor");
+        row(pagesSec, "Páginas de la tarjeta",
+            "El reproductor es la página 1. Añade hasta 3 apps que se abren al pasar la tarjeta y siguen vivas detrás.",
+            "Abrir", new Runnable() { public void run() { showCardPages(); } });
         if (premiumActive()) {
             LinearLayout pn = section(body, "Tema premium");
             String pid = prefs.getString("premium_theme", Aurora.ID);
