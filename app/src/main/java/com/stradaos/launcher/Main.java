@@ -8038,6 +8038,8 @@ public class Main extends Activity {
         ckPlX, ckPlY, ckPlW, ckPlH, ckMtX, ckMtY, ckMtW, ckMtH;
     /** Dentro de la píldora de adentro (unidades del lienzo): diámetro de los círculos, centros y la pestaña. */
     private float ckD, ckGx, ckMx, ckCy, ckLogoL, ckLogoY, ckTabW, ckTabH;
+    /** Reproductor con páginas: la tarjeta de la fila de abajo crece y la píldora del mapa se queda con lo que sobra. */
+    private boolean ckPaged;
     private Cockpit.Gauge ckGauge;
     private Cockpit.Logo ckLogo;
     private Cockpit.Ring ckRing;
@@ -8075,7 +8077,12 @@ public class Main extends Activity {
         ckBodyX = x0; ckBodyY = top; ckBodyW = x1 - x0; ckBodyH = bottom - top;
         float bw = ckBodyW;
         if (!vertical) {
-            float cardH = Math.max(150, Math.min(190, Math.round(ckBodyH * 0.32f)));
+            // con apps asignadas el reproductor deja de ser una tarjeta baja: se lleva el alto que le falta para
+            // tener páginas y la píldora del mapa se queda con el resto (sigue a lo ancho, solo más baja)
+            ckPaged = showPlayer && CardPages.any(prefs) && ckBodyH >= 460;
+            float cardH = ckPaged
+                ? Math.max(320, ckBodyH - gap - Math.max(150, Math.round(ckBodyH * 0.32f)))
+                : Math.max(150, Math.min(190, Math.round(ckBodyH * 0.32f)));
             ckPX = x0; ckPY = top; ckPW = bw; ckPH = ckBodyH - gap - cardH;
             ckIns = Math.max(10, Math.min(16, ckPH * 0.045f));
             // los dos círculos y el logo tienen que caber a lo ancho (píldora de adentro ≥ 2,3 veces su alto)
@@ -8092,14 +8099,16 @@ public class Main extends Activity {
             ckIns = 12;
             float inH = Math.min(330, (bw - 2 * ckIns) / 2.3f);
             ckPW = bw; ckPH = inH + 2 * ckIns; ckPX = x0;
+            ckPaged = showPlayer && CardPages.any(prefs) && ckBodyH >= 700;
             float cardH = Math.max(160, Math.min(230, (ckBodyH - ckPH - 2 * gap) / 2));
-            float total = ckPH + 2 * gap + (showPlayer ? 2 : 1) * cardH - (showPlayer ? 0 : gap);
+            float plH = ckPaged ? Math.max(330, Math.min(400, ckBodyH - ckPH - 2 * gap - cardH)) : cardH;
+            float total = ckPH + 2 * gap + (showPlayer ? plH + cardH : cardH) - (showPlayer ? 0 : gap);
             ckPY = top + Math.max(0, (ckBodyH - total) / 2);
             float cy = ckPY + ckPH + gap;
             ckPlX = ckMtX = x0; ckPlW = ckMtW = bw;
-            ckPlH = ckMtH = cardH;
+            ckPlH = plH; ckMtH = cardH;
             if (showPlayer) {
-                if (ckPlayerLeft) { ckPlY = cy; ckMtY = cy + cardH + gap; }   // «izquierda» = primero (arriba)
+                if (ckPlayerLeft) { ckPlY = cy; ckMtY = cy + plH + gap; }   // «izquierda» = primero (arriba)
                 else { ckMtY = cy; ckPlY = cy + cardH + gap; }
             } else { ckPlW = 0; ckMtY = cy; }
         }
@@ -8529,6 +8538,7 @@ public class Main extends Activity {
      * volumen +. El botón de arriba a la derecha abre la app de música (el puntito se enciende mientras suena).
      */
     private void buildCockpitPlayer(float x, float y, float w, float hh) {
+        if (ckPaged) { buildPagedPlayerCard(board, x, y, w, hh); return; }
         FrameLayout card = faroCard(x, y, w, hh);
         float p = 16;
         float d = Math.max(90, Math.min(hh - 2 * p + 12, w * 0.36f));
