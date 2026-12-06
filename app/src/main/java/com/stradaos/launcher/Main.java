@@ -5718,11 +5718,9 @@ public class Main extends Activity {
         prev.setOnClickListener(goPrev);
         play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
         next.setOnClickListener(goNext);
-        final boolean cardsPaged = cardsPager != null;
         card.setOnTouchListener(new View.OnTouchListener() {
             float x0t, y0t;
             public boolean onTouch(View v, MotionEvent e) {
-                if (cardsPaged) return false;   // con páginas, esconder queda en la pestaña
                 if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0t = e.getX(); y0t = e.getY(); return false; }
                 if (e.getActionMasked() != MotionEvent.ACTION_UP) return false;
                 float dx = e.getX() - x0t, dy = e.getY() - y0t;
@@ -6457,9 +6455,11 @@ public class Main extends Activity {
         sourceTv.setAlpha(0.7f);
         place(card, sourceTv, p, yy, w - 2 * p, srcH);
         // deslizar hacia la izquierda lo esconde; tocar abre la app de música; presión larga = diagnóstico
+        final boolean cardsPaged = cardsPager != null;
         card.setOnTouchListener(new View.OnTouchListener() {
             float x0t, y0t;
             public boolean onTouch(View v, MotionEvent e) {
+                if (cardsPaged) return false;   // con páginas, esconder queda en la pestaña
                 if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0t = e.getX(); y0t = e.getY(); return false; }
                 if (e.getActionMasked() != MotionEvent.ACTION_UP) return false;
                 float dx = e.getX() - x0t, dy = e.getY() - y0t;
