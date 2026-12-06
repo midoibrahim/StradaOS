@@ -22,6 +22,7 @@ go paginas-apps:com.android.settings,com.android.documentsui,com.android.deskclo
 
 # Deslizar con el dedo sobre la tarjeta con páginas: desde 8 dp dentro del borde izquierdo hacia la derecha.
 swipe_test() {
+  adb shell input keyevent 4; sleep 1   # por si quedó abierto el diálogo de «¿con qué app abrir Música?»
   shot "$1-antes"
   adb shell input swipe $2 $3 $4 $5 260; sleep 3
   shot "$1-despues"
