@@ -1133,7 +1133,7 @@ Aurora en uso	Aurora in use
 El tema arma la pantalla de inicio. Las tarjetas, la barra y el velocímetro de aquí se usan otra vez al quitarlo en Personalización.	The theme lays out the home screen. The cards, bar and speedometer here are used again when you remove it in Personalization.
 Tema premium quitado	Premium theme removed
 Premium	Premium
-Fondo con un arco de color difuminado y granulado, tarjetas translúcidas, la hora en grande con música, vehículo y clima arriba, el mapa a lo ancho y una barra tipo píldora. El botón «Solo mapa» agranda el mapa.	Background with a soft, grainy color arc, translucent cards, a big clock with music, vehicle and weather on top, a full-width map and a pill-shaped bar. The «Map only» button enlarges the map.
+Fondo con un arco de color difuminado y granulado, tarjetas translúcidas, la hora en grande con música, vehículo y clima arriba, el mapa a lo ancho y una barra tipo píldora. El botón «Solo mapa» agranda el mapa.	Background with a soft, grainy color arc, translucent cards, a big clock with music, vehicle and weather on top, a full-width map and a pill-shaped bar. The “Map only” button enlarges the map.
 Sigue el modo claro u oscuro de Apariencia.	Follows the light or dark mode from Appearance.
 Quitar el tema premium	Remove the premium theme
 Aplicar	Apply
@@ -1836,8 +1836,8 @@ avisos recibidos: {}	events received: {}
 etiquetas del archivo: {}	file tags: {}
 {} s, hace {} s	{} s, {} s ago
 simulado (gancho de prueba)	simulated (test hook)
-leída: «{}» — {} · {}/{} s · {}	read: «{}» — {} · {}/{} s · {}
-«{}» — {} · {} · {} s	«{}» — {} · {} · {} s
+leída: «{}» — {} · {}/{} s · {}	read: “{}” — {} · {}/{} s · {}
+«{}» — {} · {} · {} s	“{}” — {} · {} · {} s
 sonando	playing
 en pausa	paused
 estado ?	state ?
@@ -1850,7 +1850,7 @@ Rojo carrera	Racing red
 Azul ártico	Arctic blue
 Beige moderno	Modern beige
 Próximo mantenimiento	Next service
-El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	The Carbono theme car, seen from above. You can also change it with a long press on the car.
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	The Carbon theme car, seen from above. You can also change it with a long press on the car.
 Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Clean cards on a textured carbon background with a soft light from below (or pearl gray in light mode). Your vehicle up large with the speedometer and the two nearest services, the map with the player and weather floating on top, and a pill-shaped app bar.
 # cuentarrevoluciones junto al velocímetro (Tach)
 Revoluciones junto al velocímetro	RPM next to the speedometer
@@ -1917,7 +1917,7 @@ Tu escáner no lo entiende: StradaOS lee de a un dato. Actívalo para volver a p
 Más rápido. Apágalo si tu escáner se desconecta a cada rato	Faster. Turn it off if your scanner keeps disconnecting
 Miniatura tomada del video	Thumbnail taken from the video
 Enorme	Huge
-«Muy grande» y «Enorme» también agrandan los nombres	«Extra large» and «Huge» also make the names bigger
+«Muy grande» y «Enorme» también agrandan los nombres	“Extra large” and “Huge” also make the names bigger
 Buscar carátulas en internet	Find album art online
 Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	If a song arrives without album art (e.g. over Bluetooth), it is looked up on MusicBrainz and Cover Art Archive and, if not found, on iTunes or Deezer. Only the title and artist are sent
 Borrar carátulas guardadas	Delete saved album art
@@ -2077,12 +2077,12 @@ Botones del mapa	Map buttons
 Ajustes de {}	{} settings
 Pantalla	Display
 Tu carro	Your car
-Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalto are free. The others are unlocked with a donation of 5 USD, or 8 USD for two themes. All StradaOS features remain free.
-Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalto are free. The others are unlocked with a donation. All StradaOS features remain free.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalt are free. The others are unlocked with a donation of 5 USD, or 8 USD for two themes. All StradaOS features remain free.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalt are free. The others are unlocked with a donation. All StradaOS features remain free.
 Quitar	Remove
 Ver más	More
 Vista del mapa	Map view
-3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: the map tilts so you see more road ahead (best with «Direction of travel»). If the screen gets slow, go back to 2D
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: the map tilts so you see more road ahead (best with “Direction of travel”). If the screen gets slow, go back to 2D
 Nombre de la calle	Street name
 Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Below the car, like in Waze. With the offline map it comes from the .map file; otherwise it is looked up online
 Mapa en 3D (inclinado) y nombre de la calle	3D (tilted) map and street name
@@ -2158,3 +2158,5 @@ Máx	High
 Mín	Low
 Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Glass cards over the wallpaper you choose (9 included or your own image). The StradaOS Link phone window sits on one side and, with no phone, shows the live map. The time, the weather, the speedometer in its three styles and the player with the album art behind the glass. Long-press an empty spot of the wallpaper to change it.
 Gratis para todos.	Free for everyone.
+
+Carbono	Carbon
