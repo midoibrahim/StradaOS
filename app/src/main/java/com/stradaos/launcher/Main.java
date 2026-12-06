@@ -4182,7 +4182,7 @@ public class Main extends Activity {
         } else if (tallPlayer) {
             boolean big = audW >= 290, low = cardH < 380;
             float bs = low ? 52 : big ? 66 : 60, ps = low ? 66 : big ? 86 : 76, gap = big ? 12 : 10;
-            float yb = cardH - (low ? 16 : 22) - ps;    // botones abajo
+            float yb = cardH - (low ? 16 : 22) - ps - (paged ? 44 : 0);    // botones abajo, con la franja de la barra
             float yt = yb - 18 - 18;                    // tiempo (el avance lo muestra el anillo de la carátula)
             float ya = yt - 6 - 20;                     // artista
             float yti = ya - 28;                        // canción
@@ -4297,9 +4297,10 @@ public class Main extends Activity {
         cardPager = pager;
         cardPageNow = 0;
         cardPagePanels = new AppPanelView[CardPages.SLOTS];
-        pager.setEdgeOnly(44 * s);   // asa de 44 px en cada borde: el mínimo táctil del auto
-        pager.setHandles(true, RED);
+        pager.setEdgeOnly(0);        // sin franja en los bordes: la barra de abajo es el único control
+        pager.setDotsBottom(32 * s); // puntitos en el hueco bajo el título, encima de la barra
         pager.setDotsAlways(true);
+        pager.setBarMode(true, RED);
         for (int i = 0; i < CardPages.SLOTS && i + 1 < pageCount; i++) {
             final int slot = i;
             final String flat = apps[i];
@@ -4317,7 +4318,7 @@ public class Main extends Activity {
                 public String defaultPanelPkg() { return CardPages.pkg(flat); }
             }, false);
             v.setAppOverride(flat);
-            v.setEdgeBand(44 * s);    // el asa del borde se lleva el gesto; el resto es de la app
+            v.setBottomBand(44 * s);  // la franja de la barra es del paginador; el resto es de la app
             v.setPageActive(false);   // no arranca hasta que la página se vea por primera vez
             cardPagePanels[i] = v;
             pager.addPage(v);
@@ -5074,7 +5075,7 @@ public class Main extends Activity {
         float d = vertical ? Math.min(w * 0.56f, hh * 0.40f) : Math.min(w * 0.72f, hh * 0.44f);
         float ps = vertical ? 56 : 60, bs = ps - 8;
         float tH = vertical ? 24 : 28, aH = vertical ? 20 : 22;
-        float block = d + 14 + tH + 2 + aH + 4 + 16, avail = hh - 38 - 16, total = block + 16 + ps;
+        float block = d + 14 + tH + 2 + aH + 4 + 16, avail = hh - 38 - 16 - (cobPager != null ? 44 : 0), total = block + 16 + ps;
         float y0 = 38 + Math.max(0, (avail - total) / 2);
         playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
         // todo centrado en la parte visible de la tarjeta a esa altura (el borde izquierdo está inclinado)
@@ -6377,7 +6378,7 @@ public class Main extends Activity {
         // medidas: lo de abajo es fijo y la carátula toma lo que queda (hasta el ancho de la tarjeta)
         float volH = 30, ctlH = 56, tlH = 30, artH = 18 * FONT, titH = 26 * FONT, srcH = 16 * FONT;
         float fixed = volH + ctlH + tlH + artH + 2 + titH + 2 + srcH;
-        float top0 = 44, bottom0 = hh - 16, gaps = 4;
+        float top0 = 44, bottom0 = hh - 16 - (cardsPager != null ? 44 : 0), gaps = 4;   // 44 = franja de la barra
         float a = Math.min(w - 2 * 30, bottom0 - top0 - fixed - gaps * 8);
         a = Math.max(60, a);
         float g = Math.max(8, Math.min(22, (bottom0 - top0 - fixed - a) / gaps));

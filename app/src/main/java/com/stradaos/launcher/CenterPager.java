@@ -48,11 +48,11 @@ public class CenterPager extends FrameLayout {
     private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG), shade = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint handlePaint = new Paint(Paint.ANTI_ALIAS_FLAG), chevPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private long dotsUntil;
-    /** Asas de los bordes (2.43): se ven al tocar la tarjeta y unos segundos después de cambiar de página. */
-    private boolean handles;
-    private int handleColor = 0xFFFF4A3A;
-    private long handlesUntil;
-    private static final long HANDLE_MS = 3000;
+    /** Barra de deslizar (2.43): el único control de páginas de la tarjeta. */
+    private boolean barMode;
+    private int barColor = 0xFFFF4A3A;
+    private boolean barHeld;
+    private static final float BAR_BAND = 44, BAR_CY = 14;
     /** Los puntitos se quedan fijos mientras la tarjeta tenga páginas. */
     private boolean dotsAlways;
     /** Fase 1: solo se cambia de página desde el borde de la tarjeta, o tocando los puntitos. 0 = todo el ancho. */
@@ -78,13 +78,14 @@ public class CenterPager extends FrameLayout {
     void setVirtualDots(int count, int index) { vCount = count; vIndex = index; showDots(); }
     void setDotsBottom(float px) { dotsUp = px; invalidate(); }
 
-    /** Asas en los bordes: tocar o arrastrar desde ellas pasa de página. */
-    void setHandles(boolean on, int color) { handles = on; handleColor = color; if (on) showHandles(); invalidate(); }
+    /** Modo barra: se pasa de página solo desde la barra de abajo (la tarjeta del reproductor). */
+    void setBarMode(boolean on, int color) { barMode = on; barColor = color; invalidate(); }
+
+    private boolean inBarBand(float y) { return barMode && y >= getHeight() - BAR_BAND * s; }
 
     /** Puntitos fijos mientras haya páginas (antes se desvanecían a los 3,5 s). */
     void setDotsAlways(boolean on) { dotsAlways = on; invalidate(); }
 
-    private void showHandles() { handlesUntil = SystemClock.uptimeMillis() + HANDLE_MS; }
 
     /** Fase 1: las páginas solo se cambian desde una franja en cada borde (la app se queda con el resto). */
     void setEdgeOnly(float px) { edgeOnly = px; invalidate(); }
@@ -165,7 +166,6 @@ public class CenterPager extends FrameLayout {
                 page = o;
                 lastDir = dx < 0 ? 1 : -1;
                 showDots();
-                showHandles();
                 if (listener != null) listener.onPage(page);
             }});
         } else {
@@ -195,12 +195,17 @@ public class CenterPager extends FrameLayout {
 
     @Override public boolean onInterceptTouchEvent(MotionEvent e) {
         if (!active()) return false;
+        if (barMode && e.getActionMasked() == MotionEvent.ACTION_MOVE) return dragging;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 downX = e.getX(); downY = e.getY(); dragging = false; gated = false;
                 track(e, true);
                 showDots();
-                showHandles();
+                if (barMode) {
+                    barHeld = inBarBand(downY);
+                    if (barHeld) { invalidate(); return true; }
+                    return false;
+                }
                 if (inEdge(downX) || inDotsBand(downY)) return true;   // el carrusel se queda el gesto
                 return settling;
             case MotionEvent.ACTION_MOVE:
@@ -237,6 +242,41 @@ public class CenterPager extends FrameLayout {
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (!active()) return false;
+        if (barMode) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX = e.getX(); downY = e.getY(); dragging = false; gated = false;
+                    barHeld = inBarBand(downY);
+                    track(e, true);
+                    showDots();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    track(e, false);
+                    if (!dragging && Math.abs(e.getX() - downX) > slop && Math.abs(e.getX() - downX) > Math.abs(e.getY() - downY))
+                        dragging = true;
+                    if (dragging) {
+                        dx = e.getX() - downX;
+                        if (dx == 0) dx = -0.01f;
+                        layoutDrag();
+                        invalidate();
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (dragging) {
+                        float v = 0;
+                        if (vt != null) { vt.addMovement(e); vt.computeCurrentVelocity(1000); v = vt.getXVelocity(); }
+                        boolean go = e.getActionMasked() == MotionEvent.ACTION_UP
+                                && (Math.abs(dx) > getWidth() * 0.22f || (Math.abs(v) > minFling && Math.signum(v) == Math.signum(dx)));
+                        settle(go);
+                    }
+                    barHeld = false;
+                    if (vt != null) { vt.recycle(); vt = null; }
+                    invalidate();
+                    return true;
+            }
+            return true;
+        }
         if (gated) {
             int a = e.getActionMasked();
             if (a == MotionEvent.ACTION_UP) {
@@ -250,7 +290,6 @@ public class CenterPager extends FrameLayout {
                 downX = e.getX(); downY = e.getY(); dragging = false; gated = false;
                 track(e, true);
                 showDots();
-                showHandles();
                 return true;
             case MotionEvent.ACTION_MOVE:
                 track(e, false);
@@ -299,49 +338,30 @@ public class CenterPager extends FrameLayout {
         if (a > 0) {
             float r = 3.2f * s, gap = 12 * s, y = getHeight() - (dotsUp >= 0 ? dotsUp : 8 * s);
             float x0 = getWidth() / 2f - (n - 1) * gap / 2f;
+            // mientras se arrastra, el punto actual se corre hacia el siguiente: se ve a dónde va
+            float slide = 0;
+            if (barMode && dragging && dx != 0) slide = Math.max(-1f, Math.min(1f, dx / (getWidth() * 0.5f)));
             shade.setColor(0x000000);
             shade.setAlpha(Math.round(90 * a));
             dot.setColor(0xFFFFFF);
             for (int i = 0; i < n; i++) {
                 float x = x0 + i * gap;
+                if (slide != 0 && i == cur) x -= slide * gap;
                 c.drawCircle(x, y, r + 1.4f * s, shade);
                 dot.setAlpha(Math.round((i == cur ? 255 : 110) * a));
                 c.drawCircle(x, y, r, dot);
             }
         }
-        if (handles && edgeOnly > 0) {
-            float ha = now < handlesUntil ? 1f : Math.max(0f, 1f - (now - handlesUntil) / (float) FADE_MS);
-            if (ha < 1f) more = true;
-            if (ha > 0) {
-                float w = edgeOnly, hh = Math.min(132 * s, getHeight() - 24 * s), cy = getHeight() / 2f;
-                float rad = 16 * s;
-                handlePaint.setColor(handleColor);
-                chevPaint.setColor(0xFFFFFFFF);
-                chevPaint.setStyle(Paint.Style.STROKE);
-                chevPaint.setStrokeWidth(4 * s);
-                chevPaint.setStrokeCap(Paint.Cap.ROUND);
-                // con páginas la tarjeta da la vuelta: las dos asas están siempre
-                drawHandle(c, 0, cy, w, hh, rad, false, ha);
-                drawHandle(c, getWidth() - w, cy, w, hh, rad, true, ha);
-            }
+        if (barMode) {
+            float cy = getHeight() - BAR_CY * s;
+            float bw = getWidth() * (barHeld ? 0.54f : 0.46f);
+            float bh = (barHeld ? 11 : 7) * s;
+            handlePaint.setColor(barHeld ? barColor : 0xFF7A8088);
+            handlePaint.setAlpha(barHeld ? 255 : 190);
+            c.drawRoundRect(getWidth() / 2f - bw / 2f, cy - bh / 2f, getWidth() / 2f + bw / 2f, cy + bh / 2f, bh / 2f, bh / 2f, handlePaint);
         }
         removeCallbacks(redraw);
         if (more) postDelayed(redraw, 40);
-    }
-
-    /** Un asa del borde: rectángulo redondeado con la flecha adentro. */
-    private void drawHandle(Canvas c, float x, float cy, float w, float hh, float rad, boolean right, float alpha) {
-        handlePaint.setAlpha(Math.round(150 * alpha));
-        c.drawRoundRect(x, cy - hh / 2f, x + w, cy + hh / 2f, rad, rad, handlePaint);
-        chevPaint.setAlpha(Math.round(255 * alpha));
-        float cx = x + w / 2f, k = 9 * s, v = 18 * s;
-        if (right) {
-            c.drawLine(cx - k, cy - v, cx + k * 0.6f, cy, chevPaint);
-            c.drawLine(cx + k * 0.6f, cy, cx - k, cy + v, chevPaint);
-        } else {
-            c.drawLine(cx + k, cy - v, cx - k * 0.6f, cy, chevPaint);
-            c.drawLine(cx - k * 0.6f, cy, cx + k, cy + v, chevPaint);
-        }
     }
 
     private final Runnable redraw = new Runnable() { public void run() { invalidate(); } };

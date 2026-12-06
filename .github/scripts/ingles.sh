@@ -38,6 +38,17 @@ adb shell input keyevent 4; sleep 2
 go cajon 6; shot en-6-cajon
 adb shell input keyevent 4; sleep 2
 for C in 1 3 4 5 8 9 10; do go ajustes:$C 6; shot en-7-ajustes-$C; adb shell input keyevent 4; sleep 2; done
+# Barra de páginas en las tres tarjetas (clásico, Premium Cards y Cobalto)
+go tema-premium: 6; go diseno:lateral 6; go tarjeta-pagina:0 3; shot bar-1-clasico
+go tarjeta-pagina:1 1; shot bar-2-clasico-app
+go diseno:base 6; go tema-premium:cards 8; go tarjeta-pagina:0 4; shot bar-3-premium
+go tarjeta-pagina:1 1; shot bar-4-premium-app
+# en vertical, como la unidad del usuario: Cobalto y Premium Cards
+adb shell wm size 964x1460; adb shell wm density 320; sleep 10
+go tema-premium:cobalto 8; go tarjeta-pagina:0 4; shot bar-5-cobalto-vertical
+go tarjeta-pagina:1 1; shot bar-6-cobalto-vertical-app
+go tema-premium:cards 8; go tarjeta-pagina:0 4; shot bar-7-premium-vertical
+go tema-premium: 6; go diseno:base 6
 adb logcat -d -s StradaI18n:W | sed 's/^.*StradaI18n: //' | sort -u > $OUT/misses-en.txt
 echo "textos sin traducir: $(wc -l < $OUT/misses-en.txt)"
 cat $OUT/misses-en.txt
