@@ -15799,4 +15799,208 @@ public class Main extends Activity {
         if (action.startsWith("obd")) return obdGo(action);
         return null;
     }
+    // ───────────────────────── Pantalla del celular (2.44, StradaOS Link) ─────────────────────────
+    // El receptor (LinkServer) corre solo con el ajuste encendido. El panel (PhonePanel) va encima de cualquier tema,
+    // del lado contrario al del vehículo, con su pestaña en el borde.
+
+    private PhonePanel ppanel;
+    /** StradaOS está a la vista (entre onResume y onPause). */
+    private boolean resumed;
+    /** Un celular se conectó con StradaOS detrás: el panel se abre al volver al frente. */
+    private boolean pendingPhoneOpen;
+    private PhonePanel.Handle phandle;
+
+    private boolean phoneOn() { return prefs.getBoolean("link_on", false); }
+
+    private String linkName() {
+        String car = prefs.getString("car_name", "");
+        return car == null || car.trim().length() == 0 || "Mi vehículo".equals(car) ? "StradaOS" : "StradaOS · " + car.trim();
+    }
+
+    /** Enciende, apaga o renombra el receptor según el ajuste. */
+    private void syncLink() {
+        try {
+            if (phoneOn()) LinkServer.start(this, linkName(), linkListener, getPackageName().endsWith(".debug"));
+            else LinkServer.stop();
+        } catch (Throwable e) { Guard.log("Link: " + e); }
+    }
+
+    private final LinkServer.Listener linkListener = new LinkServer.Listener() {
+        public void onLinkChanged() {
+            if (ppanel != null) ppanel.refresh();
+            LinkServer srv = LinkServer.get();
+            boolean conn = srv != null && srv.state == LinkServer.CONNECTED;
+            if (phandle != null) phandle.setConnected(conn);
+            if (!conn) linkBtTried = false;
+            else if (ppanel != null && ppanel.isOpen()) linkWarn();
+        }
+        public void onLinkConnected() {
+            if (isFinishing()) return;
+            if (!resumed) {
+                // StradaOS estaba detrás (otra app abierta): se trae adelante (permiso REORDER_TASKS, como la vuelta del
+                // Bluetooth de la 2.30) y el panel se abre al volver. En Android 10+ el sistema no deja traerla: queda la
+                // pestaña en verde.
+                pendingPhoneOpen = true;
+                try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); }
+                catch (Throwable e) { Guard.log("Link: moveTaskToFront " + e); }
+                return;
+            }
+            if (settingsView != null) { toast(I18n.t("Celular conectado: ábrelo con la pestaña del borde")); return; }
+            if (linkBtAudio()) { pendingPhoneOpen = true; return; }   // el panel se abre al volver de la app Bluetooth
+            openPhonePanel();
+        }
+    };
+
+    /** Ya se intentó pasar el sonido a Bluetooth en esta conexión del celular. */
+    private boolean linkBtTried;
+
+    /**
+     * «Pasar el sonido al Bluetooth»: apagado de fábrica (r3). En el Picanto el sonido no salía porque el celular no estaba
+     * conectado por Bluetooth (Andrés tiene apagada la conexión automática), no por la fuente de audio; abrir la app un
+     * instante no conecta nada. Queda para quien lo necesite; «Pasar a Bluetooth al dar play» ya cubre la fuente.
+     */
+    private boolean linkBtOn() { return prefs.getBoolean("link_bt_audio", false); }
+
+    /**
+     * 2.44 r2: al conectarse el celular, el sonido sale por el Bluetooth del carro solo si la app «Audio Bluetooth» de la
+     * pantalla tomó la fuente de audio (en el Picanto había que abrirla a mano). Se abre un instante, como al empezar a
+     * sonar por Bluetooth (2.9), y StradaOS vuelve con el panel. Una vez por conexión; true si la abrió.
+     */
+    private boolean linkBtAudio() {
+        if (linkBtTried || !linkBtOn()) return false;
+        linkBtTried = true;
+        if (clwBt) {
+            trackSource();
+            if (btRouted) { BtBridge.log("Link: el sonido ya es Bluetooth"); return false; }
+        } else if (btMusicApp() == null) return false;
+        if ("Android Auto".equals(curSource) && aaRunning()) { BtBridge.log("Link: Android Auto tiene el sonido"); return false; }
+        BtBridge.log("Link: celular conectado, se pasa el sonido a Bluetooth");
+        return openBtAudioApp(false);
+    }
+
+    private final PhonePanel.Host phost = new PhonePanel.Host() {
+        public View backdrop() { return root; }
+        public void openSettings() { showSettings(C_CONN); }
+        public Bitmap qr(String text, int size) { return qrBitmap(text, size); }
+        public void onClosed() { }
+        public void cover(boolean covered) {
+            if (board == null) return;
+            if (covered) board.setVisibility(View.INVISIBLE);
+            else if (settingsView == null) board.setVisibility(View.VISIBLE);
+        }
+        public boolean cardsOn() { return prefs.getBoolean("link_cards", true); }
+        public Weather.Now weather() { return prefs.getBoolean("weather_on", true) ? weatherNow : null; }
+        public boolean mph() { return useMph(); }
+        public void openWeather() { showWeatherDetail(); }
+        public Drawable slotIcon(int slot) {
+            String comp = prefs.getString("link_app_" + slot, null);
+            if (comp == null) return null;
+            ComponentName cn = ComponentName.unflattenFromString(comp);
+            return cn != null && installed(cn.getPackageName()) ? appIcon(comp) : null;
+        }
+        public void openSlot(int slot) {
+            String comp = prefs.getString("link_app_" + slot, null);
+            if (comp == null) return;
+            if (ppanel != null) ppanel.closeNow();
+            launchComponent(comp);
+        }
+        public void pickSlot(final int slot) {
+            pickApp(I18n.t("Acceso directo"), null, null, true, new TargetCb() { public void on(String target) {
+                if (target == null || !target.startsWith("app:")) return;
+                prefs.edit().putString("link_app_" + slot, target.substring(4)).apply();
+                if (ppanel != null) ppanel.refreshCards();
+            }});
+        }
+        public void slotMenu(final int slot) {
+            new TB(Main.this, dlg())
+                .setTitle(labelOf(prefs.getString("link_app_" + slot, "")))
+                .setItems(new CharSequence[]{"Cambiar la app", "Quitar el acceso"}, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        if (w == 0) pickSlot(slot);
+                        else { prefs.edit().remove("link_app_" + slot).apply(); if (ppanel != null) ppanel.refreshCards(); }
+                    }
+                })
+                .show();
+        }
+        public boolean testBuild() { return getPackageName().endsWith(".debug"); }
+    };
+
+    /** Lado del panel del celular: el contrario al del vehículo (así nunca se cruzan). */
+    private boolean phoneLeft() { return !vehicleLeft(); }
+
+    /** Pone (o quita) el panel y la pestaña del celular; van encima del tema y debajo de Ajustes. */
+    private void attachPhone() {
+        if (root == null) return;
+        boolean wasOpen = ppanel != null && ppanel.isOpen(), wasBig = wasOpen && ppanel.isExpanded();
+        if (phandle != null) { root.removeView(phandle); phandle = null; }
+        if (ppanel != null) { ppanel.closeNow(); root.removeView(ppanel); ppanel = null; }
+        if (!phoneOn() || root.getWidth() <= 0 || s <= 0) return;
+        boolean left = phoneLeft();
+        ppanel = new PhonePanel(this, s, root.getWidth() / s, root.getHeight() / s, left, phost);
+        int at = settingsView != null && settingsView.getParent() == root ? root.indexOfChild(settingsView) : -1;
+        if (at >= 0) root.addView(ppanel, at, new FrameLayout.LayoutParams(-1, -1));
+        else root.addView(ppanel, new FrameLayout.LayoutParams(-1, -1));
+        if (prefs.getBoolean("link_handle", true)) {
+            phandle = new PhonePanel.Handle(this, s, left, new Runnable() { public void run() { openPhonePanel(); } });
+            LinkServer srv = LinkServer.get();
+            phandle.setConnected(srv != null && srv.state == LinkServer.CONNECTED);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (26 * s), (int) (120 * s));
+            lp.gravity = (left ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL;
+            at = settingsView != null && settingsView.getParent() == root ? root.indexOfChild(settingsView) : -1;
+            if (at >= 0) root.addView(phandle, at, lp);
+            else root.addView(phandle, lp);
+        }
+        if (wasOpen) { ppanel.open(); if (wasBig) ppanel.setExpanded(true); }
+    }
+
+    private void dumpViewsAt(View v, int x, int y, int depth) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        int[] o = new int[2];
+        v.getLocationOnScreen(o);
+        if (x < o[0] || y < o[1] || x >= o[0] + v.getWidth() || y >= o[1] + v.getHeight()) return;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < depth; i++) sb.append("  ");
+        sb.append(v.getClass().getName().replace("com.stradaos.launcher.", "")).append(" [").append(o[0]).append(',').append(o[1])
+          .append(' ').append(v.getWidth()).append('x').append(v.getHeight()).append("] a=").append(v.getAlpha())
+          .append(" layer=").append(v.getLayerType()).append(" tx=").append(v.getTranslationX());
+        if (v.getBackground() != null) sb.append(" bg=").append(v.getBackground().getClass().getSimpleName());
+        android.util.Log.i("StradaVistas", sb.toString());
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) dumpViewsAt(g.getChildAt(i), x, y, depth + 1);
+        }
+    }
+
+    /** Abre el panel del celular; con el ajuste apagado lleva a Ajustes → Conexión. */
+    private void openPhonePanel() {
+        if (!phoneOn()) { showSettings(C_CONN); toast(I18n.t("Enciende «Pantalla del celular» para usar StradaOS Link")); return; }
+        if (settingsView != null) closeSettings();
+        closeDrawer();
+        if (vpanel != null && vpanel.isOpen()) vpanel.closeNow();
+        syncLink();
+        if (ppanel == null) attachPhone();
+        if (ppanel != null) ppanel.open();
+        LinkServer srv = LinkServer.get();
+        if (srv != null && srv.state == LinkServer.CONNECTED) linkWarn();
+    }
+
+    /** El aviso de manejo ya salió desde que se abrió StradaOS. */
+    private static boolean linkWarned;
+
+    /**
+     * 2.44 r10: la fase 1 no tapa video ni juegos en movimiento (llega con la fase 2), así que la primera vez que se ve un
+     * celular conectado desde que se abrió StradaOS sale un aviso de manejo (Andrés, 2 dic.). Una vez por arranque.
+     */
+    private void linkWarn() {
+        if (linkWarned) return;
+        linkWarned = true;
+        h.postDelayed(new Runnable() { public void run() {
+            if (isFinishing() || ppanel == null || !ppanel.isOpen()) { linkWarned = false; return; }
+            new TB(Main.this, dlg()).setTitle("Cuidado al manejar")
+                .setMessage("Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.")
+                .setPositiveButton("Entendido", null).show();
+        } }, 600);
+    }
+
+
 }
