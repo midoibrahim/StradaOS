@@ -58,7 +58,8 @@ class PhonePanel extends FrameLayout implements TextureView.SurfaceTextureListen
 
     static final int SLOTS = 6;
 
-    static final String DOWNLOAD_URL = Updates.SITE_URL + "#link";
+    /** La pagina de la ultima release: ahi va el APK de Link (el sitio de GitHub Pages no esta publicado). */
+    static final String DOWNLOAD_URL = Updates.RELEASES_URL;
 
     private final float k, boardW, boardH;
     private final boolean left, narrow;
