@@ -1,0 +1,26 @@
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+en	2.42.2-prueba
+en	Android 11
+en	Android Auto and CarPlay
+en	Camera
+en	English
+en	Files
+en	GNU General Public License v3.0
+en	GitHub Releases
+en	Material Symbols (Apache 2.0)
+en	Mozilla CA (certifi, MPL-2.0)
+en	No brand with its own features was detected
+en	None
+en	Open
+en	Open-Meteo.com (CC BY 4.0)
+en	Order: A-Z
+en	Phone
+en	Player card
+en	Player card pages
+en	QR Code generator library · Project Nayuki (MIT)
+en	StradaOS
+en	StradaOS · Auto Head Unit UI
+en	The player is page 1. Add up to 3 apps that open when you swipe the card and keep running behind it.
+en	github.com/midoibrahim/StradaOS
