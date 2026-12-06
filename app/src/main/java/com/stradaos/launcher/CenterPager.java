@@ -114,7 +114,6 @@ public class CenterPager extends FrameLayout {
             v.setVisibility(i == page ? VISIBLE : INVISIBLE);
         }
         showDots();
-        showHandles();
         if (listener != null) listener.onPage(page);
     }
 
