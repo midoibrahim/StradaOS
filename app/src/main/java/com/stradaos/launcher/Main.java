@@ -4246,7 +4246,8 @@ public class Main extends Activity {
         place(card, sourceTv, 70, 14, audW - 88, 18);   // ancho de sobra: en Android 11 «BLUETOOTH» salía cortado
         playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
         // Tarjeta alta (barra lateral): diseño vertical que llena el alto en vez de dejar espacio vacío (Andrés, Picanto)
-        tallPlayer = cardH - 380 >= 60 || shortVertical;   // vertical bajo: el mismo diseño, calculado con el alto real
+        // con páginas la tarjeta usa este diseño aunque no sea alta: es el que deja la franja de la barra abajo
+        tallPlayer = cardH - 380 >= 60 || shortVertical || paged;   // vertical bajo: el mismo diseño, calculado con el alto real
         final View prev, play, next;
         if (vertical && cardH < 240) {
             // Franja ancha (vertical sin la tarjeta del vehículo): carátula a la izquierda, canción al centro y
@@ -4298,7 +4299,7 @@ public class Main extends Activity {
             play = circleIcon("play_arrow", ps, ps * 0.47f, RED);
             next = circleIcon("skip_next", bs, bs / 2, BTN);
             float x0 = (audW - (bs * 2 + ps + gap * 2)) / 2;
-            dotsFromBottom = ps + 36;   // los puntitos van justo encima de los botones
+            dotsFromBottom = ps + 36 + (paged ? 44 : 0);   // los puntitos van justo encima de los botones
             place(card, prev, x0, yb + (ps - bs) / 2, bs, bs);
             place(card, play, x0 + bs + gap, yb, ps, ps);
             place(card, next, x0 + bs + gap + ps + gap, yb + (ps - bs) / 2, bs, bs);
