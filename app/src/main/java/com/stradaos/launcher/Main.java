@@ -9579,6 +9579,9 @@ public class Main extends Activity {
                 float rx = premPlX + premPlW + 12, rw = premW() - 16 - rx;
                 float n = wxOn ? 3 : 2, w2 = (rw - (n - 1) * gap) / n;
                 place(board, clock, rx, y, w2, premHeadH);
+                // la columna de la tarjeta deja menos ancho para la hora: se achica para que no salga con puntos suspensivos
+                timeTv.setTextSize(44);
+                dateTv.setTextSize(15);
                 buildPremCar(rx + w2 + gap, y, w2, premHeadH);
                 if (wxOn) buildPremWeather(rx + 2 * (w2 + gap), y, w2, premHeadH);
             }
