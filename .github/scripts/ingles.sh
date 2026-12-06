@@ -1,0 +1,36 @@
+#!/bin/bash
+# Inglés (dic. 2026): capturas de las pantallas principales con el idioma en inglés y la lista de los textos que
+# quedaron sin traducir. La lista sale del logcat StradaI18n, que solo escribe en StradaOS Prueba.
+PKG=com.stradaos.launcher.debug
+ACT=$PKG/com.stradaos.launcher.Main
+OUT=capturas; mkdir -p $OUT
+adb wait-for-device
+for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
+sleep 10
+adb shell input keyevent 82 || true
+adb shell wm size 2048x1200; adb shell wm density 320; sleep 5
+adb install -r -g app-prueba.apk | tail -1
+adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
+shot() { adb shell screencap -p /data/local/tmp/s.png && adb pull /data/local/tmp/s.png "$OUT/$1.png" >/dev/null; echo "captura $1"; }
+go() { adb shell am start -n $ACT --es prueba "$1" >/dev/null; sleep "${2:-5}"; }
+adb shell am start -n $ACT --es prueba saltar >/dev/null; sleep 15
+go idioma:en 8; go unidad:auto 4; go tema:oscuro 6; go diseno:base 6
+go pista-demo:Night_Drive 4
+go paginas-apps:com.android.settings,com.android.documentsui 6
+adb logcat -c
+adb shell am start -n $ACT >/dev/null; sleep 10
+shot en-1-inicio
+go tarjeta-pagina:1 8; shot en-2-tarjeta-pagina2
+go tarjeta-pagina:2 8; shot en-3-tarjeta-pagina3
+go tarjeta-pagina:0 4
+go paginas-lista 6; shot en-4-paginas-lista
+adb shell input keyevent 4; sleep 2
+go paginas-selector:0 7; shot en-5-selector-app
+adb shell input keyevent 4; sleep 2
+go cajon 6; shot en-6-cajon
+adb shell input keyevent 4; sleep 2
+for C in 1 3 4 5 8 9 10; do go ajustes:$C 6; shot en-7-ajustes-$C; adb shell input keyevent 4; sleep 2; done
+adb logcat -d -s StradaI18n:W | sed 's/^.*StradaI18n: //' | sort -u > $OUT/misses-en.txt
+echo "textos sin traducir: $(wc -l < $OUT/misses-en.txt)"
+cat $OUT/misses-en.txt
+ls -l $OUT
