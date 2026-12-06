@@ -787,6 +787,8 @@ public class Main extends Activity {
                     btExportRun(BtExport.candidates(Main.this, g != null ? g.getPackageName() : null), Backup.primary());
                 }
                 else if (v.startsWith("boton:")) dockMenu(Integer.parseInt(v.substring(6)), null);
+                // prueba (dic. 2026): barra de 8 botones con el celular en el penúltimo sitio (opción E)
+                else if (v.startsWith("dock-celular:")) { prefs.edit().putInt("dock_count", 8).putString("dock_6", "fn:phone").apply(); rebuild(); }
                 else if (v.startsWith("elegir:")) pickDock(Integer.parseInt(v.substring(7)), null);
                 else if ("cajon".equals(v)) openDrawer();
                 else if ("obd-demo".equals(v)) obdDialogs().choose("demo", I18n.t("Auto simulado"));
