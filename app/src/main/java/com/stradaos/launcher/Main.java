@@ -787,7 +787,11 @@ public class Main extends Activity {
                 else if (v.startsWith("pagina:")) { if (centerPager != null) centerPager.flip(Integer.parseInt(v.substring(7))); }
                 else if ("paginas-lista".equals(v)) showCardPages();   // prueba: lista de páginas de la tarjeta
                 else if (v.startsWith("paginas-selector:")) pickCardPageApp(Integer.parseInt(v.substring(17)));   // prueba: selector de app de una página
-                else if (v.startsWith("tarjeta-pagina:")) { if (cardPager != null) cardPager.flip(Integer.parseInt(v.substring(15))); }   // prueba: página de la tarjeta
+                else if (v.startsWith("tarjeta-pagina:")) {   // prueba: página de la tarjeta
+                    int d = Integer.parseInt(v.substring(15));
+                    android.util.Log.w("StradaPager", "flip " + d + " pager=" + (cardPager != null) + " pages=" + (cardPager != null ? cardPager.getChildCount() : -1));
+                    if (cardPager != null) cardPager.flip(d);
+                }
                 else if (v.startsWith("paginas-apps:")) { String[] ap = v.substring(13).split(","); for (int i = 0; i < CardPages.SLOTS; i++) CardPages.set(prefs, i, i < ap.length ? ap[i] : ""); rebuild(); }   // prueba: apps de las páginas
                 else if (v.startsWith("cabina:")) { String k = v.substring(7); ckSetWide(k.startsWith("1"), k.endsWith("a")); }   // 1/0, «a» = con animación
                 // velocidad para el video: «video-vel:0», «video-vel:40», «video-vel:nan» (sin datos), «video-vel:x» (la real)

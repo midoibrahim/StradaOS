@@ -20,8 +20,11 @@ go paginas-apps:com.android.settings,com.android.documentsui 6
 adb logcat -c
 adb shell am start -n $ACT >/dev/null; sleep 10
 shot en-1-inicio
-go tarjeta-pagina:1 8; shot en-2-tarjeta-pagina2
-go tarjeta-pagina:2 8; shot en-3-tarjeta-pagina3
+go tarjeta-pagina:1 1; shot en-2a-tarjeta-pagina2-1s; sleep 5; shot en-2b-tarjeta-pagina2
+go tarjeta-pagina:1 1; shot en-3a-tarjeta-pagina3-1s; sleep 5; shot en-3b-tarjeta-pagina3
+# de borde a borde con el dedo (franja de borde de la tarjeta), por si el gancho no llega al paginador
+adb shell input swipe 1860 700 1500 700 300; sleep 3; shot en-2c-tarjeta-arrastre
+adb logcat -d -s StradaPager:W | sed "s/^.*StradaPager: //" > $OUT/pager.txt; cat $OUT/pager.txt
 go tarjeta-pagina:0 4
 go paginas-lista 6; shot en-4-paginas-lista
 adb shell input keyevent 4; sleep 2
