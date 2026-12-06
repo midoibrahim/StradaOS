@@ -5060,7 +5060,9 @@ public class Main extends Activity {
         if (CardPages.any(prefs) && sk == 0) {
             cobPager = new CenterPager(this, s);
             cobPager.setEdgeOnly(28 * s);
-            cobPage.addView(cobPager, new FrameLayout.LayoutParams(-1, -1));
+            FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(-1, -1);
+            plp.bottomMargin = Math.round(8 * s);   // la barra queda dentro de la tarjeta, no pegada al borde
+            cobPage.addView(cobPager, plp);
             FrameLayout first = new FrameLayout(this);
             cobPager.addPage(first);
             cobPage = first;
