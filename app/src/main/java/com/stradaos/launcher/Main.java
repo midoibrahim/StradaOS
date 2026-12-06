@@ -5456,7 +5456,7 @@ public class Main extends Activity {
         else { faroWxIc = null; panelWx = null; }
         buildFaroMaint(faroRX, faroMtY, faroRW, faroMtH);
         if (showPlayer) {
-            if (faroPaged) buildPagedPlayerCard(faroPlX, faroPlY, faroPlW, faroPlH);
+            if (faroPaged) buildPagedPlayerCard(board, faroPlX, faroPlY, faroPlW, faroPlH);
             else buildFaroPlayer(faroPlX, faroPlY, faroPlW, faroPlH);
         }
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
@@ -5874,8 +5874,13 @@ public class Main extends Activity {
      * Sport Cockpit, Aurora): página 1 el reproductor en vertical y páginas 2 a 4 las apps asignadas, con la barra
      * de deslizar dentro de la tarjeta. Misma mecánica que la tarjeta alta del clásico y de Premium Cards.
      */
-    private void buildPagedPlayerCard(float x, float y, float w, float hh) {
-        final FrameLayout card = faroCard(x, y, w, hh);
+    private void buildPagedPlayerCard(ViewGroup host, float x, float y, float w, float hh) {
+        float m = 8;
+        FrameLayout outer = new FrameLayout(this);
+        outer.setBackground(new Faro.Card(LIGHT, 18 * s, m * s, s));
+        place(host, outer, x - m, y - m, w + 2 * m, hh + 2 * m);
+        final FrameLayout card = new FrameLayout(this);
+        place(outer, card, m, m, w, hh);
         CenterPager pager = new CenterPager(this, s);
         pager.setEdgeOnly(28 * s);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(-1, -1);
