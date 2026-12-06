@@ -94,6 +94,10 @@ jobs:
               echo "- **\`StradaOS-$VERSION.apk\`** — **Standard Android head units, tablets & phones**: activate the in-card engine via Wireless ADB, Root, or Shizuku in *Settings → Map & weather*."
             fi
           } > "$RUNNER_TEMP/notes.md"
+          if [ -f "changelogs/$VERSION.md" ]; then
+            echo "" >> "$RUNNER_TEMP/notes.md"
+            cat "changelogs/$VERSION.md" >> "$RUNNER_TEMP/notes.md"
+          fi
 
       - name: Create GitHub Release
         if: steps.check.outputs.skip != 'true'

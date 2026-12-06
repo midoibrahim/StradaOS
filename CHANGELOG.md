@@ -2,6 +2,13 @@
 
 Full release downloads and notes are available on the [**Releases**](../../releases) page.
 
+## 2.43.0 — Player card pages, swipe bar, English by default
+- **Player card pages:** the music card holds four pages. Page 1 is the player, pages 2 to 4 are apps that start on first reveal and keep running when hidden.
+- **Swipe bar:** one bar under the card is the only page control (hold and swipe); the chevron handles and edge-strip paging are gone, and the dots moved under the title.
+- **Page settings:** add, remove and reorder pages one app at a time, with a plus tile on empty pages.
+- **English by default:** the launcher UI now renders in English, with Spanish kept as source text and a one-time migration that never overrides a manual choice.
+- **Known limits:** no pages on the standard 1024x600 design or on Cobalto in landscape; the bar has not been finger-tested on a unit.
+
 ## 2.42.2
 - **Fixed Embedded Map Black Screen on Panel Resize:** Synchronized `VirtualDisplay` resizing with `TextureView`'s post-layout dimensions, updated `SurfaceTexture.setDefaultBufferSize(...)`, cycled/re-attached the `Surface` after resizing, and added a non-destructive frame-stall recovery check (`clearTask = false`) so expanding or collapsing the side columns with the draggable handle never leaves Google Maps stuck on a black screen.
 
