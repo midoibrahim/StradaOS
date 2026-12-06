@@ -797,7 +797,7 @@ public class Main extends Activity {
                 else if (v.startsWith("tarjeta-pagina:")) {   // prueba: página de la tarjeta
                     int d = Integer.parseInt(v.substring(15));
                     android.util.Log.w("StradaPager", "flip " + d + " pager=" + (cardPager != null) + " pages=" + (cardPager != null ? cardPager.getChildCount() : -1));
-                    if (cardPager != null) cardPager.flip(d);
+                    if (cardPager != null) { if (d == 0) cardPager.setPage(0); else cardPager.flip(d); }
                 }
                 else if (v.startsWith("paginas-apps:")) { String[] ap = v.substring(13).split(","); for (int i = 0; i < CardPages.SLOTS; i++) CardPages.set(prefs, i, i < ap.length ? ap[i] : ""); rebuild(); }   // prueba: apps de las páginas
                 else if (v.startsWith("cabina:")) { String k = v.substring(7); ckSetWide(k.startsWith("1"), k.endsWith("a")); }   // 1/0, «a» = con animación

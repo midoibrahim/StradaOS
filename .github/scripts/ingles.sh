@@ -39,7 +39,7 @@ go cajon 6; shot en-6-cajon
 adb shell input keyevent 4; sleep 2
 for C in 1 3 4 5 8 9 10; do go ajustes:$C 6; shot en-7-ajustes-$C; adb shell input keyevent 4; sleep 2; done
 # Barra de páginas en las tres tarjetas (clásico, Premium Cards y Cobalto)
-go tema-premium: 6; go diseno:lateral 6; go tarjeta-pagina:0 3; shot bar-1-clasico
+go tema-premium: 6; go diseno:lateral 6; go tarjeta-pagina:0 4; shot bar-1-clasico
 go tarjeta-pagina:1 1; shot bar-2-clasico-app
 go diseno:base 6; go tema-premium:cards 8; go tarjeta-pagina:0 4; shot bar-3-premium
 go tarjeta-pagina:1 1; shot bar-4-premium-app
