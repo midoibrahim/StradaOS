@@ -488,6 +488,7 @@ public class Main extends Activity {
         odoRunning = false;
         if (odoPending > 0) prefs.edit().putFloat("odo_gps_m", prefs.getFloat("odo_gps_m", 0) + odoPending).apply();
         Nav.shutdownTts();
+        try { LinkServer.stop(); } catch (Throwable ignored) { }
         Guard.stopWatchdog();
         super.onDestroy();
     }
@@ -522,6 +523,7 @@ public class Main extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
         if (videoCard != null) videoCard.onResume();
         if (appPanel != null) appPanel.onHostResume();
         Obd.addListener(obdWatch);
@@ -545,6 +547,7 @@ public class Main extends Activity {
         applyAaNotif(NotifArt.lastArt, NotifArt.lastTexts);
         hideIdle();
         idleReset();
+        syncLink();
     }
 
     // ───────────────────────── pantalla en reposo (2.22, #27 / #28) ─────────────────────────
@@ -701,6 +704,7 @@ public class Main extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        resumed = false;
         if (videoCard != null) videoCard.onPause();
         if (appPanel != null) appPanel.onHostPause();
         Obd.removeListener(obdWatch);
@@ -734,6 +738,7 @@ public class Main extends Activity {
         super.onNewIntent(i);
         closeDrawer();
         if (i != null && i.getBooleanExtra("vehiculo", false)) h.post(new Runnable() { public void run() { openVehiclePanel(); } });
+        if (i != null && i.getBooleanExtra("celular", false)) h.post(new Runnable() { public void run() { openPhonePanel(); } });
         testHook(i);
     }
 
@@ -822,6 +827,11 @@ public class Main extends Activity {
                 else if (v.startsWith("explorar:")) { if (liveMap != null) { if (v.endsWith("1")) liveMap.explore(); else liveMap.follow(); } }
                 else if (v.startsWith("explorar-zoom:")) { if (liveMap != null) { int d = Integer.parseInt(v.substring(14)); for (int k = 0; k < Math.abs(d); k++) liveMap.zoomBy(d > 0 ? 1 : -1); } }
                 else if ("obd-panel".equals(v)) openVehiclePanel();
+                // 2.44: pantalla del celular (StradaOS Link)
+                else if ("celular-panel".equals(v)) openPhonePanel();
+                else if ("celular-cerrar".equals(v)) { if (ppanel != null) ppanel.closeNow(); }
+                else if (v.startsWith("celular-ampliar:")) { if (ppanel != null) ppanel.setExpanded(v.endsWith("1")); }
+                else if ("celular-ajustes".equals(v)) showSettings(C_CONN);
                 else if (v.startsWith("obd-ajustes:")) { settingsSub = v.substring(12); showSettings(C_VEHICLE); }
                 else if ("ocultas".equals(v)) manageHidden(null);
                 else if ("salir-fabrica".equals(v)) openFactoryLauncher();
@@ -1230,6 +1240,7 @@ public class Main extends Activity {
         if (videoBig != null && videoCard != null) { videoMode(videoCard, 0); return; }
         if (liveMap != null && liveMap.isExploring()) { liveMap.follow(); return; }
         if (vpanel != null && vpanel.isOpen()) { vpanel.close(); return; }
+        if (ppanel != null && ppanel.isOpen()) { if (ppanel.isExpanded()) ppanel.setExpanded(false); else ppanel.close(); return; }
         if (settingsView != null) {
             if (settingsSub != null && settingsCat == C_VEHICLE) { settingsBack(); return; }
             closeSettings(); return;
@@ -1388,6 +1399,7 @@ public class Main extends Activity {
     private void build(int W, int H) {
         build0(W, H);
         attachVehicle();
+        attachPhone();
     }
 
     private void build0(int W, int H) {
@@ -4476,7 +4488,7 @@ public class Main extends Activity {
         {"music", "Música", "music_note"}, {"nav", "Navegación", "map"}, {"aa", "Android Auto", "navigation"},
         {"carplay", "CarPlay", "phone_iphone"}, {"web", "Navegador web", "public"}, {"files", "Archivos", "folder"},
         {"nav_home", "Ir a Casa", "location_on"}, {"nav_work", "Ir a Trabajo", "directions_car"},
-        {"obd", "Vehículo (OBD-II)", "car_repair"},
+        {"obd", "Vehículo (OBD-II)", "car_repair"}, {"phone", "Celular", "phone_android"},
         {"settings", "Ajustes", "settings"}, {"apps", "Apps", "apps"},
     };
 
@@ -8900,6 +8912,7 @@ public class Main extends Activity {
         else if ("nav_home".equals(id)) navigateSavedSlot("nav_home", "Casa");
         else if ("nav_work".equals(id)) navigateSavedSlot("nav_work", "Trabajo");
         else if ("obd".equals(id)) openVehiclePanel();
+        else if ("phone".equals(id)) openPhonePanel();
         else openDrawer();
     }
 
@@ -12935,6 +12948,23 @@ public class Main extends Activity {
             new Runnable() { public void run() { pickFor("aa", "Android Auto"); } });
         row(c, "App de CarPlay", "Requiere pantalla con CarPlay o un adaptador", appLabel("carplay", carPlayApp() != null ? labelOf(carPlayApp()) : "Ninguna"),
             new Runnable() { public void run() { pickFor("carplay", "CarPlay"); } });
+        // 2.44: la pantalla del celular por Wi-Fi con StradaOS Link (gratis, sobre cualquier tema)
+        LinearLayout ph = section(body, "Pantalla del celular");
+        toggle(ph, "Pantalla del celular", "Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi", phoneOn(), new IntCb() { public void on(int i) {
+            prefs.edit().putBoolean("link_on", i == 1).apply(); syncLink(); attachPhone(); showSettings(C_CONN);
+        }});
+        if (phoneOn()) {
+            row(ph, "Abrir el panel del celular", "También con la pestaña del borde o un botón «Celular» en la barra", null,
+                new Runnable() { public void run() { openPhonePanel(); } });
+            toggle(ph, "Pestaña en el borde", "Del lado contrario al panel del vehículo", prefs.getBoolean("link_handle", true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("link_handle", i == 1).apply(); attachPhone(); showSettings(C_CONN);
+            }});
+            java.util.List<String> ips = Link.localIps();
+            row(ph, "Dirección de esta pantalla", "Por si el celular no la encuentra solo: escríbela en StradaOS Link",
+                ips.isEmpty() ? I18n.t("Sin red") : TextUtils.join(", ", ips), null);
+        }
+        row(ph, "Descargar StradaOS Link", "La app gratis para el celular (Android 5 o más nuevo)", null,
+            new Runnable() { public void run() { linkDialog("StradaOS Link", I18n.t("Instala StradaOS Link en tu celular Android para ver su pantalla aquí."), PhonePanel.DOWNLOAD_URL); } });
         LinearLayout hl = section(body, "Ayuda");
         row(hl, "El celular dice «Ninguna aplic. funciona…»", "Cómo evitar que EasyConnection tome el USB", null,
             new Runnable() { public void run() { usbHelp(); } });
@@ -15348,6 +15378,7 @@ public class Main extends Activity {
         if (settingsView != null) closeSettings();
         closeDrawer();
         if (vpanel == null) attachVehicle();
+        if (ppanel != null && ppanel.isOpen()) ppanel.closeNow();
         if (vpanel != null) vpanel.open();
     }
 
@@ -15612,7 +15643,7 @@ public class Main extends Activity {
             final String[] sides = {"auto", "left", "right"};
             segmented(pn, "Lado del panel", "Automático: del lado del reproductor (el del conductor)", new String[]{"Automático", "Izquierda", "Derecha"},
                 Math.max(0, java.util.Arrays.asList(sides).indexOf(prefs.getString("obd_panel_side", "auto"))), new IntCb() { public void on(int i) {
-                    prefs.edit().putString("obd_panel_side", sides[i]).apply(); attachVehicle(); showSettings(C_VEHICLE); }});
+                    prefs.edit().putString("obd_panel_side", sides[i]).apply(); attachVehicle(); attachPhone(); showSettings(C_VEHICLE); }});
             toggle(pn, "Pestaña en el borde", "Toca o desliza la pestaña para abrir el panel. Sin ella, ábrelo con un botón de la barra",
                 prefs.getBoolean("obd_handle", true), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("obd_handle", i == 1).apply(); attachVehicle(); showSettings(C_VEHICLE); }});
