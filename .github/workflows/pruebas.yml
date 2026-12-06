@@ -3,24 +3,30 @@ name: Pruebas en emuladores
 # Instala la versión de prueba en emuladores de varias versiones de Android (pantalla 1024x600), abre cada
 # pantalla, toma capturas y falla si StradaOS se cierra o se traba. Las capturas quedan en la rama «pruebas»
 # (carpeta por versión de Android) para revisarlas sin el carro.
+# Solo corre cuando la compilación ya salió bien: antes corría en cada push y, si el código no compilaba,
+# la misma rotura aparecía como dos o tres fallos a la vez (Build Pre-Release y esta). Ahora un push roto deja
+# un solo rojo, y la matriz de emuladores solo gasta minutos cuando hay un APK que instalar.
 on:
-  push:
-    branches: [ main ]
-    paths: [ 'app/**', '.github/workflows/pruebas.yml', '.github/scripts/smoke.sh' ]
+  workflow_run:
+    workflows: [ "Build Pre-Release" ]
+    types: [ completed ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: pruebas
+  group: pruebas-${{ github.event.workflow_run.head_sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -87,12 +93,13 @@ jobs:
       - name: Subir capturas a la rama «pruebas»
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           cd out
           {
             echo "# Pruebas en emuladores"
             echo
-            echo "Commit: ${GITHUB_SHA::7} · $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "Commit: ${SHA::7} · $(date -u '+%Y-%m-%d %H:%M UTC')"
             echo
             for d in api*; do
               n=$(ls "$d"/*.png 2>/dev/null | wc -l)
@@ -104,5 +111,5 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
-          git commit -q -m "Capturas de ${GITHUB_SHA::7}"
+          git commit -q -m "Capturas de ${SHA::7}"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pruebas
