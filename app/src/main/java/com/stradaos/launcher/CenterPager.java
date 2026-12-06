@@ -203,6 +203,9 @@ public class CenterPager extends FrameLayout {
                 if (barMode) {
                     barHeld = inBarBand(downY);
                     if (barHeld) { invalidate(); return true; }
+                    // además de la barra de abajo, el borde de la tarjeta también pasa de página: el dedo que
+                    // entra desde el borde es un deslizamiento, no un toque para abrir la app
+                    if (inEdge(downX)) return true;
                     return false;
                 }
                 if (inEdge(downX) || inDotsBand(downY)) return true;   // el carrusel se queda el gesto

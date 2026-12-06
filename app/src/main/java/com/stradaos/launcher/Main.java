@@ -4390,7 +4390,7 @@ public class Main extends Activity {
         cardPager = pager;
         cardPageNow = 0;
         cardPagePanels = new AppPanelView[CardPages.SLOTS];
-        pager.setEdgeOnly(0);        // sin franja en los bordes: la barra de abajo es el único control
+        pager.setEdgeOnly(28 * s);   // la barra de abajo y el borde de la tarjeta pasan de página
         pager.setDotsBottom(32 * s); // puntitos en el hueco bajo el título, encima de la barra
         pager.setDotsAlways(true);
         pager.setBarMode(true, RED);
