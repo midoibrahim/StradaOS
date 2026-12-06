@@ -964,7 +964,6 @@ public class Main extends Activity {
                     applyPremium(v.length() > 13 ? v.substring(13) : null);
                 }
                 else if (v.startsWith("lic-prueba:")) prefs.edit().putBoolean("lic_test", v.endsWith("1")).apply();
-                else if (v.startsWith("desbloquear:")) unlockDialog(v.substring(12));
                 else if (v.startsWith("paquete:")) Prem.forceBundle = v.endsWith("1");
                 else if (v.startsWith("lic-codigo:")) checkCode(Faro.ID, v.substring(11));
                 else if ("lic-usb".equals(v)) importLicense(Faro.ID);
@@ -8761,25 +8760,7 @@ public class Main extends Activity {
             multiLine(test);
             test.setPadding(0, (int) (8 * s), 0, 0);
             info.addView(test);
-        } else {
-            TextView btn = tv("Desbloquear", 14, 0xFFFFFFFF, true);
-            btn.setText(btn.getText() + " ");
-            btn.setEllipsize(null);
-            btn.setGravity(Gravity.CENTER);
-            btn.setBackground(round(RED, 18));
-            btn.setPadding((int) (18 * s), (int) (9 * s), (int) (18 * s), (int) (9 * s));
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
-            blp.topMargin = (int) (10 * s);
-            info.addView(btn, blp);
-            View.OnClickListener open = new View.OnClickListener() { public void onClick(View v) { unlockDialog(id); } };
-            btn.setOnClickListener(open);
-            cell.setOnClickListener(open);
-            TextView soon = tv(Prem.bundle() ? "Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis."
-                : "Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo gratis.", 11, MUTED, false);
-            multiLine(soon);
-            soon.setPadding(0, (int) (8 * s), 0, 0);
-            info.addView(soon);
-        }
+
         if (getPackageName().endsWith(".debug") && !free) {
             // solo en StradaOS Prueba: probar el desbloqueo de verdad (con el ID y el código de esta pantalla)
             final boolean t = prefs.getBoolean("lic_test", false);
@@ -8793,59 +8774,7 @@ public class Main extends Activity {
         }
     }
 
-    // ── Desbloqueo con donación (Fase 3, 2.27): ID de la pantalla → donación en Ko-fi → código STRD-XXXX-XXXX ──
 
-    private void unlockDialog(final String id) {
-        String du = Updates.donateUrl(this);
-        final String url = du;   // el diálogo ya no se muestra (todos los temas son gratis); sin enlace a otro proyecto
-        LinearLayout box = new LinearLayout(this);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = (int) (20 * s);
-        box.setPadding(pad, pad, pad, (int) (6 * s));
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        boolean narrow = dm.widthPixels < dm.heightPixels;
-        box.setOrientation(narrow ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        ImageView qr = new ImageView(this);
-        qr.setImageBitmap(qrBitmap(url, (int) (170 * s)));
-        box.addView(qr, new LinearLayout.LayoutParams((int) (170 * s), (int) (170 * s)));
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(narrow ? 0 : (int) (20 * s), narrow ? (int) (14 * s) : 0, 0, 0);
-        final boolean pack = Prem.bundle();   // con dos o más temas de pago: 8 USD por dos
-        TextView m1 = tv(I18n.t(pack ? "1. Dona en Ko-fi 5 USD por un tema o 8 USD por dos: escanea el código con tu celular o entra a {}."
-            : "1. Dona 5 USD en Ko-fi: escanea el código con tu celular o entra a {}.").replace("{}", url.replace("https://", "")), 13, SOFT, false);
-        multiLine(m1);
-        col.addView(m1);
-        TextView m2 = tv(pack ? "2. En el mensaje de la donación escribe el ID de esta pantalla y qué temas quieres:"
-            : "2. En el mensaje de la donación escribe el ID de esta pantalla:", 13, SOFT, false);
-        multiLine(m2);
-        m2.setPadding(0, (int) (10 * s), 0, (int) (4 * s));
-        col.addView(m2);
-        TextView idv = tv("", 24, RED, true);
-        idv.setText(Lic.shown(this));
-        idv.setPadding(0, 0, 0, (int) (4 * s));
-        col.addView(idv);
-        TextView m3 = tv("3. Te enviamos un código STRD-XXXX-XXXX, casi siempre el mismo día. Escríbelo en «Tengo un código».", 13, SOFT, false);
-        multiLine(m3);
-        m3.setPadding(0, (int) (6 * s), 0, 0);
-        col.addView(m3);
-        TextView m4 = tv("El tema queda en esta pantalla. Si cambias de radio o la restableces, escríbenos con el ID nuevo y te enviamos otro código sin costo.", 11, MUTED, false);
-        multiLine(m4);
-        m4.setPadding(0, (int) (10 * s), 0, 0);
-        col.addView(m4);
-        box.addView(col, narrow ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1f));
-        android.widget.ScrollView sv = new android.widget.ScrollView(this);
-        sv.addView(box);
-        new TB(this, dlg()).wide()
-            .setTitle(I18n.t("Desbloquear {}").replace("{}", Prem.name(id)))
-            .setView(sv)
-            .setPositiveButton("Tengo un código", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { codeDialog(id); } })
-            .setNeutralButton("Archivo por USB", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { importLicense(id); } })
-            .setNegativeButton("Cerrar", null)
-            .show();
-    }
 
     private void codeDialog(final String id) {
         final android.widget.EditText et = field();
@@ -14156,8 +14085,6 @@ public class Main extends Activity {
         LinearLayout k = section(body, "Comunidad");
         row(k, "Dar una estrella en GitHub", "Ayuda a que más personas encuentren StradaOS", "★",
             new Runnable() { public void run() { linkDialog("Dar una estrella ⭐", "Abre el repositorio y toca «Star». ¡Gracias!", Updates.REPO_URL); } });
-        row(k, "Donar", "Si StradaOS revivió tu pantalla, invítame un café", "☕",
-            new Runnable() { public void run() { linkDialog("Apoya el proyecto ☕", "StradaOS es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.", Updates.donateUrl(Main.this)); } });
         row(k, "Reportar un problema o sugerir algo", "Crea un «issue» en GitHub (adjunta el diagnóstico)", null,
             new Runnable() { public void run() { linkDialog("Reportar un problema", "Cuenta tu modelo de pantalla y su versión de Android. Puedes adjuntar la carpeta StradaDiag (Sistema → Exportar diagnóstico).", Updates.ISSUES_URL); } });
         row(k, "Código fuente", Updates.REPO_URL.replace("https://", ""), null,
@@ -14328,12 +14255,7 @@ public class Main extends Activity {
                     linkDialog("Dar una estrella ⭐", "Abre el repositorio y toca «Star». ¡Gracias!", Updates.REPO_URL);
                 }
             })
-            .setNeutralButton("Donar", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) {
-                    prefs.edit().putBoolean("enjoy_done", true).apply();
-                    linkDialog("Apoya el proyecto ☕", "StradaOS es gratis. Las donaciones ayudan a mantenerlo.", Updates.donateUrl(Main.this));
-                }
-            })
+)
             .setNegativeButton("Más tarde", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
                     prefs.edit().putLong("enjoy_next", System.currentTimeMillis() + 45L * 24 * 3600 * 1000).apply();

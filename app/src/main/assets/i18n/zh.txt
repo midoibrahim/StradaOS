@@ -305,9 +305,7 @@ Dar una estrella en GitHub	在 GitHub 上点星
 Ayuda a que más personas encuentren StradaOS	帮助更多人发现 StradaOS
 Dar una estrella ⭐	点个星 ⭐
 Abre el repositorio y toca «Star». ¡Gracias!	打开仓库，点击“Star”。谢谢！
-Donar	捐赠
 Si StradaOS revivió tu pantalla, invítame un café	如果 StradaOS 让你的车机重获新生，请我喝杯咖啡
-Apoya el proyecto ☕	支持本项目 ☕
 StradaOS es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.	StradaOS 免费。捐赠有助于维护它，并在更多车机上测试。
 Reportar un problema o sugerir algo	反馈问题或提出建议
 Crea un «issue» en GitHub (adjunta el diagnóstico)	在 GitHub 上创建 issue（附上诊断信息）
@@ -1676,7 +1674,6 @@ Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo g
 Desbloqueado en esta pantalla. ¡Gracias por tu donación!	已在此屏幕解锁。感谢你的捐赠！
 Prueba: volver a aplicar sin código	测试：再次无需代码直接应用
 Prueba: desbloquear como en la versión normal	测试：像正式版一样解锁
-1. Dona 5 USD en Ko-fi: escanea el código con tu celular o entra a {}.	1. 在 Ko-fi 捐赠 5 美元：用手机扫描二维码，或访问 {}。
 2. En el mensaje de la donación escribe el ID de esta pantalla:	2. 在捐赠留言中写下这块屏幕的 ID：
 3. Te enviamos un código STRD-XXXX-XXXX, casi siempre el mismo día. Escríbelo en «Tengo un código».	3. 我们会发给你一个 STRD-XXXX-XXXX 代码，通常当天就到。在“我有代码”中输入。
 El tema queda en esta pantalla. Si cambias de radio o la restableces, escríbenos con el ID nuevo y te enviamos otro código sin costo.	主题只在这块屏幕上有效。如果你更换车机或恢复出厂设置，请把新的 ID 发给我们，我们会免费再发一个代码。
@@ -1697,7 +1694,6 @@ Copia el archivo que te enviamos (stradaos-licencia.txt) en la raíz de una USB,
 ¡Listo!	完成！
 {} quedó desbloqueado en esta pantalla. Gracias por apoyar StradaOS.	{}已在此屏幕解锁。感谢支持 StradaOS。
 Aplicar ahora	立即应用
-1. Dona en Ko-fi 5 USD por un tema o 8 USD por dos: escanea el código con tu celular o entra a {}.	1. 在 Ko-fi 捐赠：一个主题 5 美元，两个 8 美元。用手机扫描二维码，或访问 {}。
 2. En el mensaje de la donación escribe el ID de esta pantalla y qué temas quieres:	2. 在捐赠留言中写下这块屏幕的 ID 和你想要的主题：
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	捐赠 5 美元解锁，两个主题 8 美元。StradaOS 的所有功能仍然免费。
 Usar la velocidad del escáner	使用扫描仪的车速
@@ -1993,11 +1989,9 @@ Reproducir al abrir	打开时播放
 Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	请应用开始播放。几乎所有音乐应用都支持；部分原厂收音机不支持
 No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	你没有选择任何图片：图标保持不变。点按“浅色”或“深色”来选择一张
 Cuidado con las estafas	谨防诈骗
-StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS 免费且不出售。stradaos.com 及类似网站不属于我们：请勿在那里付款或下载任何内容。唯一的官方来源是：
 Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	如果将来有新网站，我们会在这里以及我们一直推广 StradaOS 的地方公布。
 Descarga oficial	官方下载
 StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS 免费。请只从 GitHub 或我们的网站下载
-StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS 免费且不出售。唯一的官方来源是 GitHub（github.com/lordnordic-debug/StradaOS）和我们的网站：
 Con {} el reproductor va sobre el mapa	在 {} 中播放器位于地图上
 Con {} las tarjetas tienen un lugar fijo	在 {} 中卡片位置固定
 {} siempre muestra tu vehículo	{} 始终显示你的车辆

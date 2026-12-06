@@ -14,7 +14,7 @@
 
 **StradaOS** is a lightweight, ad-free, open-source home-screen launcher built for Android car head units, CarPlay AI Boxes, and in-dash tablets. It installs like a regular Android app without flashing or modifying your system partition, providing a clean, distraction-reduced cockpit interface for driving.
 
-> **Upstream Fork Notice:** This repository is forked from [lordnordic-debug/StradaOS](https://github.com/lordnordic-debug/StradaOS) to build, upgrade, and maintain new capabilities—starting with a native **Live Embedded Google Maps & Multi-App Panel Engine** inside the home dashboard card.
+> **Fork notice:** This repository is a fork of StradaOS by lordnordic-debug, maintained here to build, upgrade and add new capabilities, starting with a native **Live Embedded Google Maps & Multi-App Panel Engine** inside the home dashboard card.
 
 <p align="center">
 <img src="docs/embedded-google-maps.png" width="90%" alt="Live Google Maps embedded inside the StradaOS home card">
@@ -77,4 +77,4 @@ Outputs are generated under `app/build/outputs/apk/{platform,debug,release}/`.
 ## Privacy & License
 
 - **Privacy:** Zero accounts, ads, or analytics. Location and vehicle data stay on your device (see [PRIVACY.md](PRIVACY.md)).
-- **License:** Released under the [GNU General Public License v3.0](LICENSE). Based on [StradaOS](https://github.com/lordnordic-debug/StradaOS).
+- **License:** Released under the [GNU General Public License v3.0](LICENSE). Based on StradaOS by lordnordic-debug.

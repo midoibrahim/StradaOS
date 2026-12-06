@@ -21,7 +21,6 @@ public class Updates {
     public static final String SITE_URL = "https://" + OWNER + ".github.io/" + REPO + "/";
     public static final String RELEASES_URL = REPO_URL + "/releases/latest";
     public static final String ISSUES_URL = REPO_URL + "/issues";
-    public static final String DONATE_DEFAULT = REPO_URL + "#-apoya-el-proyecto";
     /** Único lugar del que se descarga el APK (los Releases del repositorio). */
     static final String APK_PREFIX = REPO_URL + "/releases/download/v";
 
@@ -54,10 +53,7 @@ public class Updates {
         return "error de red";
     }
 
-    public static String donateUrl(Context c) {
-        String u = c.getSharedPreferences("launcher", 0).getString("donate_url", "");
-        return trustedDonate(u) ? u : DONATE_DEFAULT;
-    }
+
 
     public static String currentVersion(Context c) {
         try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; }
@@ -137,9 +133,6 @@ public class Updates {
         r.notes = o.optString("notes", "");
         // los enlaces no se toman del archivo: se arman siempre hacia los Releases del repositorio
         links(r);
-        // el enlace de donación solo se acepta por una fuente cifrada y hacia sitios conocidos
-        String d = o.optString("donate_url", "");
-        if (url.startsWith("https://") && trustedDonate(d)) c.getSharedPreferences("launcher", 0).edit().putString("donate_url", d).apply();
         return r;
     }
 
@@ -156,10 +149,7 @@ public class Updates {
         r.apkUrl = APK_PREFIX + r.version + "/StradaOS-" + r.version + ".apk";
     }
 
-    static boolean trustedDonate(String u) {
-        return u != null && (u.startsWith("https://ko-fi.com/") || u.startsWith("https://github.com/sponsors/")
-                || u.startsWith("https://www.paypal.com/") || u.startsWith(REPO_URL));
-    }
+
 
     static String clean(String tag) {
         String t = tag.trim();

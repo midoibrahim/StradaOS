@@ -305,9 +305,7 @@ Dar una estrella en GitHub	امنحه نجمة على GitHub
 Ayuda a que más personas encuentren StradaOS	يساعد المزيد من الناس على اكتشاف StradaOS
 Dar una estrella ⭐	امنحه نجمة ⭐
 Abre el repositorio y toca «Star». ¡Gracias!	افتح المستودع واضغط «Star». شكراً!
-Donar	تبرّع
 Si StradaOS revivió tu pantalla, invítame un café	إذا أعاد StradaOS الحياة إلى شاشتك، ادعُني على فنجان قهوة
-Apoya el proyecto ☕	ادعم المشروع ☕
 StradaOS es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.	StradaOS مجاني. التبرعات تساعد على صيانته وتجربته على المزيد من الشاشات.
 Reportar un problema o sugerir algo	الإبلاغ عن مشكلة أو اقتراح شيء
 Crea un «issue» en GitHub (adjunta el diagnóstico)	أنشئ بلاغاً (issue) على GitHub (أرفق التشخيص)
@@ -1676,7 +1674,6 @@ Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo g
 Desbloqueado en esta pantalla. ¡Gracias por tu donación!	مفتوح على هذه الشاشة. شكرًا على تبرعك!
 Prueba: volver a aplicar sin código	تجربة: التطبيق دون رمز مرة أخرى
 Prueba: desbloquear como en la versión normal	تجربة: الفتح كما في النسخة العادية
-1. Dona 5 USD en Ko-fi: escanea el código con tu celular o entra a {}.	1. تبرّع بـ 5 دولارات على Ko-fi: امسح الرمز بهاتفك أو ادخل إلى {}.
 2. En el mensaje de la donación escribe el ID de esta pantalla:	2. في رسالة التبرع اكتب معرّف هذه الشاشة:
 3. Te enviamos un código STRD-XXXX-XXXX, casi siempre el mismo día. Escríbelo en «Tengo un código».	3. نرسل لك رمزًا STRD-XXXX-XXXX، غالبًا في اليوم نفسه. اكتبه في «لدي رمز».
 El tema queda en esta pantalla. Si cambias de radio o la restableces, escríbenos con el ID nuevo y te enviamos otro código sin costo.	تبقى السمة على هذه الشاشة. إن غيّرت الراديو أو أعدت ضبطها، راسلنا بالمعرّف الجديد ونرسل لك رمزًا آخر دون تكلفة.
@@ -1697,7 +1694,6 @@ Copia el archivo que te enviamos (stradaos-licencia.txt) en la raíz de una USB,
 ¡Listo!	تم!
 {} quedó desbloqueado en esta pantalla. Gracias por apoyar StradaOS.	تم فتح {} على هذه الشاشة. شكرًا لدعمك StradaOS.
 Aplicar ahora	تطبيق الآن
-1. Dona en Ko-fi 5 USD por un tema o 8 USD por dos: escanea el código con tu celular o entra a {}.	1. تبرّع على Ko-fi بـ 5 دولارات لسمة واحدة أو 8 دولارات لسمتين: امسح الرمز بهاتفك أو ادخل إلى {}.
 2. En el mensaje de la donación escribe el ID de esta pantalla y qué temas quieres:	2. في رسالة التبرع اكتب معرّف هذه الشاشة والسمات التي تريدها:
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	يُفتح بتبرع قدره 5 دولارات، أو 8 دولارات لسمتين. كل ميزات StradaOS تبقى مجانية.
 Usar la velocidad del escáner	استخدام سرعة الماسح
@@ -1993,11 +1989,9 @@ Reproducir al abrir	التشغيل عند الفتح
 Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	يطلب من التطبيق بدء التشغيل. تقبله معظم تطبيقات الموسيقى تقريبًا؛ بعض أجهزة الراديو الأصلية لا
 No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	لم تختر أي صورة: تبقى الأيقونة كما كانت. اضغط على فاتح أو داكن لاختيار صورة
 Cuidado con las estafas	احذر من الاحتيال
-StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS مجاني ولا يُباع. موقع stradaos.com والمواقع المشابهة ليست لنا: لا تدفع ولا تنزّل أي شيء منها. المصادر الرسمية الوحيدة هي:
 Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	إذا أنشأنا موقعًا جديدًا يومًا ما، فسنعلن عنه هنا وفي الأماكن التي روّجنا فيها دائمًا لـ StradaOS.
 Descarga oficial	التنزيل الرسمي
 StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS مجاني. نزّله فقط من GitHub أو من موقعنا
-StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS مجاني ولا يُباع. المصادر الرسمية الوحيدة هي GitHub (github.com/lordnordic-debug/StradaOS) وموقعنا:
 Con {} el reproductor va sobre el mapa	في {} يكون المشغّل فوق الخريطة
 Con {} las tarjetas tienen un lugar fijo	في {} للبطاقات مكان ثابت
 {} siempre muestra tu vehículo	{} يعرض سيارتك دائمًا

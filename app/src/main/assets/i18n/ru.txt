@@ -305,9 +305,7 @@ Dar una estrella en GitHub	Поставить звезду на GitHub
 Ayuda a que más personas encuentren StradaOS	Помогает другим найти StradaOS
 Dar una estrella ⭐	Поставить звезду ⭐
 Abre el repositorio y toca «Star». ¡Gracias!	Откройте репозиторий и нажмите «Star». Спасибо!
-Donar	Поддержать
 Si StradaOS revivió tu pantalla, invítame un café	Если StradaOS вернул к жизни ваш экран, угостите меня кофе
-Apoya el proyecto ☕	Поддержите проект ☕
 StradaOS es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.	StradaOS бесплатен. Пожертвования помогают поддерживать его и тестировать на большем числе экранов.
 Reportar un problema o sugerir algo	Сообщить о проблеме или предложить идею
 Crea un «issue» en GitHub (adjunta el diagnóstico)	Создайте «issue» на GitHub (приложите диагностику)
@@ -1742,7 +1740,6 @@ Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo g
 Desbloqueado en esta pantalla. ¡Gracias por tu donación!	Разблокировано на этом экране. Спасибо за пожертвование!
 Prueba: volver a aplicar sin código	Тест: применить снова без кода
 Prueba: desbloquear como en la versión normal	Тест: разблокировать как в обычной версии
-1. Dona 5 USD en Ko-fi: escanea el código con tu celular o entra a {}.	1. Пожертвуйте 5 USD в Ko-fi: отсканируйте код телефоном или перейдите по адресу {}.
 2. En el mensaje de la donación escribe el ID de esta pantalla:	2. В сообщении к пожертвованию напишите ID этого экрана:
 3. Te enviamos un código STRD-XXXX-XXXX, casi siempre el mismo día. Escríbelo en «Tengo un código».	3. Мы пришлём код STRD-XXXX-XXXX, обычно в тот же день. Введите его в разделе «У меня есть код».
 El tema queda en esta pantalla. Si cambias de radio o la restableces, escríbenos con el ID nuevo y te enviamos otro código sin costo.	Тема остаётся на этом экране. Если вы смените головное устройство или сбросите его, напишите нам с новым ID, и мы бесплатно пришлём другой код.
@@ -1763,7 +1760,6 @@ Copia el archivo que te enviamos (stradaos-licencia.txt) en la raíz de una USB,
 ¡Listo!	Готово!
 {} quedó desbloqueado en esta pantalla. Gracias por apoyar StradaOS.	{} разблокирован на этом экране. Спасибо за поддержку StradaOS.
 Aplicar ahora	Применить сейчас
-1. Dona en Ko-fi 5 USD por un tema o 8 USD por dos: escanea el código con tu celular o entra a {}.	1. Пожертвуйте в Ko-fi 5 USD за одну тему или 8 USD за две: отсканируйте код телефоном или перейдите по адресу {}.
 2. En el mensaje de la donación escribe el ID de esta pantalla y qué temas quieres:	2. В сообщении к пожертвованию напишите ID этого экрана и какие темы вы хотите:
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Разблокируется пожертвованием 5 USD или 8 USD за две темы. Все функции StradaOS остаются бесплатными.
 Usar la velocidad del escáner	Использовать скорость сканера
@@ -1968,11 +1964,9 @@ Reproducir al abrir	Воспроизводить при открытии
 Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Просит приложение начать воспроизведение. Почти все музыкальные приложения это принимают; некоторые штатные радио — нет
 No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Вы не выбрали изображение: значок остаётся прежним. Нажмите «Светлый» или «Тёмный», чтобы выбрать
 Cuidado con las estafas	Осторожно, мошенники
-StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS бесплатен и не продаётся. stradaos.com и похожие сайты не наши: ничего там не оплачивайте и не скачивайте. Единственные официальные источники:
 Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Если когда-нибудь появится новый сайт, мы объявим об этом здесь и там, где всегда рассказывали о StradaOS.
 Descarga oficial	Официальная загрузка
 StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS бесплатен. Скачивайте его только с GitHub или с нашего сайта
-StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS бесплатен и не продаётся. Единственные официальные источники — GitHub (github.com/lordnordic-debug/StradaOS) и наш сайт:
 Con {} el reproductor va sobre el mapa	В теме {} плеер лежит на карте
 Con {} las tarjetas tienen un lugar fijo	В теме {} у карточек фиксированное место
 {} siempre muestra tu vehículo	{} всегда показывает ваш автомобиль
