@@ -1,0 +1,13 @@
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+12-06 14:04:56.914  2305  2305 W StradaI18n: en	mph
+12-06 14:04:56.973  2305  2305 W StradaI18n: en	Android Auto
+12-06 14:04:56.977  2305  2305 W StradaI18n: en	CarPlay
+12-06 14:04:56.986  2305  2305 W StradaI18n: en	Bluetooth
+12-06 14:05:12.641  2305  2305 W StradaI18n: en	mph
+12-06 14:05:12.651  2305  2305 W StradaI18n: en	Android Auto
+12-06 14:05:12.653  2305  2305 W StradaI18n: en	CarPlay
+12-06 14:05:12.657  2305  2305 W StradaI18n: en	Bluetooth
+12-06 14:05:47.959  2305  2305 W StradaI18n: en	StradaOS
+12-06 14:05:47.969  2305  2305 W StradaI18n: en	Turn on “Phone screen” to use StradaOS Link
