@@ -4216,10 +4216,11 @@ public class Main extends Activity {
     }
 
     private void buildAudioCard() {
-        // Fase 1: con apps asignadas, la tarjeta alta se vuelve un carrusel (reproductor + páginas de app).
-        // Solo en la tarjeta alta: en la franja ancha y en la corta no cabe una app, así que se queda como está.
-        final boolean tallCard = (cardH - 380 >= 60 || shortVertical) && !(vertical && cardH < 240);
-        final boolean paged = tallCard && CardPages.any(prefs);
+        // Con apps asignadas la tarjeta entera es el carrusel: la página 1 es el reproductor y las demás, las apps.
+        // Antes pedía 60 de alto de sobra (tarjeta de 440); ahora basta con el alto del propio reproductor (380) y
+        // ancho para una app, así el diseño de 1024x600 con la barra abajo también lleva páginas.
+        final boolean tallCard = (cardH >= 372 || shortVertical) && !(vertical && cardH < 240);
+        final boolean paged = tallCard && audW >= 220 && CardPages.any(prefs);
         final String[] pageApps = CardPages.apps(prefs);
         final int pageCount = CardPages.count(prefs);
         final FrameLayout outer = card(audX, rowY, audW, cardH, CARD);
@@ -5167,13 +5168,14 @@ public class Main extends Activity {
     private static float cobMid(float w, float hh, float sk, float y) { return (w + sk * Math.max(0, Math.min(1, y / hh))) / 2; }
 
     private void buildCobMusic(float x, float y, float w, float hh) {
-        final float sk = vertical ? 0 : cobSkew(w, hh);   // en vertical, rectas (mismas luces y línea)
+        // En vertical son rectas. En horizontal la tarjeta es un paralelogramo y una página de app rectangular se
+        // saldría de la forma, así que con páginas también va recta (mismas luces y línea).
+        final float sk = (vertical || CardPages.any(prefs)) ? 0 : cobSkew(w, hh);
         final FrameLayout cobOuter = new FrameLayout(this);
         cobOuter.setBackground(new Cobalto.SkewCard(LIGHT, 24 * s, sk * s, s));
         place(board, cobOuter, x, y, w, hh);
         premHeadViews.add(cobOuter);
-        // Fase 1: páginas en Cobalto. Solo con la tarjeta recta: en horizontal la tarjeta es un paralelogramo
-        // y una página de app rectangular se saldría de la forma, así que ahí se queda el reproductor de siempre.
+        // Páginas en Cobalto: la tarjeta va recta (en vertical siempre, en horizontal cuando hay páginas).
         CenterPager cobPager = null;
         FrameLayout cobPage = new FrameLayout(this);
         cobOuter.addView(cobPage, new FrameLayout.LayoutParams(-1, -1));
