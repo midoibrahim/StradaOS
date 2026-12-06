@@ -202,6 +202,7 @@ public class Main extends Activity {
         getWindow().setBackgroundDrawable(new ColorDrawable(BG));
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         I18n.init(this, prefs);
+        Mirage.init(this, prefs);
         LiveMapView.headingUp = prefs.getBoolean("map_heading", false);
         LiveMapView.carLow = prefs.getInt("map_car_pos", 0) == 1;
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
@@ -555,6 +556,7 @@ public class Main extends Activity {
             if (srv != null && srv.state == LinkServer.CONNECTED) h.postDelayed(new Runnable() { public void run() {
                 if (!resumed) return;
                 if (linkBtAudio()) { pendingPhoneOpen = true; return; }
+                if (premium && Prem.mirage()) { renderMirageLink(); linkWarn(); return; }   // Mirage Glass: ya se ve en su ventana
                 openPhonePanel();
             } }, 400);
         }
@@ -959,6 +961,14 @@ public class Main extends Activity {
                     int n = Integer.parseInt(v.substring(12)) - 1;
                     if (n >= 0 && n < FREE_THEMES.length) applyFreeTheme(FREE_THEMES[n]);
                 }
+                // 2.46: Mirage Glass. mirage-fondo abre la ventana del fondo; mirage-tocar:x,y toca el video de su ventana;
+                // mirage-ampliar abre el panel ampliado (le presta el video) y celular-cerrar lo devuelve
+                else if ("mirage-fondo".equals(v)) mirageWallDialog();
+                else if (v.startsWith("mirage-tocar:")) {
+                    String[] a = v.substring(13).split(",");
+                    if (mgLink != null) mgLink.debugTouch(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[0]), Float.parseFloat(a[1]));
+                }
+                else if ("mirage-ampliar".equals(v)) mirageExpand();
                 else if (v.startsWith("tema-premium:")) {
                     // tema-premium:aurora lo aplica; «tema-premium:» lo quita
                     applyPremium(v.length() > 13 ? v.substring(13) : null);
@@ -1274,6 +1284,7 @@ public class Main extends Activity {
     @Override
     public void onBackPressed() {
         if (welcome != null) { welcome.skip(); return; }   // 2.38: Atrás salta la bienvenida
+        if (mirageWallOpen()) { closeMirageWall(); return; }   // 2.46: la ventana del fondo de Mirage Glass
         if (videoBig != null && videoCard != null) { videoMode(videoCard, 0); return; }
         if (liveMap != null && liveMap.isExploring()) { liveMap.follow(); return; }
         if (vpanel != null && vpanel.isOpen()) { vpanel.close(); return; }
@@ -1566,6 +1577,9 @@ public class Main extends Activity {
         cdVolTv = null; cdCityTv = null; cdTopWxTv = null; cdWxIc = null; cdMapShadow = null;
         if (cdRail != null) cdRail.cancel();
         clReset();
+        mgClock = false; mgGauge = null; mgStatusTv = null; mgMapCorners = null; mgWinCard = null; mgNavRow = null; mgWxIc = null; mgWxTv = null;
+        mgWxDesc = null; mgWxHiLo = null; mgMaintTv = null; mgMaintLeftTv = null; mgMaintIc = null; mgSpeedHead = null;
+        if (mgLink != null) { mgLink.removeSurface(); mgLink = null; }
         ckClock = false; ckGauge = null; ckLogo = null; ckRing = null; ckHoleMask = null; ckTap = null; ckDot = null;
         ckMapUi = null; ckMaintBox = null; ckWxIc = null; ckWxTv = null; ckCityTv = null;
         if (ckAnim != null) { ckAnim.cancel(); ckAnim = null; }
@@ -3250,7 +3264,8 @@ public class Main extends Activity {
         mapCardView = card;
         // 2.35 «Mapa y video»: la tarjeta es un carrusel. La página del mapa lleva todo lo de siempre (botones, clima,
         // navegación); la del video, solo el video (sin el mapa de adorno: alrededor se ve el fondo del tema).
-        final boolean carousel = "both".equals(prefs.getString("center_card", "map"));
+        // Mirage Glass: la ventana muestra el mapa o el celular (sin el carrusel de video)
+        final boolean carousel = !(premium && Prem.mirage()) && "both".equals(prefs.getString("center_card", "map"));
         // Sport Cockpit: siempre con el carrusel (aunque sea de una página) para deslizar entre Cabina y Mapa
         final boolean ckPager = premium && Prem.cockpit();
         if (carousel || ckPager) {
@@ -3297,7 +3312,8 @@ public class Main extends Activity {
         liveMap = new LiveMapView(this, s, 20 * s);
         card.addView(liveMap, new FrameLayout.LayoutParams(-1, -1));
         // Aurora: esquinas redondas de verdad sobre el fondo y el mapa un poco translúcido
-        if (premium && premBg != null) liveMap.setBackdrop(premBg, premBgHolder, Prem.mapAlpha(LIGHT));
+        // (Mirage Glass: el mapa va nítido dentro del vidrio; sus esquinas las tapa Mirage.Corners)
+        if (premium && premBg != null && !Prem.mirage()) liveMap.setBackdrop(premBg, premBgHolder, Prem.mapAlpha(LIGHT));
         if (premium && Prem.faroFam()) { liveMap.setAttribution(14 * s, (Prem.cards() ? 82 : 70) * s); liveMap.setTone(Faro.mapTone(LIGHT)); }
         // Cobalto: el mapa se difumina hasta donde empieza el reproductor (abajo, hacia las tarjetas, en vertical)
         if (premium && Prem.cob() && !mapOnly && premBg != null) liveMap.setFade(vertical ? 2 : 1, (vertical ? 150 : Math.max(260, mapW * 0.5f)) * s);
@@ -3403,7 +3419,9 @@ public class Main extends Activity {
         if (!prefs.getBoolean("map_live", true) || !"internal".equals(prefs.getString("nav_app", null))) goBtn.setVisibility(View.GONE);
         navSearchBtn = goBtn;
         mapTagBox = topRow;
-        placeWrap(card, topRow, 16, 16);
+        // Mirage Glass: la ventana es angosta; arriba solo «Ir a…» (con la navegación integrada) y sin la etiqueta del GPS
+        if (premium && Prem.mirage()) { tag.setVisibility(View.GONE); ((LinearLayout.LayoutParams) goBtn.getLayoutParams()).leftMargin = 0; }
+        placeWrap(card, topRow, premium && Prem.mirage() ? 10 : 16, premium && Prem.mirage() ? 10 : 16);
         clAdd(topRow, -1, false);
         }
 
@@ -3461,7 +3479,7 @@ public class Main extends Activity {
         // 2.18: qué botones de conexión se ven (Reinaldo, MIGSGx #12). Con uno o ninguno, el clima usa el espacio libre.
         String cm = prefs.getString("conn_buttons", "both");
         // Carbono: Android Auto y CarPlay van en la barra de arriba (el reproductor y el clima flotan abajo del mapa)
-        boolean carbT = premium && (Prem.carb() || Prem.cards() || Prem.cockpit());
+        boolean carbT = premium && (Prem.carb() || Prem.cards() || Prem.cockpit() || Prem.mirage());
         boolean showAa = !carbT && ("both".equals(cm) || "aa".equals(cm)), showCp = !carbT && ("both".equals(cm) || "cp".equals(cm));
         int nBtn = (showAa ? 1 : 0) + (showCp ? 1 : 0);
         // Aurora con su cabecera: el clima ya tiene su tarjeta arriba (con «Solo mapa» vuelve al panel)
@@ -3482,7 +3500,7 @@ public class Main extends Activity {
         final View navBtn = circleIcon("map", nb, nb / 2, (CARD & 0x00FFFFFF) | 0xEB000000);
         place(card, navBtn, nbLeft ? 12 + insL : mapW - 12 - nb - insR, panelY - 12 - nb, nb, nb);
         clAdd(navBtn, nbLeft ? -1 : 1, true);
-        if (nbSize == 3 || faroT || embedded) navBtn.setVisibility(View.GONE);   // Faro / Panel: la tarjeta lleva su propio control
+        if (nbSize == 3 || faroT || embedded || (premium && Prem.mirage())) navBtn.setVisibility(View.GONE);   // Faro / Panel: la tarjeta lleva su propio control
         // 2.20 (Daniel): mini velocímetro sobre el mapa cuando la tarjeta del vehículo está oculta
         mapGauge = null;
         ctlTopEdge = 0; ctlBottomEdge = 9999;
@@ -3721,6 +3739,7 @@ public class Main extends Activity {
         renderFaroWx();
         renderCardsWx();
         renderCockpitWx();
+        renderMirageWx();
         if (panelWx == null) return;
         Weather.Now n = weatherNow;
         if (n == null) {
@@ -4972,6 +4991,7 @@ public class Main extends Activity {
         premPillH = noDock ? 0 : vertical ? 68 : 64;
         dockTop = noDock ? boardH : boardH - 16 - premPillH;
         premHeadY = 60;
+        if (Prem.mirage()) { mirageMetrics(); return; }
         if (Prem.cockpit()) { cockpitMetrics(); return; }
         if (Prem.cards()) { cardsMetrics(); return; }
         if (Prem.carb()) { carbMetrics(); return; }
@@ -5022,6 +5042,7 @@ public class Main extends Activity {
     private void buildPremium() {
         carCard = null; mapGauge = null; mapGaugeBox = null; carGauge = null; chipTv = null; carDataTv = null;
         faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; carbMaintBox = null; carbRpm = null;
+        if (Prem.mirage()) { buildMirage(); setGps(false, 0); return; }
         if (Prem.cockpit()) { buildCockpit(); setGps(false, 0); return; }
         if (Prem.cards()) { buildCards(); setGps(false, 0); return; }
         if (Prem.carb()) { buildCarbono(); setGps(false, 0); return; }
@@ -5698,6 +5719,7 @@ public class Main extends Activity {
     }
 
     private void renderFaroMaint() {
+        if (mgMaintTv != null) { renderMirageMaint(); return; }
         if (ckMaintBox != null) { renderCockpitMaint(); return; }
         if (cdMaintBox != null) { renderCardsMaint(); return; }
         if (carbMaintBox != null) { renderCarbMaint(); return; }
@@ -6915,6 +6937,993 @@ public class Main extends Activity {
                 }
             })
             .show();
+    }
+
+    // ───────────────────────── tema premium «Mirage Glass» (2.46, Bloque 32) ─────────────────────────
+    // Tarjetas de vidrio sobre el fondo de pantalla elegido. La ventana del celular (StradaOS Link) va a la izquierda de
+    // fábrica (o a la derecha) y sin celular muestra el mapa en vivo. Celular en vertical o sin celular: la ventana alta
+    // y, al lado, hora + clima arriba, velocímetro + reproductor en el medio y la barra de apps abajo. Celular en
+    // horizontal: la ventana se ensancha arriba y el reproductor y las apps pasan a una fila abajo. Cuando el celular
+    // gira o se conecta/desconecta, el inicio se rearma con la forma nueva (onLinkChanged).
+
+    private boolean mgClock;
+    private Mirage.Speed mgGauge;
+    private LinkView mgLink;
+    private Mirage.Card mgWinCard;
+    private Mirage.Corners mgMapCorners;
+    private TextView mgStatusTv, mgSpeedHead, mgWxTv, mgWxDesc, mgWxHiLo, mgMaintTv, mgMaintLeftTv;
+    private Faro.Icon mgWxIc;
+    private ImageView mgMaintIc;
+    private LinearLayout mgNavRow;
+    /** Forma con la que se armó el inicio: «i» sin celular, «v» celular en vertical, «h» en horizontal. */
+    private String mgShape = "";
+    private float mgWinX, mgWinY, mgWinW, mgWinH, mgColX, mgColW, mgTopH, mgMidY, mgMidH, mgDockH, mgBotY, mgBotH;
+    private static final float MG_M = 16, MG_GAP = 16, MG_PAD = 10, MG_NAV = 36, MG_NAVGAP = 8, MG_R = 28;
+
+    private String mirageShape() {
+        LinkServer srv = LinkServer.get();
+        if (srv == null || srv.state != LinkServer.CONNECTED) return "i";
+        return srv.videoH > 0 && srv.videoW > srv.videoH ? "h" : "v";
+    }
+
+    /** La ventana del celular está mostrando el video (para el aviso de manejo). */
+    private boolean mirageShowsPhone() { return mgLink != null && mgLink.getVisibility() == View.VISIBLE; }
+
+    private void mirageMetrics() {
+        float W0 = premW(), H = boardH;
+        boolean left = Mirage.windowLeft();
+        mgShape = mirageShape();
+        premHeadH = 0;
+        premWide = false;
+        premPillH = 0;
+        dockTop = H;
+        LinkServer srv = LinkServer.get();
+        float a = srv != null && srv.videoW > 0 && srv.videoH > 0 ? srv.videoW / (float) srv.videoH : 9 / 19.5f;
+        mgDockH = noDock ? 0 : vertical ? 84 : 78;
+        if (vertical) {
+            // pantalla vertical: la ventana a lo ancho arriba; debajo hora y clima, velocímetro y reproductor, y la barra
+            mgWinX = MG_M; mgWinY = MG_M; mgWinW = W0 - 2 * MG_M;
+            float maxH = H * 0.44f;
+            mgWinH = "h".equals(mgShape) ? Math.min(maxH, (mgWinW - 2 * MG_PAD) / a + 2 * MG_PAD + MG_NAVGAP + MG_NAV) : maxH;
+            mgColX = MG_M; mgColW = W0 - 2 * MG_M;
+            mgTopH = shortVertical ? 136 : 156;
+            mgMidY = mgWinY + mgWinH + MG_GAP + mgTopH + MG_GAP;
+            mgMidH = H - MG_M - (mgDockH > 0 ? mgDockH + MG_GAP : 0) - mgMidY;
+            mgBotY = 0; mgBotH = 0;
+        } else if ("h".equals(mgShape)) {
+            // celular en horizontal: la ventana ancha arriba (del lado elegido) y una fila abajo
+            mgBotH = 116;
+            mgColW = 312 + Math.min(80, ex * 0.3f);
+            mgWinW = W0 - 2 * MG_M - MG_GAP - mgColW;
+            mgWinH = H - 2 * MG_M - MG_GAP - mgBotH;
+            mgWinX = left ? MG_M : W0 - MG_M - mgWinW;
+            mgWinY = MG_M;
+            mgColX = left ? mgWinX + mgWinW + MG_GAP : MG_M;
+            mgTopH = 150;
+            mgMidY = MG_M + mgTopH + MG_GAP;
+            mgMidH = mgWinY + mgWinH - mgMidY;
+            mgBotY = H - MG_M - mgBotH;
+        } else {
+            // sin celular o celular en vertical: la ventana alta (con la forma del celular) y las tarjetas al lado
+            float vh = H - 2 * MG_M - 2 * MG_PAD - MG_NAV - MG_NAVGAP;
+            mgWinW = "v".equals(mgShape) ? Math.max(250, Math.min(330, vh * a + 2 * MG_PAD)) : 282;
+            mgWinH = H - 2 * MG_M;
+            mgWinX = left ? MG_M : W0 - MG_M - mgWinW;
+            mgWinY = MG_M;
+            mgColX = left ? mgWinX + mgWinW + MG_GAP : MG_M;
+            mgColW = W0 - 2 * MG_M - MG_GAP - mgWinW;
+            mgTopH = 132;
+            mgMidY = MG_M + mgTopH + MG_GAP;
+            mgMidH = H - MG_M - (mgDockH > 0 ? mgDockH + MG_GAP : 0) - mgMidY;
+            mgBotY = 0; mgBotH = 0;
+        }
+        // el mapa (y el video) van dentro de la ventana, arriba de la fila de estado
+        mapX = mgWinX + MG_PAD; mapY = mgWinY + MG_PAD;
+        mapW = mgWinW - 2 * MG_PAD; mapH = mgWinH - 2 * MG_PAD - MG_NAVGAP - MG_NAV;
+        cardH = mapH; rowY = mapY; insL = insR = 0;
+        carX = audX = 16; audW = 248;
+    }
+
+    /** Tarjeta de vidrio en el tablero (con su sombra). */
+    private Mirage.Card mgCard(Mirage.Shadows sh, float x, float y, float w, float hh, float r) {
+        Mirage.Card c = new Mirage.Card(this, s, r, LIGHT, premBgHolder);
+        place(board, c, x, y, w, hh);
+        if (sh != null) sh.add(x, y, w, hh, r);
+        return c;
+    }
+
+    /** Texto sobre el vidrio: blanco con sombra en oscuro, oscuro en claro. */
+    private TextView mgTv(String t, float size, boolean muted, boolean medium) {
+        TextView v = tv(t, size, muted ? Mirage.muted(LIGHT) : Mirage.text(LIGHT), medium);
+        int sh = Mirage.textShadow(LIGHT);
+        if (sh != 0) v.setShadowLayer(3 * s, 0, 1 * s, sh);
+        return v;
+    }
+
+    // ── el reproductor de Mirage con nuestras piezas: paginas de apps y los tres estados (oculto, mini, abierto) ──
+    // La ventana del celular no comparte borde con el reproductor (son tarjetas de vidrio separadas), asi que el
+    // reparto no se arrastra como en Premium Cards: la franja del borde del reproductor cambia de estado y la
+    // pantalla se rearma con el nuevo tamano.
+    private static final int MG_SPLIT_HIDDEN = 0, MG_SPLIT_MINI = 1, MG_SPLIT_OPEN = 2;
+    private static final float MG_MINI_W = 150;
+
+    private int mgSplit() {
+        int st = prefs.getInt("mirage_split", MG_SPLIT_OPEN);
+        return st < MG_SPLIT_HIDDEN || st > MG_SPLIT_OPEN ? MG_SPLIT_OPEN : st;
+    }
+
+    private void mgSplitSet(int st) {
+        if (st == mgSplit()) return;
+        prefs.edit().putInt("mirage_split", st).apply();
+        rebuild();
+    }
+
+    /** Franja invisible sobre el borde del reproductor: arrastrar hacia el velocimetro lo achica, al reves lo agranda. */
+    private void mgSplitStrip(float x, float y, float w, float hh) {
+        View strip = new View(this);
+        place(board, strip, x - 13, y, 26, hh);
+        strip.setOnTouchListener(new View.OnTouchListener() {
+            float x0;
+            public boolean onTouch(View v, MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0 = e.getX(); return true; }
+                if (e.getActionMasked() != MotionEvent.ACTION_UP) return true;
+                float dx = e.getX() - x0;
+                if (Math.abs(dx) < 24 * s) return true;
+                mgSplitSet(dx < 0 ? Math.max(MG_SPLIT_HIDDEN, mgSplit() - 1) : Math.min(MG_SPLIT_OPEN, mgSplit() + 1));
+                return true;
+            }
+        });
+    }
+
+    /** Pestana para volver a sacar el reproductor cuando esta oculto. */
+    private void mgSplitTab(float x, float y, float hh) {
+        FrameLayout tab = new FrameLayout(this);
+        GradientDrawable td = round(LIGHT ? 0xF2FFFFFF : 0xEB25262A, 12);
+        td.setStroke(Math.max(1, (int) s), LIGHT ? 0x14000000 : 0x1AFFFFFF);
+        tab.setBackground(td);
+        ImageView tic = icon("music_note", 16);
+        tic.setColorFilter(RED);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (16 * s), (int) (16 * s));
+        lp.gravity = Gravity.CENTER;
+        tab.addView(tic, lp);
+        place(board, tab, x, y, 30, Math.min(80, hh));
+        tab.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mgSplitSet(MG_SPLIT_OPEN); } });
+    }
+
+    private void buildMirage() {
+        premHeadViews.clear();
+        faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; faroPillIc = null;
+        carbMaintBox = null; carbSetOpen = null;
+        cdMaintBox = null; cdPlayerOuter = null; cdPlayerTab = null; cdMapShadow = null;
+        cdPosTv = null; cdDurTv = null; cdVolTv = null; cdCityTv = null; cdTopWxTv = null; cdTopWxIc = null; cdTopWx = null;
+        cdWxIc = null; cdWxDays = null;
+        ckGauge = null; ckLogo = null; ckRing = null; ckHoleMask = null; ckTap = null; ckDot = null; ckMapUi = null;
+        ckMaintBox = null; ckWxIc = null; ckWxTv = null; ckCityTv = null;
+        topSpeedTv = null; topOilTv = null; topIconName = null; weatherBox = null;
+        topNavPill = null; topNavIc = null; topNavDistTv = null;
+        aaBtnTv = null; aaSubTv = null; cpSubTv = null;
+        wifiIc = null; btIc = null; premTopRow = null;
+        greetTv = tv("", 13, MUTED, false);   // no se muestra (el reloj lo actualiza)
+        // la velocidad va en el velocímetro; estos no se ven, pero showSpeed los actualiza
+        speedTv = tv("0", 12, TEXT, true);
+        gpsDot = new View(this);
+        gpsTv = tv("GPS", 11, MUTED, false);
+        carTv = tv(prefs.getString("car_name", "Mi vehículo"), 13, MUTED, true);
+        chipTv = null;
+        oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null;
+        float W0 = premW(), H = boardH;
+        Mirage.Shadows sh = new Mirage.Shadows(this, s, LIGHT);
+        place(board, sh, 0, 0, W0, H);
+        // ── la ventana del celular: el mapa en vivo sin celular; con celular, su pantalla encima ──
+        mgWinCard = mgCard(sh, mgWinX, mgWinY, mgWinW, mgWinH, 30);
+        buildAaCard();
+        mgLink = new LinkView(this, s);
+        mgLink.setOverlay(new Mirage.Corners(this, mgWinCard, 22 * s));   // esquinas redondas del video
+        place(board, mgLink, mapX, mapY, mapW, mapH);
+        mgMapCorners = new Mirage.Corners(this, mgWinCard, 22 * s);       // esquinas redondas del mapa
+        place(board, mgMapCorners, mapX, mapY, mapW, mapH);
+        mgNavRow = new LinearLayout(this);
+        mgNavRow.setGravity(Gravity.CENTER_VERTICAL);
+        place(board, mgNavRow, mgWinX + MG_PAD + 4, mgWinY + mgWinH - MG_PAD - MG_NAV, mgWinW - 2 * MG_PAD - 8, MG_NAV);
+        renderMirageLink();
+        // ── tarjetas ──
+        boolean wx = prefs.getBoolean("weather_on", true);
+        if (vertical) {
+            float y = mgWinY + mgWinH + MG_GAP, cw = wx ? (mgColW - MG_GAP) * 0.56f : mgColW;
+            buildMirageClock(sh, mgColX, y, cw, mgTopH, false);
+            if (wx) buildMirageWeather(sh, mgColX + cw + MG_GAP, y, mgColW - cw - MG_GAP, mgTopH);
+            final boolean pagesV = CardPages.any(prefs);
+            boolean pgr = showPlayer && mgSplit() != MG_SPLIT_HIDDEN;
+            float sw = !pgr ? mgColW : mgSplit() == MG_SPLIT_MINI ? mgColW - MG_MINI_W - MG_GAP
+                : pagesV ? Math.min(230, mgColW * 0.33f) : (mgColW - MG_GAP) * 0.44f;
+            buildMirageSpeed(sh, mgColX, mgMidY, sw, mgMidH);
+            if (pgr) buildMiragePlayer(sh, mgColX + sw + MG_GAP, mgMidY, mgColW - sw - MG_GAP, mgMidH, false, true);
+            else { clearPlayerViews(); mgSplitTab(mgColX + mgColW - 30, mgMidY + mgMidH / 2 - 40, mgMidH); }
+            if (mgDockH > 0) buildMirageDock(sh, mgColX, H - MG_M - mgDockH, mgColW, mgDockH);
+        } else if ("h".equals(mgShape)) {
+            buildMirageClock(sh, mgColX, MG_M, mgColW, mgTopH, true);
+            buildMirageSpeed(sh, mgColX, mgMidY, mgColW, mgMidH);
+            boolean grid = mgDockH > 0;
+            float pw = grid ? mgWinW : W0 - 2 * MG_M;
+            float px = grid ? mgWinX : MG_M;
+            if (showPlayer && mgSplit() != MG_SPLIT_HIDDEN) buildMiragePlayer(sh, px, mgBotY, pw, mgBotH, true, false);
+            else { clearPlayerViews(); mgSplitTab(px + pw - 30, mgBotY + mgBotH / 2 - 40, mgBotH); }
+            if (grid) buildMirageGrid(sh, mgColX, mgBotY, mgColW, mgBotH);
+        } else {
+            float cw = wx ? (mgColW - MG_GAP) * 1.35f / 2.35f : mgColW;
+            buildMirageClock(sh, mgColX, MG_M, cw, mgTopH, false);
+            if (wx) buildMirageWeather(sh, mgColX + cw + MG_GAP, MG_M, mgColW - cw - MG_GAP, mgTopH);
+            final boolean pagesL = CardPages.any(prefs);
+            boolean pgr = showPlayer && mgSplit() != MG_SPLIT_HIDDEN;
+            float sw = !pgr ? mgColW : mgSplit() == MG_SPLIT_MINI ? mgColW - MG_MINI_W - MG_GAP
+                : pagesL ? Math.min(230, mgColW * 0.33f) : (mgColW - MG_GAP) / 2.25f;
+            buildMirageSpeed(sh, mgColX, mgMidY, sw, mgMidH);
+            if (pgr) buildMiragePlayer(sh, mgColX + sw + MG_GAP, mgMidY, mgColW - sw - MG_GAP, mgMidH, false, true);
+            else { clearPlayerViews(); mgSplitTab(mgColX + mgColW - 30, mgMidY + mgMidH / 2 - 40, mgMidH); }
+            if (mgDockH > 0) buildMirageDock(sh, mgColX, H - MG_M - mgDockH, mgColW, mgDockH);
+        }
+        // tocar sostenido un espacio libre del fondo abre la ventana del fondo
+        board.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { mirageWallDialog(); return true; } });
+        updateOilBadge();
+        renderMirageWx();
+    }
+
+    private void clearPlayerViews() { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
+
+    /** La fila de abajo de la ventana: el estado y, con el celular conectado, Atrás · Inicio · Recientes (· Girar) y Ampliar. */
+    private void renderMirageLink() {
+        if (mgNavRow == null) return;
+        if (mgLink != null) mgLink.refresh();
+        // con el celular conectado el mapa se esconde (alrededor del video se ve el vidrio de la ventana)
+        boolean video = mgLink != null && mgLink.getVisibility() != View.GONE;
+        if (mapCardView != null) mapCardView.setVisibility(video ? View.INVISIBLE : View.VISIBLE);
+        if (mgMapCorners != null) mgMapCorners.setVisibility(video ? View.INVISIBLE : View.VISIBLE);
+        LinkServer srv = LinkServer.get();
+        boolean conn = srv != null && srv.state == LinkServer.CONNECTED;
+        String key = (conn ? "c" + srv.touchCapable + srv.rotateCapable : "i") + phoneOn();
+        if (key.equals(mgNavRow.getTag())) {
+            if (conn) {
+                float a = srv.canTouch() ? 1f : 0.45f;
+                for (int i = 1; i < mgNavRow.getChildCount(); i++) {
+                    View b = mgNavRow.getChildAt(i);
+                    Object t = b.getTag();
+                    if ("rot".equals(t)) b.setAlpha(srv.canRotate() ? 1f : 0.45f);
+                    else if ("key".equals(t)) b.setAlpha(a);
+                }
+            }
+            return;
+        }
+        mgNavRow.setTag(key);
+        mgNavRow.removeAllViews();
+        mgStatusTv = mgTv("", 13, !conn, true);
+        // en la ventana angosta (celular en vertical) los botones ocupan la fila: solo el punto verde
+        boolean narrowWin = mgWinW - 2 * MG_PAD < 400;
+        mgStatusTv.setText(conn ? (narrowWin ? "●" : "● " + I18n.t("Conectado")) : "○ " + I18n.t("Sin celular"));
+        if (conn) mgStatusTv.setTextColor(LIGHT ? 0xFF1E8A4E : 0xFF7CF0AE);
+        mgNavRow.addView(mgStatusTv, new LinearLayout.LayoutParams(0, -2, 1f));
+        int ic = Mirage.text(LIGHT), bg = LIGHT ? 0x33FFFFFF : 0x29FFFFFF;
+        float b = 34;
+        if (conn) {
+            int[] types = {PhonePanel.Glyph.BACK, PhonePanel.Glyph.HOME, PhonePanel.Glyph.RECENTS};
+            final int[] keys = {Link.K_BACK, Link.K_HOME, Link.K_RECENTS};
+            String[] names = {"Atrás", "Inicio", "Recientes"};
+            for (int i = 0; srv.touchCapable && i < 3; i++) {
+                final int k = keys[i];
+                PhonePanel.Glyph g = new PhonePanel.Glyph(this, types[i], ic);
+                g.setBackground(round(bg, b / 2));
+                g.setContentDescription(I18n.t(names[i]));
+                g.setTag("key");
+                g.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mirageKey(k); } });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (b * s), (int) (b * s));
+                lp.leftMargin = (int) (6 * s);
+                mgNavRow.addView(g, lp);
+            }
+            if (srv.rotateCapable) {
+                PhonePanel.Glyph g = new PhonePanel.Glyph(this, PhonePanel.Glyph.ROTATE, ic);
+                g.setBackground(round(bg, b / 2));
+                g.setContentDescription(I18n.t("Girar el celular"));
+                g.setTag("rot");
+                g.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mirageRotate(); } });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (b * s), (int) (b * s));
+                lp.leftMargin = (int) (6 * s);
+                mgNavRow.addView(g, lp);
+            }
+            if (!narrowWin) mgNavRow.addView(mirageSwapBtn(ic, bg, b), mirageSwapLp(b));   // en la ventana ancha cabe
+            PhonePanel.Glyph ex = new PhonePanel.Glyph(this, PhonePanel.Glyph.EXPAND, ic);
+            ex.setBackground(round(bg, b / 2));
+            ex.setContentDescription(I18n.t("Ampliar"));
+            ex.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mirageExpand(); } });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (b * s), (int) (b * s));
+            lp.leftMargin = (int) (6 * s);
+            mgNavRow.addView(ex, lp);
+            renderMirageLink();   // atenúa los botones según el control táctil
+        } else {
+            // sin celular: un botón para conectarlo (abre el panel con los pasos y el código QR, o Ajustes si está apagado)
+            LinearLayout go = new LinearLayout(this);
+            go.setGravity(Gravity.CENTER_VERTICAL);
+            go.setBackground(round(bg, b / 2));
+            go.setPadding((int) (10 * s), 0, (int) (12 * s), 0);
+            PhonePanel.Glyph g = new PhonePanel.Glyph(this, PhonePanel.Glyph.PHONE, ic);
+            go.addView(g, new LinearLayout.LayoutParams((int) (20 * s), (int) (20 * s)));
+            TextView t = mgTv("Conectar", 13, false, true);
+            t.setPadding((int) (6 * s), 0, 0, 0);
+            go.addView(t);
+            go.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openPhonePanel(); } });
+            mgNavRow.addView(go, new LinearLayout.LayoutParams(-2, (int) (b * s)));
+            mgNavRow.addView(mirageSwapBtn(ic, bg, b), mirageSwapLp(b));
+        }
+    }
+
+    /**
+     * 2.46 r4: ⇄ pasa la ventana del celular al otro lado (lo mismo que Ajustes → Personalización → Ajustes de Mirage
+     * Glass → Ventana del celular); sirve igual con el celular en vertical u horizontal. En pantallas verticales la
+     * ventana va a lo ancho y no se muestra.
+     */
+    private View mirageSwapBtn(int ic, int bg, float b) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(round(bg, b / 2));
+        f.setContentDescription(I18n.t("Ventana del celular"));
+        Mirage.Swap sw = new Mirage.Swap(this, ic);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (22 * s), (int) (22 * s));
+        lp.gravity = Gravity.CENTER;
+        f.addView(sw, lp);
+        if (vertical) f.setVisibility(View.GONE);
+        f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            prefs.edit().putString("mg_win", Mirage.windowLeft() ? "right" : "left").apply();
+            rebuild();
+        }});
+        return f;
+    }
+
+    private LinearLayout.LayoutParams mirageSwapLp(float b) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (b * s), (int) (b * s));
+        lp.leftMargin = (int) (6 * s);
+        return lp;
+    }
+
+    private void mirageKey(int key) {
+        LinkServer srv = LinkServer.get();
+        if (srv == null || srv.state != LinkServer.CONNECTED) return;
+        if (!srv.canTouch()) { if (mgLink != null) mgLink.showHint(LinkView.touchHint(srv)); return; }
+        srv.key(key);
+    }
+
+    private void mirageRotate() {
+        LinkServer srv = LinkServer.get();
+        if (srv == null || srv.state != LinkServer.CONNECTED || mgLink == null) return;
+        if (!srv.canRotate()) {
+            mgLink.showHint(I18n.t("Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link"));
+            return;
+        }
+        boolean land = !srv.landscape();
+        srv.rotate(land);
+        mgLink.showHint(I18n.t(land ? "Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras" : "Celular como estaba"));
+    }
+
+    /** «Ampliar»: el panel del celular a toda la pantalla (la ventana le presta el video mientras está abierto). */
+    private void mirageExpand() {
+        if (mgLink != null) mgLink.setActive(false);
+        openPhonePanel();
+        if (ppanel != null && ppanel.isOpen()) ppanel.setExpanded(true);
+        else if (mgLink != null) mgLink.setActive(true);
+    }
+
+    /** La hora en grande con la fecha (y el clima en una línea en la vista horizontal); Wi-Fi, Bluetooth y Ajustes arriba a la derecha. */
+    private void buildMirageClock(Mirage.Shadows sh, float x, float y, float w, float hh, boolean withWx) {
+        Mirage.Card card = mgCard(sh, x, y, w, hh, MG_R);
+        float p = 20;
+        LinearLayout icons = new LinearLayout(this);
+        icons.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        if (prefs.getBoolean("status_icons", true)) {
+            wifiIc = statusIcon(icons, "wifi", new Runnable() { public void run() { toggleWifi(); } },
+                new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
+            btIc = statusIcon(icons, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
+                new Runnable() { public void run() {
+                    if (clwBt) openSlot(1);
+                    else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
+                } });
+            if (LIGHT) { wifiIc.setColorFilter(Mirage.text(true)); btIc.setColorFilter(Mirage.text(true)); }
+        }
+        if (noDock) {
+            FrameLayout apps = faroIconBtn(Faro.I_APPS, 32, 18, 0);
+            ((Faro.Icon) apps.getTag()).setColor(Mirage.text(LIGHT));
+            icons.addView(apps, new LinearLayout.LayoutParams((int) (34 * s), (int) (32 * s)));
+            apps.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openDrawer(); } });
+        }
+        FrameLayout gear = new FrameLayout(this);
+        ImageView gi = icon("settings", 20);
+        gi.setColorFilter(Mirage.text(LIGHT));
+        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams((int) (20 * s), (int) (20 * s));
+        glp.gravity = Gravity.CENTER;
+        gear.addView(gi, glp);
+        gear.setContentDescription(I18n.t("Ajustes"));
+        icons.addView(gear, new LinearLayout.LayoutParams((int) (36 * s), (int) (32 * s)));
+        gear.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openSettings(); } });
+        float iw = (prefs.getBoolean("status_icons", true) ? 72 : 0) + (noDock ? 34 : 0) + 36;
+        // la hora tan grande como quepa (sin el tamaño de letra de Apariencia: ya llena la tarjeta)
+        float dateH = 18, wxH = withWx ? 22 : 0;
+        float em = Math.min((w - 2 * p) / (vertical ? 3.4f : 3.9f), (hh - 2 * p + 6 - dateH - 8 - (wxH > 0 ? wxH + 8 : 0)) / 1.0f);
+        em = Math.max(30, Math.min(withWx ? 54 : 64, em));
+        timeTv = mgTv("", 1, false, false);
+        timeTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, em * s);
+        timeTv.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        timeTv.setEllipsize(null);
+        float block = em * 1.02f + 8 + dateH + (wxH > 0 ? wxH + 8 : 0), y0 = Math.max(12, (hh - block) / 2);
+        place(card, timeTv, p - em * 0.04f, y0, w - 2 * p + em * 0.08f, em * 1.12f);
+        dateTv = mgTv("", 15, true, false);
+        place(card, dateTv, p, y0 + em * 1.02f + 8, w - 2 * p - iw, dateH);
+        // Wi-Fi, Bluetooth y Ajustes a la derecha de la fecha (así nunca chocan con la hora grande)
+        place(card, icons, w - 8 - iw, y0 + em * 1.02f + 8 + dateH / 2 - 16, iw, 32);
+        mgClock = true;
+        if (withWx) {
+            LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            mgWxIc = new Faro.Icon(this, Faro.I_CLOUD, Mirage.text(LIGHT));
+            mgWxIc.setStroke(1.8f);
+            r.addView(mgWxIc, new LinearLayout.LayoutParams((int) (22 * s), (int) (22 * s)));
+            mgWxTv = mgTv("--°", 15, false, true);
+            mgWxTv.setPadding((int) (8 * s), 0, 0, 0);
+            r.addView(mgWxTv, new LinearLayout.LayoutParams(0, -2, 1f));
+            place(card, r, p, y0 + em * 1.02f + 8 + dateH + 8, w - 2 * p, wxH);
+            if (!prefs.getBoolean("weather_on", true)) r.setVisibility(View.GONE);
+            r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showWeatherDetail(); } });
+        }
+    }
+
+    /** Clima: el ícono, la temperatura grande, el estado y la máxima/mínima. Tocarlo abre el detalle. */
+    private void buildMirageWeather(Mirage.Shadows sh, float x, float y, float w, float hh) {
+        Mirage.Card card = mgCard(sh, x, y, w, hh, MG_R);
+        float p = 18, is = Math.min(46, Math.min(hh * 0.4f, w * 0.26f));
+        boolean stacked = vertical || w < 230;
+        mgWxIc = new Faro.Icon(this, Faro.I_CLOUD, Mirage.text(LIGHT));
+        mgWxIc.setStroke(1.6f);
+        float ts = Math.min(38, hh * 0.3f);
+        float tx = stacked ? p : p + is + 14, tw = w - tx - p;
+        float block = ts * 1.05f + 4 + 18 + 2 + 16;
+        float y0 = Math.max(10, (hh - block) / 2);
+        if (stacked) { place(card, mgWxIc, w - p - is, p - 4, is, is); }
+        else place(card, mgWxIc, p, (hh - is) / 2, is, is);
+        mgWxTv = mgTv("--°", ts, false, true);
+        mgWxTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, ts * s);
+        mgWxTv.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        place(card, mgWxTv, tx, y0, tw, ts * 1.12f);
+        mgWxDesc = mgTv("", 14, true, false);
+        place(card, mgWxDesc, tx, y0 + ts * 1.05f + 4, tw, 18);
+        mgWxHiLo = mgTv("", 13, true, false);
+        place(card, mgWxHiLo, tx, y0 + ts * 1.05f + 4 + 18 + 2, tw, 16);
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showWeatherDetail(); } });
+    }
+
+    private void renderMirageWx() {
+        if (!(premium && Prem.mirage()) || mgWxTv == null) return;
+        Weather.Now n = weatherNow;
+        if (mgWxIc != null) mgWxIc.set(n != null ? Faro.weatherIcon(n.code, n.day) : Faro.I_CLOUD);
+        if (mgWxDesc == null) {
+            // la línea de la tarjeta de la hora (vista horizontal)
+            mgWxTv.setText(n != null ? deg(n.temp) + " · " + I18n.t(Weather.describe(n.code)) : I18n.t(Double.isNaN(wLat) ? "Esperando la ubicación…" : "Cargando…"));
+            return;
+        }
+        if (n == null) {
+            mgWxTv.setText("--°");
+            mgWxDesc.setText(I18n.t(Double.isNaN(wLat) ? "Esperando la ubicación…" : "Cargando…"));
+            mgWxHiLo.setText("");
+            return;
+        }
+        mgWxTv.setText(deg(n.temp));
+        mgWxDesc.setText(I18n.t(Weather.describe(n.code)));
+        String hl = "";
+        if (!n.days.isEmpty()) {
+            Weather.Day d = n.days.get(0);
+            hl = I18n.t("Máx") + " " + deg(d.hi) + " · " + I18n.t("Mín") + " " + deg(d.lo);
+        }
+        mgWxHiLo.setText(hl);
+    }
+
+    /** Velocímetro (el estilo del ajuste «Velocímetro»; Mixto de fábrica) y el mantenimiento más cercano abajo. */
+    private void buildMirageSpeed(Mirage.Shadows sh, float x, float y, float w, float hh) {
+        Mirage.Card card = mgCard(sh, x, y, w, hh, MG_R);
+        float p = 18, headH = 18, mtH = 20;
+        mgSpeedHead = mgTv("", 14, true, true);
+        mgSpeedHead.setText(I18n.t("Velocidad") + " · GPS");
+        place(card, mgSpeedHead, p + 2, 14, w - 2 * p, headH);
+        mgGauge = new Mirage.Speed(this, s);
+        mgGauge.setTheme(LIGHT, RED, Mirage.text(LIGHT), Mirage.muted(LIGHT));
+        mgGauge.setUnit(useMph());
+        int mode = prefs.contains("speedo") ? prefs.getInt("speedo", 2) : 2;
+        if (mode < 0 || mode > 2) mode = 2;
+        mgGauge.setMode(mode);
+        if (!carSpeed) mgGauge.setAlpha(0.35f);
+        float gy = 14 + headH + 2, gb = hh - 12 - mtH - 4;
+        if (mode == 0) place(card, mgGauge, p, gy, w - 2 * p, gb - gy);
+        else place(card, mgGauge, 8, gy, w - 16, gb - gy);
+        LinearLayout mt = new LinearLayout(this);
+        mt.setGravity(Gravity.CENTER_VERTICAL);
+        mgMaintIc = icon("build", 17);
+        mgMaintIc.setColorFilter(Mirage.text(LIGHT));
+        mt.addView(mgMaintIc, new LinearLayout.LayoutParams((int) (17 * s), (int) (17 * s)));
+        mgMaintTv = mgTv("", 14, true, false);
+        mgMaintTv.setPadding((int) (8 * s), 0, (int) (8 * s), 0);
+        mt.addView(mgMaintTv, new LinearLayout.LayoutParams(0, -2, 1f));
+        mgMaintLeftTv = mgTv("", 14, false, true);
+        mt.addView(mgMaintLeftTv);
+        place(card, mt, p + 2, hh - 12 - mtH, w - 2 * p - 2, mtH);
+        mt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_MAINT); } });
+        renderMirageMaint();
+    }
+
+    /** El mantenimiento más cercano (aceite o los de Ajustes → Mantenimientos) en una línea. */
+    private void renderMirageMaint() {
+        if (mgMaintTv == null) return;
+        final List<org.json.JSONObject> l = maint();
+        double best = Double.MAX_VALUE;
+        int idx = -2;
+        if (oilOn()) { best = (oilNextKm() - odoKm()) / Math.max(1, prefs.getFloat("oil_interval_km", 5000)); idx = -1; }
+        for (int i = 0; i < l.size(); i++) {
+            double f = taskFrac(l.get(i));
+            if (f < best) { best = f; idx = i; }
+        }
+        if (idx == -2) {
+            mgMaintIc.setImageBitmap(asset("ic/build.png"));
+            mgMaintTv.setText(I18n.t("Sin mantenimientos programados"));
+            mgMaintLeftTv.setText("");
+            return;
+        }
+        String name, left, ic;
+        if (idx < 0) {
+            float lk = oilNextKm() - odoKm();
+            name = I18n.t("Cambio de aceite");
+            left = Math.round(toUnit(lk)) <= 0 ? I18n.t("¡Ya toca!") : fmtDist(lk);
+            ic = "water_drop";
+        } else {
+            org.json.JSONObject o = l.get(idx);
+            name = taskName(o);
+            left = best <= 0 ? I18n.t("¡Ya toca!") : taskLeftText(o);
+            ic = taskIcon(o);
+        }
+        mgMaintIc.setImageBitmap(asset("ic/" + ic + ".png"));
+        mgMaintTv.setText(name);
+        mgMaintLeftTv.setText(left);
+        mgMaintLeftTv.setTextColor(best <= 0 ? 0xFFFF6B5A : Mirage.text(LIGHT));
+    }
+
+    /**
+     * Reproductor: la carátula entera detrás y un vidrio que se funde con ella (abajo en la tarjeta alta, a la izquierda
+     * en la fila de la vista horizontal); encima el título, el artista, la línea de tiempo y los botones.
+     */
+    private void buildMiragePlayer(Mirage.Shadows sh, float x, float y, float w, float hh, boolean horiz, boolean pagesOk) {
+        // Nuestras piezas: con apps asignadas y lugar suficiente, el vidrio del reproductor pasa a ser el carrusel
+        // (pagina 1 el reproductor, las demas las apps, que siguen vivas detras).
+        final boolean paged = pagesOk && !horiz && CardPages.any(prefs) && w >= 240 && hh >= 320 && mgSplit() == MG_SPLIT_OPEN;
+        final String[] pageApps = CardPages.apps(prefs);
+        final int pageCount = CardPages.count(prefs);
+        FrameLayout outer = new FrameLayout(this);
+        place(board, outer, x, y, w, hh);
+        if (sh != null) sh.add(x, y, w, hh, MG_R);
+        CenterPager pager = null;
+        FrameLayout card = outer;
+        if (paged) {
+            pager = new CenterPager(this, s);
+            pager.setEdgeOnly(28 * s);
+            outer.addView(pager, new FrameLayout.LayoutParams(-1, -1));
+            card = new FrameLayout(this);
+            pager.addPage(card);
+        }
+        Mirage.Cover cov = new Mirage.Cover(this, s, asset("ic/music_note.png"), horiz, MG_R, RED);
+        card.addView(cov, new FrameLayout.LayoutParams(-1, -1));
+        playerArt = cov;
+        int white = 0xFFFFFFFF;
+        float p = 20;
+        trackTv = tv("Nada sonando", horiz ? 19 : 21, white, true);
+        trackTv.setShadowLayer(3 * s, 0, 1 * s, 0x80000000);
+        artistTv = tv("Radio, Bluetooth o USB", 14, 0xDBFFFFFF, false);
+        artistTv.setShadowLayer(3 * s, 0, 1 * s, 0x80000000);
+        sourceTv = tv("", 11, 0xB3FFFFFF, true);   // no se muestra aparte: va con el artista
+        timePosTv = tv("", 12, 0xDBFFFFFF, false);
+        faroBar = new Faro.Timeline(this, s, 0x4DFFFFFF, white);
+        cdPosTv = tv("", 12, 0xDBFFFFFF, false);
+        cdDurTv = tv("", 12, 0xDBFFFFFF, false);
+        cdDurTv.setGravity(Gravity.RIGHT);
+        FrameLayout prev = mgCtlBtn(Faro.I_PREV, 44, 26, false), next = mgCtlBtn(Faro.I_NEXT, 44, 26, false);
+        FrameLayout play = new FrameLayout(this);
+        GradientDrawable pb = round(0x38FFFFFF, 27);
+        pb.setStroke(Math.max(1, (int) s), 0x59FFFFFF);
+        play.setBackground(pb);
+        playIc = new ImageView(this);
+        playIc.setImageBitmap(asset("ic/play_arrow.png"));
+        playIc.setColorFilter(white);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams((int) (28 * s), (int) (28 * s));
+        plp.gravity = Gravity.CENTER;
+        play.addView(playIc, plp);
+        prev.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+        play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        next.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT));
+        if (horiz) {
+            float bw = Math.min(w * 0.62f, w - 40), cy = hh / 2, big = 50;
+            float ctlW = 44 + 22 + big + 22 + 44, tx = p, tw = bw - ctlW - 18;
+            place(card, trackTv, tx, cy - 32, tw, 24);
+            place(card, artistTv, tx, cy - 6, tw, 18);
+            place(card, faroBar, tx - 4, cy + 18, tw + 8, 14);
+            float cx = tx + tw + 18;
+            place(card, prev, cx, cy - 22, 44, 44);
+            place(card, play, cx + 44 + 22, cy - big / 2, big, big);
+            pb.setCornerRadius(big / 2 * s);
+            place(card, next, cx + 44 + 22 + big + 22, cy - 22, 44, 44);
+        } else {
+            float big = 54, ctlY = hh - 16 - big;
+            float lineY = ctlY - 10 - 16 - 14;
+            place(card, cdPosTv, p, lineY + 16, 60, 16);
+            place(card, cdDurTv, w - p - 60, lineY + 16, 60, 16);
+            place(card, faroBar, p - 4, lineY, w - 2 * p + 8, 14);
+            place(card, artistTv, p, lineY - 8 - 18, w - 2 * p, 18);
+            place(card, trackTv, p, lineY - 8 - 18 - 2 - 26, w - 2 * p, 26);
+            float cx = w / 2, sp = Math.min(26, (w - 2 * p - big - 88) / 2);
+            place(card, prev, cx - big / 2 - sp - 44, ctlY + (big - 44) / 2, 44, 44);
+            place(card, play, cx - big / 2, ctlY, big, big);
+            place(card, next, cx + big / 2 + sp, ctlY + (big - 44) / 2, 44, 44);
+        }
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+        card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
+        renderTrack();
+        if (pager != null) buildCardPages(pager, pageApps, pageCount);
+        if (!horiz) mgSplitStrip(x, y, w, hh);
+    }
+
+    private FrameLayout mgCtlBtn(int type, float box, float ic, boolean bg) {
+        FrameLayout f = new FrameLayout(this);
+        if (bg) f.setBackground(round(0x29FFFFFF, box / 2));
+        Faro.Icon i = new Faro.Icon(this, type, 0xFFFFFFFF);
+        i.setStroke(2f);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (ic * s), (int) (ic * s));
+        lp.gravity = Gravity.CENTER;
+        f.addView(i, lp);
+        return f;
+    }
+
+    /** Barra de apps de vidrio: los botones repartidos a lo ancho, con su nombre debajo si caben. */
+    private void buildMirageDock(Mirage.Shadows sh, float x, float y, float w, float hh) {
+        Mirage.Card card = mgCard(sh, x, y, w, hh, hh / 2);
+        final int n = dockCount;
+        boolean label = dockLabels && hh >= 60 && w / n >= 58;
+        float isz = Math.min((label ? 26 : 32) * cardsIconK(), hh - (label ? 30 : 16));
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < n; i++) row.addView(mirageDockItem(i, isz, label), new LinearLayout.LayoutParams(0, -1, 1f));
+        place(card, row, 10, 0, w - 20, hh);
+    }
+
+    private View mirageDockItem(final int i, float isz, boolean label) {
+        String t = dockTarget(i);
+        boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
+        Drawable appIc = t.startsWith("app:") ? appIcon(t.substring(4)) : appStyle ? fnAppIcon(t.substring(3)) : null;
+        LinearLayout b = new LinearLayout(this);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER);
+        View ic;
+        float sz = isz;
+        int col = Mirage.text(LIGHT);
+        if (appIc != null) {
+            ImageView iv = new ImageView(this);
+            iv.setImageDrawable(appIc);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ic = iv;
+            sz = isz * 1.18f;
+        } else {
+            String id = t.startsWith("fn:") ? t.substring(3) : dockDefault(i);
+            if ("apps".equals(id)) { Faro.Icon fi = new Faro.Icon(this, Faro.I_APPS, col); fi.setStroke(2f); ic = fi; }
+            else {
+                ImageView iv = icon(dockFn(id)[2], isz);
+                iv.setColorFilter(col);
+                ic = iv;
+            }
+        }
+        b.addView(ic, new LinearLayout.LayoutParams((int) (sz * s), (int) (sz * s)));
+        if (label) {
+            TextView tl = mgTv(dockName(i), 11.5f, false, false);
+            tl.setGravity(Gravity.CENTER);
+            tl.setPadding((int) (2 * s), (int) (5 * s), (int) (2 * s), 0);
+            b.addView(tl, new LinearLayout.LayoutParams(-1, -2));
+        }
+        b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { runDock(i); } });
+        b.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { dockMenu(i, null); return true; } });
+        return b;
+    }
+
+    /** Vista horizontal: las apps en una cuadrícula de 3×2 (con más de 6, la sexta abre el cajón). */
+    private void buildMirageGrid(Mirage.Shadows sh, float x, float y, float w, float hh) {
+        Mirage.Card card = mgCard(sh, x, y, w, hh, MG_R);
+        int n = Math.min(6, dockCount);
+        float cw = (w - 16) / 3f, ch = (hh - 12) / 2f, t = Math.min(46, Math.min(cw, ch) - 8);
+        int col = Mirage.text(LIGHT);
+        for (int k = 0; k < n; k++) {
+            final int i = k;
+            final boolean drawer = k == 5 && dockCount > 6;
+            FrameLayout cell = new FrameLayout(this);
+            FrameLayout tile = new FrameLayout(this);
+            tile.setBackground(round(LIGHT ? 0x4DFFFFFF : 0x29FFFFFF, 14));
+            View ic;
+            String tg = dockTarget(i);
+            boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
+            Drawable appIc = drawer ? null : tg.startsWith("app:") ? appIcon(tg.substring(4)) : appStyle ? fnAppIcon(tg.substring(3)) : null;
+            float is;
+            if (appIc != null) {
+                ImageView iv = new ImageView(this);
+                iv.setImageDrawable(appIc);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                ic = iv;
+                is = t * 0.78f;
+                tile.setBackground(null);
+            } else {
+                String id = drawer ? "apps" : tg.startsWith("fn:") ? tg.substring(3) : dockDefault(i);
+                if ("apps".equals(id)) { Faro.Icon fi = new Faro.Icon(this, Faro.I_APPS, col); fi.setStroke(2f); ic = fi; }
+                else { ImageView iv = icon(dockFn(id)[2], t * 0.5f); iv.setColorFilter(col); ic = iv; }
+                is = t * 0.5f;
+            }
+            FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams((int) (is * s), (int) (is * s));
+            ilp.gravity = Gravity.CENTER;
+            tile.addView(ic, ilp);
+            FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams((int) (t * s), (int) (t * s));
+            tlp.gravity = Gravity.CENTER;
+            cell.addView(tile, tlp);
+            cell.setContentDescription(drawer ? I18n.t("Apps") : dockName(i));
+            place(card, cell, 8 + cw * (k % 3), 6 + ch * (k / 3), cw, ch);
+            cell.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (drawer) openDrawer(); else runDock(i); } });
+            if (!drawer) cell.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { dockMenu(i, null); return true; } });
+        }
+    }
+
+    // ── ventana «Fondo de Mirage Glass» ──
+
+    /** Elegir el fondo (9 incluidos o una imagen propia), el vidrio, cuánto se oscurece el fondo y el modo. */
+    private void mirageWallDialog() {
+        if (!(premium && Prem.mirage())) return;
+        final float keep = s;
+        s = uiS;
+        try { mirageWallDialogIn(); } finally { s = keep; }
+    }
+
+    /** La ventana del fondo abierta (se pinta sobre todo, con el vidrio del tema). */
+    private FrameLayout mgWallOv;
+
+    private boolean mirageWallOpen() { return mgWallOv != null && mgWallOv.getParent() != null; }
+
+    private void closeMirageWall() {
+        if (mgWallOv != null && mgWallOv.getParent() != null) ((ViewGroup) mgWallOv.getParent()).removeView(mgWallOv);
+        mgWallOv = null;
+    }
+
+    /**
+     * 2.46 r4: la ventana del fondo con el mismo vidrio de las tarjetas (antes era la ventana común de StradaOS): el
+     * título y el texto alineados con su margen, los fondos en una cuadrícula, una línea, las tres filas de píldoras al
+     * lado de su nombre y Cancelar · Aplicar abajo a la derecha, como el diseño aprobado.
+     */
+    private void mirageWallDialogIn() {
+        closeMirageWall();
+        final String[] sel = {Mirage.wall()};
+        final int[] glass = {Mirage.glassLevel()}, dim = {Mirage.dimLevel()};
+        String tm = prefs.getString("theme", "dark");
+        final int[] mode = {"light".equals(tm) ? 1 : "auto".equals(tm) ? 2 : "dark".equals(tm) ? 0 : -1};
+        final FrameLayout ov = new FrameLayout(this);
+        ov.setBackgroundColor(LIGHT ? 0x40000000 : 0x8C000000);
+        ov.setClickable(true);
+        ov.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeMirageWall(); } });
+        float W = root.getWidth() / s, H = root.getHeight() / s;
+        if (W <= 0 || H <= 0) { W = premW(); H = boardH; }
+        float cw = Math.min(W - 40, 820), pad = 28, gap = 14;
+        final List<String> ids = new ArrayList<String>(java.util.Arrays.asList(Mirage.WALLS));
+        if (Mirage.ownFile().exists()) ids.add(Mirage.OWN);
+        int total = ids.size() + 1, per = cw >= 640 ? 5 : cw >= 480 ? 4 : 3, rows = (total + per - 1) / per;
+        float tw = (cw - 2 * pad - (per - 1) * gap) / per, th = tw * 0.6f;
+        float contentH = 26 + 6 + 18 + 16 + rows * (th + 26 + 10) + 22 + 3 * 46 + 18 + 46;
+        float ch = Math.min(H - 32, contentH + 2 * 24);
+        final Mirage.Card card = new Mirage.Card(this, s, 28, LIGHT, premBgHolder);
+        card.setClickable(true);   // un toque dentro no la cierra
+        place(ov, card, (W - cw) / 2, (H - ch) / 2, cw, ch);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        card.addView(sv, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding((int) (pad * s), (int) (24 * s), (int) (pad * s), (int) (24 * s));
+        sv.addView(col, new FrameLayout.LayoutParams(-1, -2));
+        TextView title = mgTv("Fondo de Mirage Glass", 22, false, true);
+        col.addView(title, new LinearLayout.LayoutParams(-1, -2));
+        TextView sub = mgTv("Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.", 13.5f, true, false);
+        multiLine(sub);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
+        slp.topMargin = (int) (4 * s);
+        col.addView(sub, slp);
+        final List<Mirage.Tile> tiles = new ArrayList<Mirage.Tile>();
+        LinearLayout row = null;
+        for (int k = 0; k < total; k++) {
+            if (k % per == 0) {
+                row = new LinearLayout(this);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+                rl.topMargin = (int) ((k == 0 ? 16 : 10) * s);
+                col.addView(row, rl);
+            }
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            String name;
+            if (k < ids.size()) {
+                final String id = ids.get(k);
+                final Mirage.Tile t = new Mirage.Tile(this, s, id);
+                t.selected = id.equals(sel[0]);
+                tiles.add(t);
+                cell.addView(t, new LinearLayout.LayoutParams((int) (tw * s), (int) (th * s)));
+                name = Mirage.wallName(id);
+                cell.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                    sel[0] = id;
+                    for (Mirage.Tile o : tiles) { o.selected = o == t; o.invalidate(); }
+                }});
+            } else {
+                // «Elegir imagen…»: de la memoria o una USB (con miniaturas) o de la galería
+                LinearLayout add = new LinearLayout(this);
+                add.setOrientation(LinearLayout.VERTICAL);
+                add.setGravity(Gravity.CENTER);
+                GradientDrawable ad = new GradientDrawable();
+                ad.setCornerRadius(12 * s);
+                ad.setColor(LIGHT ? 0x1AFFFFFF : 0x0FFFFFFF);
+                ad.setStroke(Math.max(1, (int) (1.5f * s)), LIGHT ? 0x80000000 : 0x8CFFFFFF, 6 * s, 4 * s);
+                add.setBackground(ad);
+                ImageView fi = icon("folder", 22);
+                fi.setColorFilter(Mirage.text(LIGHT));
+                add.addView(fi, new LinearLayout.LayoutParams((int) (22 * s), (int) (22 * s)));
+                TextView at = mgTv("Memoria o USB", 11, false, true);
+                at.setGravity(Gravity.CENTER);
+                at.setPadding(0, (int) (5 * s), 0, 0);
+                add.addView(at, new LinearLayout.LayoutParams(-1, -2));
+                cell.addView(add, new LinearLayout.LayoutParams((int) (tw * s), (int) (th * s)));
+                name = "Elegir imagen…";
+                cell.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                    closeMirageWall();
+                    mirageOwnImage();
+                }});
+            }
+            TextView nm = mgTv(name, 12, false, false);
+            nm.setGravity(Gravity.CENTER);
+            nm.setPadding(0, (int) (6 * s), 0, 0);
+            cell.addView(nm, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -2, 1f);
+            if (k % per > 0) clp.leftMargin = (int) (gap * s);
+            row.addView(cell, clp);
+        }
+        for (int k = total % per; k > 0 && k < per; k++) {
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -2, 1f);
+            clp.leftMargin = (int) (gap * s);
+            row.addView(new View(this), clp);
+        }
+        View line = new View(this);
+        line.setBackgroundColor(LIGHT ? 0x26000000 : 0x24FFFFFF);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, Math.max(1, (int) s));
+        llp.topMargin = llp.bottomMargin = (int) (12 * s);
+        col.addView(line, llp);
+        col.addView(mgSeg("Vidrio", new String[]{"Suave", "Medio", "Fuerte"}, glass), segLp());
+        col.addView(mgSeg("Oscurecer el fondo", new String[]{"No", "Un poco", "Más"}, dim), segLp());
+        col.addView(mgSeg("Modo", new String[]{"Oscuro", "Claro", "Automático"}, mode), segLp());
+        LinearLayout btns = new LinearLayout(this);
+        btns.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        TextView cancel = mgTv("Cancelar", 15, false, true);
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setPadding((int) (26 * s), 0, (int) (26 * s), 0);
+        cancel.setBackground(round(LIGHT ? 0x1F000000 : 0x29FFFFFF, 22));
+        cancel.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeMirageWall(); } });
+        btns.addView(cancel, new LinearLayout.LayoutParams(-2, (int) (44 * s)));
+        TextView ok = tv("Aplicar", 15, 0xFFFFFFFF, true);
+        ok.setGravity(Gravity.CENTER);
+        ok.setPadding((int) (30 * s), 0, (int) (30 * s), 0);
+        ok.setBackground(round(RED, 22));
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-2, (int) (44 * s));
+        olp.leftMargin = (int) (12 * s);
+        btns.addView(ok, olp);
+        ok.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            closeMirageWall();
+            SharedPreferences.Editor e = prefs.edit().putString("mg_wall", sel[0]).putInt("mg_glass", glass[0]).putInt("mg_dim", dim[0]);
+            if (mode[0] >= 0) e.putString("theme", mode[0] == 1 ? "light" : mode[0] == 2 ? "auto" : "dark");
+            e.apply();
+            applyThemeNow(); applyAccent(); rebuild();
+            if (settingsView != null) showSettings(settingsCat);
+        }});
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
+        blp.topMargin = (int) (18 * s);
+        col.addView(btns, blp);
+        root.addView(ov, new FrameLayout.LayoutParams(-1, -1));
+        mgWallOv = ov;
+    }
+
+    private LinearLayout.LayoutParams segLp() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = (int) (10 * s);
+        return lp;
+    }
+
+    /** Fila con el nombre y, al lado, botones tipo píldora (el elegido con el color de acento). */
+    private View mgSeg(String label, String[] opts, final int[] val) {
+        LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        TextView l = mgTv(label, 15, false, false);
+        r.addView(l, new LinearLayout.LayoutParams((int) (180 * s), -2));
+        final List<TextView> bs = new ArrayList<TextView>();
+        final List<GradientDrawable[]> bgs = new ArrayList<GradientDrawable[]>();
+        for (int i = 0; i < opts.length; i++) {
+            final int k = i;
+            final TextView b = tv(opts[i], 14, Mirage.text(LIGHT), true);
+            b.setGravity(Gravity.CENTER);
+            b.setEllipsize(null);
+            b.setPadding(0, 0, 0, 0);
+            bs.add(b);
+            bgs.add(new GradientDrawable[]{round(LIGHT ? 0x1F000000 : 0x29FFFFFF, 18), round(RED, 18)});
+            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                val[0] = k;
+                for (int j = 0; j < bs.size(); j++) mgSegStyle(bs.get(j), bgs.get(j), j == k);
+            }});
+            mgSegStyle(b, bgs.get(i), i == val[0]);
+            // ancho medido a mano: con el alto fijo y la letra media, Android 14 recortaba la última letra («Suav»)
+            int bw = (int) Math.ceil(b.getPaint().measureText(b.getText().toString()) + 34 * s);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(bw, (int) (36 * s));
+            if (i > 0) lp.leftMargin = (int) (8 * s);
+            r.addView(b, lp);
+        }
+        return r;
+    }
+
+    private void mgSegStyle(TextView b, GradientDrawable[] bg, boolean on) {
+        b.setBackground(on ? bg[1] : bg[0]);
+        b.setTextColor(on ? 0xFFFFFFFF : Mirage.text(LIGHT));
+    }
+
+    /** «Elegir imagen…»: de la memoria o una USB (con miniaturas) o de la galería; se guarda una copia para el fondo. */
+    private void mirageOwnImage() {
+        new TB(this, dlg())
+            .setTitle("Elegir imagen…")
+            .setItems(new String[]{"Memoria / USB", "Galería"}, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                final ImageCb read = new ImageCb() { public void on(CarPhoto.Opener o) { mirageSaveOwn(o); } };
+                if (w == 0) {
+                    findImages(20000, "Buscando imágenes…", new FilesCb() { public void on(List<File> found) {
+                        if (found.isEmpty()) { toast("No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download."); return; }
+                        float keep = s;
+                        s = uiS;
+                        try { imageList(found, read); } finally { s = keep; }
+                    }});
+                } else {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                        i.setType("image/*");
+                        iconWait = read;
+                        startActivityForResult(Intent.createChooser(i, I18n.t("Elige la imagen")), REQ_ICON);
+                    } catch (Throwable e) { iconWait = null; toast("No se pudo abrir la imagen"); }
+                }
+            }})
+            .setNegativeButton("Cancelar", null)
+            .show();
+    }
+
+    /** Guarda la imagen elegida (achicada a lo justo, en JPEG) y la pone de fondo. */
+    private void mirageSaveOwn(final CarPhoto.Opener o) {
+        final ProgressDialogLite pd = new ProgressDialogLite("Abriendo la imagen…");
+        new Thread(new Runnable() { public void run() {
+            boolean ok = false;
+            try {
+                Bitmap src = CarPhoto.decode(o);
+                if (src != null) {
+                    float k = Math.min(1f, 1600f / Math.max(src.getWidth(), src.getHeight()));
+                    Bitmap b = k < 1f ? Bitmap.createScaledBitmap(src, Math.round(src.getWidth() * k), Math.round(src.getHeight() * k), true) : src;
+                    java.io.FileOutputStream out = new java.io.FileOutputStream(Mirage.ownFile());
+                    ok = b.compress(Bitmap.CompressFormat.JPEG, 88, out);
+                    out.close();
+                    if (b != src) b.recycle();
+                    src.recycle();
+                }
+            } catch (Throwable e) { Guard.log("Mirage: imagen propia: " + e); }
+            final boolean fok = ok;
+            runOnUiThread(new Runnable() { public void run() {
+                pd.dismiss();
+                if (!fok) { toast("No se pudo abrir la imagen"); return; }
+                prefs.edit().putString("mg_wall", Mirage.OWN).apply();
+                rebuild();
+                mirageWallDialog();
+            }});
+        }}).start();
     }
 
     // ───────────────────────── tema premium «Sport Cockpit» (2.40, Bloque 26) ─────────────────────────
@@ -8673,22 +9682,54 @@ public class Main extends Activity {
     }
 
     private void premiumGallery(LinearLayout body, boolean portrait) {
-        TextView h2 = tv(I18n.t("Temas premium").toUpperCase(I18n.loc), 11, MUTED, true);
-        h2.setPadding((int) (6 * s), (int) (10 * s), 0, (int) (8 * s));
-        body.addView(h2);
-        for (String id : Prem.IDS) premiumCell(body, portrait, id);
+        TextView note = tv(Prem.bundle() ? "Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis."
+            : "Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.", 12, MUTED, false);
+        multiLine(note);
+        note.setPadding((int) (6 * s), 0, (int) (6 * s), (int) (10 * s));
+        body.addView(note);
+        int perRow = portrait ? 3 : 2;
+        float gap = 12;
+        LinearLayout rowL = null;
+        for (int k = 0; k < Prem.IDS.length; k++) {
+            if (k % perRow == 0) {
+                rowL = new LinearLayout(this);
+                rowL.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+                rlp.bottomMargin = (int) (gap * s);
+                body.addView(rowL, rlp);
+            }
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1f);
+            if (k % perRow != perRow - 1) clp.rightMargin = (int) (gap * s);
+            rowL.addView(premiumCell(portrait, Prem.IDS[k]), clp);
+        }
+        // la última fila incompleta: celdas vacías para que las tarjetas no se estiren
+        int rest = Prem.IDS.length % perRow;
+        if (rest > 0 && rowL != null) for (int k = rest; k < perRow; k++) {
+            // alto MATCH_PARENT como las tarjetas: si una celda de la fila tiene alto fijo, LinearLayout toma ese alto
+            // para toda la fila (1 px) y la última tarjeta queda cortada (2.46: Mirage Glass quedó sola en la fila 4)
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1f);
+            if (k != perRow - 1) clp.rightMargin = (int) (gap * s);
+            rowL.addView(new View(this), clp);
+        }
     }
 
-    private void premiumCell(LinearLayout body, boolean portrait, final String id) {
+    private View premiumThumb(String id, boolean portrait, boolean light, boolean sel) {
+        if (Cobalto.ID.equals(id)) { Cobalto.Thumb t = new Cobalto.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Faro.ID.equals(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Carbono.ID.equals(id)) { Carbono.Thumb t = new Carbono.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Cards.ID.equals(id)) { Cards.Thumb t = new Cards.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Cockpit.ID.equals(id)) { Cockpit.Thumb t = new Cockpit.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Mirage.ID.equals(id)) { Mirage.Thumb t = new Mirage.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        Aurora.Thumb t = new Aurora.Thumb(this, s, portrait, light); t.selected = sel; return t;
+    }
+
+    private LinearLayout premiumCell(boolean portrait, final String id) {
         final boolean unlocked = premiumUnlocked(id), inUse = premiumActive() && id.equals(prefs.getString("premium_theme", null));
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(portrait ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         cell.setBackground(round(inUse ? RED_DARK : CARD, 16));
         int cp = (int) (10 * s);
         cell.setPadding(cp, cp, cp, (int) (12 * s));
-        LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(-1, -2);
-        cellLp.bottomMargin = (int) (10 * s);
-        body.addView(cell, cellLp);
         // las dos versiones, oscura y clara: el tema sigue el modo de Apariencia
         LinearLayout thumbs = new LinearLayout(this);
         thumbs.setOrientation(LinearLayout.HORIZONTAL);
@@ -8772,6 +9813,7 @@ public class Main extends Activity {
                 prefs.edit().putBoolean("lic_test", !t).apply();
                 showSettings(C_STYLE); }});
         }
+        return cell;
     }
 
 
@@ -10104,17 +11146,17 @@ public class Main extends Activity {
         String fmt = prefs.getString("clock", "auto");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         timeTv.setText(I18n.sdf(h24 ? "HH:mm" : "h:mm a").format(now));
-        if ((cardsClock || ckClock) && !h24) {
+        if ((cardsClock || ckClock || mgClock) && !h24) {
             // Premium Cards: la hora llena la tarjeta; «a. m.»/«PM» en pequeño para que quepa (Sport Cockpit: un poco)
             String tt = timeTv.getText().toString();
             int sp = tt.indexOf(' ');
             if (sp > 0) {
                 android.text.SpannableString ss = new android.text.SpannableString(tt);
-                ss.setSpan(new android.text.style.RelativeSizeSpan(cardsClock ? 0.34f : 0.75f), sp, tt.length(), 0);
+                ss.setSpan(new android.text.style.RelativeSizeSpan(cardsClock ? 0.34f : mgClock ? 0.37f : 0.75f), sp, tt.length(), 0);
                 timeTv.setText(ss);
             }
         }
-        String d = I18n.sdf(ckClock || (vertical && !(premium && !mapOnly)) ? "EEE d MMM" : I18n.datePattern()).format(now);
+        String d = I18n.sdf(ckClock || mgClock || (vertical && !(premium && !mapOnly)) ? "EEE d MMM" : I18n.datePattern()).format(now);
         dateTv.setText(d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
         greetTv.setText(greetingText());
     }
@@ -10207,6 +11249,7 @@ public class Main extends Activity {
         if (mapGauge != null) mapGauge.setRpm(r);
         if (faroGauge != null) faroGauge.setRpm(r);
         if (ckGauge != null) ckGauge.setRpm(r);
+        if (mgGauge != null) mgGauge.setRpm(r);
         if (carbRpm != null) carbRpm.set(r);
     }
 
@@ -10235,6 +11278,8 @@ public class Main extends Activity {
                 ? (useMph() ? Math.max(5, (int) (Math.round((Nav.curSpeedLimitKmh / 1.60934) / 5.0) * 5)) : Nav.curSpeedLimitKmh) : 0;
             faroGauge.setLimit(lim);
         }
+        if (mgGauge != null) mgGauge.setSpeed(kmh < 2 ? 0 : v, ok);
+        if (mgSpeedHead != null) mgSpeedHead.setText(I18n.t("Velocidad") + " · " + (fromObd ? "OBD" : "GPS"));
         if (ckGauge != null) {
             ckGauge.setSpeed(kmh < 2 ? 0 : v, ok);
             ckGauge.setLimit(Nav.active != null && Nav.curSpeedLimitKmh > 0
@@ -11302,11 +12347,68 @@ public class Main extends Activity {
             if (res == RESULT_OK && data != null && data.getData() != null) backupDocument(data.getData(), req == REQ_BACKUP_CREATE);
             return;
         }
+        if (req == REQ_ICON) {
+            final ImageCb cb = iconWait;
+            iconWait = null;
+            if (cb != null && res == RESULT_OK && data != null && data.getData() != null) {
+                final Uri u = data.getData();
+                cb.on(new CarPhoto.Opener() {
+                    public InputStream open() throws Exception { return getContentResolver().openInputStream(u); }
+                });
+            }
+            return;
+        }
         if (req != REQ_PHOTO || res != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         processPhoto(new CarPhoto.Opener() {
             public InputStream open() throws Exception { return getContentResolver().openInputStream(uri); }
         });
+    }
+
+    // ── selector de imágenes de la ventana del fondo de Mirage Glass (2.46) ──
+    private static final int REQ_ICON = 87;   // 86 es REQ_BTEXP_CREATE (2.38)
+    interface ImageCb { void on(CarPhoto.Opener o); }
+    interface FilesCb { void on(List<File> found); }
+    /** Quien espera la imagen que devuelve la galería (la ventana del fondo); null = nadie. */
+    private ImageCb iconWait;
+
+    /** Imágenes de la memoria y de las USB, las más nuevas primero (se buscan en segundo plano). */
+    private void findImages(final long minBytes, String msg, final FilesCb cb) {
+        final ProgressDialogLite pd = new ProgressDialogLite(msg);
+        new Thread(new Runnable() {
+            public void run() {
+                final List<File> found = new ArrayList<File>();
+                File ext = android.os.Environment.getExternalStorageDirectory();
+                String[] roots = {ext.getAbsolutePath(), "/mnt", "/storage", "/udisk", "/mnt/usb_storage"};
+                for (String r : roots) scanImages(new File(r), 4, found);
+                final List<File> out = new ArrayList<File>();
+                for (File f : found) if (f.length() >= minBytes) out.add(f);
+                Collections.sort(out, new Comparator<File>() {
+                    public int compare(File a, File b) { long x = b.lastModified() - a.lastModified(); return x > 0 ? 1 : x < 0 ? -1 : 0; }
+                });
+                runOnUiThread(new Runnable() {
+                    public void run() { pd.dismiss(); cb.on(out); }
+                });
+            }
+        }).start();
+    }
+
+    /** Lista las imágenes encontradas y devuelve la elegida (la usa la ventana del fondo de Mirage Glass). */
+    private void imageList(final List<File> found, final ImageCb cb) {
+        if (found == null || found.isEmpty()) { toast("No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download."); return; }
+        final int n = Math.min(found.size(), 80);
+        String[] names = new String[n];
+        for (int i = 0; i < n; i++) names[i] = found.get(i).getName() + "  ·  " + found.get(i).getParentFile().getName();
+        new TB(this, dlg())
+            .setTitle("Elige la imagen")
+            .setItems(names, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    final File f = found.get(w);
+                    cb.on(new CarPhoto.Opener() {
+                        public InputStream open() throws Exception { return new java.io.FileInputStream(f); }
+                    });
+                }
+            }).setNegativeButton("Cancelar", null).show();
     }
 
     private void browseImages() {
@@ -12440,6 +13542,103 @@ public class Main extends Activity {
         r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { cb.on(on ? 0 : 1); } });
     }
 
+    // ── 2.42 (Bloque 28, #91): las opciones según el tema puesto ──
+    // Cada tema premium arma la pantalla con su propio código y solo usa parte de las opciones de Pantalla de inicio y
+    // Barra de apps. Las que no usa se ven atenuadas, no se pueden tocar y dicen por qué; vuelven solas al cambiar de tema.
+
+    /** El tema premium en uso, o null con un tema gratis (el diseño clásico, donde todo aplica). */
+    private String themeId() { return premiumActive() ? prefs.getString("premium_theme", Aurora.ID) : null; }
+
+    /** Por qué la opción no cambia nada con el tema puesto (en español, con el nombre del tema), o null si aplica. */
+    private String themeOff(String opt) {
+        String id = themeId();
+        if (id == null) return null;
+        boolean au = Aurora.ID.equals(id), cob = Cobalto.ID.equals(id), fa = Faro.ID.equals(id), cb = Carbono.ID.equals(id),
+            cd = Cards.ID.equals(id), ck = Cockpit.ID.equals(id), mg = Mirage.ID.equals(id);
+        String r = null;
+        if (mg) {
+            // Mirage Glass: usa el velocímetro (sus 3 estilos), los nombres de la barra y ocultar el reproductor
+            if ("player_side".equals(opt)) r = "Con {} las tarjetas tienen un lugar fijo";
+            else if ("show_car".equals(opt)) r = "{} no tiene tarjeta del vehículo";
+            else if ("map_gauge".equals(opt)) r = "{} tiene su propio velocímetro";
+            else if ("nav_btn".equals(opt)) r = "Con {} se navega con «Ir a…» del mapa";
+            else if ("oil_home".equals(opt)) r = "{} tiene su propia tarjeta de mantenimientos";
+            else if ("center_card".equals(opt)) r = "Con {} la ventana muestra el mapa o tu celular";
+            return r == null ? null : r.replace("{}", Prem.name(id));
+        }
+        if ("player_side".equals(opt)) r = cb ? "Con {} el reproductor va sobre el mapa" : au || cob || fa ? "Con {} las tarjetas tienen un lugar fijo" : null;
+        else if ("show_player".equals(opt)) r = au || cob ? "Con {} las tarjetas tienen un lugar fijo" : null;
+        else if ("show_car".equals(opt)) r = au || cob ? "Con {} las tarjetas tienen un lugar fijo" : fa || cb ? "{} siempre muestra tu vehículo" : "{} no tiene tarjeta del vehículo";
+        else if ("speedo".equals(opt)) r = cb || cd || ck ? "{} tiene su propio velocímetro" : null;
+        else if ("map_gauge".equals(opt)) r = "{} tiene su propio velocímetro";
+        else if ("nav_btn".equals(opt)) r = fa || cb || cd || ck ? "Con {} se navega con «Ir a…» del mapa" : null;
+        else if ("dock_labels".equals(opt)) r = au || cob || fa || cb ? "La barra de {} no tiene espacio para los nombres" : null;
+        else if ("oil_home".equals(opt)) r = fa || cb || cd || ck ? "{} tiene su propia tarjeta de mantenimientos" : null;
+        return r == null ? null : r.replace("{}", Prem.name(id));
+    }
+
+    /** Atenúa la última fila de la tarjeta: no se puede tocar, dice por qué debajo del texto y al tocarla lo repite. */
+    private void dimLast(LinearLayout card, final String why) {
+        if (why == null || card == null) return;
+        LinearLayout r = null;
+        for (int i = card.getChildCount() - 1; i >= 0 && r == null; i--)
+            if (card.getChildAt(i) instanceof LinearLayout) r = (LinearLayout) card.getChildAt(i);
+        if (r == null) return;
+        lockTree(r);
+        r.setAlpha(0.42f);
+        if (r.getChildCount() > 0 && r.getChildAt(0) instanceof LinearLayout) {
+            TextView w = tv(why, 12, SOFT, false);
+            w.setSingleLine(false);
+            w.setTypeface(Typeface.create("sans-serif", Typeface.ITALIC));
+            w.setPadding(0, (int) (4 * s), 0, 0);
+            ((LinearLayout) r.getChildAt(0)).addView(w);
+        }
+        r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { toast(why); } });
+    }
+
+    private static void lockTree(View v) {
+        v.setOnClickListener(null);
+        v.setOnLongClickListener(null);
+        v.setClickable(false);
+        v.setLongClickable(false);
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) lockTree(((ViewGroup) v).getChildAt(i));
+    }
+
+    /** Arriba de Pantalla de inicio y Barra de apps con un tema premium: cuál está puesto y qué significa lo atenuado. */
+    private void themeBanner(LinearLayout body) {
+        String id = themeId();
+        if (id == null) return;
+        LinearLayout b = new LinearLayout(this);
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable d = round(RED_DARK, 16);
+        d.setStroke(Math.max(1, (int) s), (RED & 0x00FFFFFF) | 0x55000000);
+        b.setBackground(d);
+        b.setPadding((int) (16 * s), (int) (12 * s), (int) (12 * s), (int) (12 * s));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(0, 0, (int) (12 * s), 0);
+        TextView t = tv("Tema en uso: " + Prem.name(id), 15, TEXT, true);
+        t.setSingleLine(false);
+        col.addView(t);
+        TextView st = tv("Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.", 12, SOFT, false);
+        st.setSingleLine(false);
+        st.setPadding(0, (int) (3 * s), 0, 0);
+        col.addView(st);
+        b.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView btn = tv("Cambiar tema", 13, TEXT, true);
+        btn.setText(btn.getText() + " ");
+        btn.setEllipsize(null);
+        btn.setBackground(round(BTN, 16));
+        btn.setPadding((int) (14 * s), (int) (8 * s), (int) (14 * s), (int) (8 * s));
+        b.addView(btn);
+        View.OnClickListener go = new View.OnClickListener() { public void onClick(View v) { settingsSub = null; showSettings(C_STYLE); } };
+        btn.setOnClickListener(go);
+        b.setOnClickListener(go);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = (int) (4 * s);
+        body.addView(b, lp);
+    }
+
     private String appLabel(String key, String def) {
         String c = prefs.getString(key, null);
         return c == null ? def : labelOf(c);
@@ -12908,6 +14107,93 @@ public class Main extends Activity {
         }
     }
 
+    /** Botones del mapa del inicio (conexión, navegador, velocímetro sobre el mapa). Desde la 2.42 están en Mapa y clima. */
+    private void secMapButtons(LinearLayout body) {
+        LinearLayout mp = section(body, "Botones del mapa");
+        final String[] connKeys = {"both", "aa", "cp", "none"};
+        choice(mp, "Botones de conexión", "Con uno o ninguno, el clima ocupa el espacio libre del mapa",
+            new String[]{"Android Auto y CarPlay", "Solo Android Auto", "Solo CarPlay", "Ninguno"},
+            Math.max(0, java.util.Arrays.asList(connKeys).indexOf(prefs.getString("conn_buttons", "both"))), new IntCb() { public void on(int i) {
+                prefs.edit().putString("conn_buttons", connKeys[i]).apply(); rebuild();
+            }});
+        final int nbSize = prefs.getInt("nav_btn_size", 0);
+        choice(mp, "Botón del navegador", "El botón redondo del mapa que abre tu app de navegación",
+            new String[]{"Normal", "Grande", "Muy grande", "Oculto"}, nbSize, new IntCb() { public void on(int i) {
+                prefs.edit().putInt("nav_btn_size", i).apply(); rebuild();
+            }});
+        final String navOff = themeOff("nav_btn");
+        dimLast(mp, navOff);
+        if (nbSize != 3 && navOff == null) {
+            final String[] sideKeys = {"auto", "left", "right"};
+            segmented(mp, "Lado del botón del navegador", "Automático: del lado del reproductor (el del conductor)",
+                new String[]{"Automático", "Izquierda", "Derecha"},
+                Math.max(0, java.util.Arrays.asList(sideKeys).indexOf(prefs.getString("nav_btn_side", "auto"))), new IntCb() { public void on(int i) {
+                    prefs.edit().putString("nav_btn_side", sideKeys[i]).apply(); rebuild();
+                }});
+        }
+        final String mgOff = themeOff("map_gauge");
+        if (carSpeed && !showCar) {
+            final boolean mg = prefs.getBoolean("map_gauge", false);
+            toggle(mp, "Velocímetro sobre el mapa", "Redondo, en una esquina del mapa (en vez de la velocidad de arriba)", mg, new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("map_gauge", i == 1).apply(); rebuild();
+            }});
+            dimLast(mp, mgOff);
+            if (mg && mgOff == null) {
+                final String[] corners = {"auto", "tl", "tr", "bl", "br"};
+                choice(mp, "Esquina del velocímetro", "Automático: arriba, en el lado contrario al botón del navegador",
+                    new String[]{"Automático", "Arriba a la izquierda", "Arriba a la derecha", "Abajo a la izquierda", "Abajo a la derecha"},
+                    Math.max(0, java.util.Arrays.asList(corners).indexOf(prefs.getString("map_gauge_corner", "auto"))), new IntCb() { public void on(int i) {
+                        prefs.edit().putString("map_gauge_corner", corners[i]).apply(); rebuild();
+                    }});
+                segmented(mp, "Tamaño del velocímetro", "En pantallas bajas se limita para no tapar el mapa", new String[]{"Pequeño", "Normal", "Grande"},
+                    prefs.getInt("map_gauge_size", 1), new IntCb() { public void on(int i) {
+                        prefs.edit().putInt("map_gauge_size", i).apply(); rebuild();
+                    }});
+            }
+        }
+    }
+
+    /** Lo propio del tema premium en uso (color del carro, intensidad del mapa), arriba en Personalización (2.42). */
+    private void secThemeOwn(LinearLayout body) {
+        if (!premiumActive()) return;
+        String pid = prefs.getString("premium_theme", Aurora.ID);
+        if (Mirage.ID.equals(pid)) {
+            // Mirage Glass (2.46): el fondo (también con un toque sostenido en un espacio libre del inicio) y el lado de
+            // la ventana del celular
+            LinearLayout pn = section(body, "Ajustes de " + Prem.name(pid));
+            row(pn, "Fondo", "Detrás del vidrio. También tocando sostenido un espacio libre del inicio", I18n.t(Mirage.wallName(Mirage.wall())),
+                new Runnable() { public void run() { mirageWallDialog(); } });
+            segmented(pn, "Ventana del celular", "Sin celular conectado muestra el mapa en vivo", new String[]{"Izquierda", "Derecha"},
+                Mirage.windowLeft() ? 0 : 1, new IntCb() { public void on(int i) {
+                    prefs.edit().putString("mg_win", i == 1 ? "right" : "left").apply(); rebuild(); showSettings(settingsCat);
+                }});
+            return;
+        }
+        if (!(Faro.ID.equals(pid) || Carbono.ID.equals(pid) || Cards.ID.equals(pid) || Cockpit.ID.equals(pid))) return;
+        LinearLayout pn = section(body, "Ajustes de " + Prem.name(pid));
+        if (Carbono.ID.equals(pid)) {
+            final String[] ccols = Carbono.CAR_COLORS;
+            int cci = Math.max(0, java.util.Arrays.asList(ccols).indexOf(Carbono.car(prefs.getString("carb_car", "silver"))));
+            choice(pn, "Color del carro", "El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.", Carbono.CAR_NAMES, cci, new IntCb() { public void on(int i) {
+                prefs.edit().putString("carb_car", ccols[i]).apply(); rebuild(); showSettings(settingsCat);
+            }});
+        }
+        if (Faro.ID.equals(pid) || Carbono.ID.equals(pid) || Cards.ID.equals(pid) || Cockpit.ID.equals(pid)) {
+            if (Faro.ID.equals(pid)) {
+            final String[] cols = Faro.CAR_COLORS;
+            int ci = Math.max(0, java.util.Arrays.asList(cols).indexOf(Faro.car(prefs.getString("faro_car", "silver"))));
+            choice(pn, "Color del carro", "El carro del tema Faro, visto desde arriba. También se cambia con una presión larga sobre el carro.", Faro.CAR_NAMES, ci, new IntCb() { public void on(int i) {
+                prefs.edit().putString("faro_car", cols[i]).apply(); rebuild(); showSettings(settingsCat);
+            }});
+            }
+            segmented(pn, "Intensidad del mapa", "Qué tan visible es el mapa sobre el fondo. Auto lo pone más fuerte en las pantallas sencillas de los radios y suave en las de alta gama. Súbela si al sol no se ve bien.",
+                new String[]{"Auto", "Baja", "Media", "Alta"}, Math.max(-1, Math.min(2, prefs.getInt("faro_mapa", -1))) + 1, new IntCb() { public void on(int i) {
+                    if (i == 0) prefs.edit().remove("faro_mapa").apply(); else prefs.edit().putInt("faro_mapa", i - 1).apply();
+                    rebuild(); showSettings(settingsCat);
+                }});
+        }
+    }
+
     private void catConnection(LinearLayout body) {
         LinearLayout c = section(body, "Celular");
         String chosen = prefs.getString("conn_app", null);
@@ -13051,6 +14337,7 @@ public class Main extends Activity {
                     requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_VIDEO);
                 rebuild(); showSettings(settingsCat);
             }});
+        dimLast(mo, themeOff("center_card"));
         if (vid) {
             String vd = prefs.getString("video_dir", "");
             row(mo, "Carpeta de videos", "Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB", vd.length() > 0 ? new File(vd).getName() : I18n.t("Todas"),
@@ -15754,6 +17041,14 @@ public class Main extends Activity {
             if (phandle != null) phandle.setConnected(conn);
             if (!conn) linkBtTried = false;
             else if (ppanel != null && ppanel.isOpen()) linkWarn();
+            // Mirage Glass (2.46): la ventana muestra el celular; si cambio de forma (se conecto, se fue o giro), el
+            // inicio se rearma (no con Ajustes o el panel abiertos: se hace en el proximo aviso, llegan cada ~2 s)
+            if (premium && Prem.mirage() && board != null && !isFinishing()) {
+                boolean busy = settingsView != null || (ppanel != null && ppanel.isOpen()) || mirageWallOpen();
+                if (!mirageShape().equals(mgShape) && !busy) rebuild();
+                else renderMirageLink();
+                if (conn && resumed && !busy && mirageShowsPhone()) linkWarn();
+            }
         }
         public void onLinkConnected() {
             if (isFinishing()) return;
@@ -15766,6 +17061,7 @@ public class Main extends Activity {
                 catch (Throwable e) { Guard.log("Link: moveTaskToFront " + e); }
                 return;
             }
+            if (premium && Prem.mirage()) { linkBtAudio(); return; }   // Mirage Glass: se ve solo en su ventana (onLinkChanged)
             if (settingsView != null) { toast(I18n.t("Celular conectado: ábrelo con la pestaña del borde")); return; }
             if (linkBtAudio()) { pendingPhoneOpen = true; return; }   // el panel se abre al volver de la app Bluetooth
             openPhonePanel();
@@ -15803,7 +17099,10 @@ public class Main extends Activity {
         public View backdrop() { return root; }
         public void openSettings() { showSettings(C_CONN); }
         public Bitmap qr(String text, int size) { return qrBitmap(text, size); }
-        public void onClosed() { }
+        public void onClosed() {
+            // Mirage Glass: la ventana vuelve a tomar el video que le presto al panel ampliado
+            if (mgLink != null) { mgLink.setActive(true); renderMirageLink(); }
+        }
         public void cover(boolean covered) {
             if (board == null) return;
             if (covered) board.setVisibility(View.INVISIBLE);
@@ -15861,7 +17160,8 @@ public class Main extends Activity {
         int at = settingsView != null && settingsView.getParent() == root ? root.indexOfChild(settingsView) : -1;
         if (at >= 0) root.addView(ppanel, at, new FrameLayout.LayoutParams(-1, -1));
         else root.addView(ppanel, new FrameLayout.LayoutParams(-1, -1));
-        if (prefs.getBoolean("link_handle", true)) {
+        // Mirage Glass: el celular ya tiene su ventana en el inicio (la pestana sobraria encima de ella)
+        if (prefs.getBoolean("link_handle", true) && !(premium && Prem.mirage())) {
             phandle = new PhonePanel.Handle(this, s, left, new Runnable() { public void run() { openPhonePanel(); } });
             LinkServer srv = LinkServer.get();
             phandle.setConnected(srv != null && srv.state == LinkServer.CONNECTED);
@@ -15916,7 +17216,7 @@ public class Main extends Activity {
         if (linkWarned) return;
         linkWarned = true;
         h.postDelayed(new Runnable() { public void run() {
-            if (isFinishing() || ppanel == null || !ppanel.isOpen()) { linkWarned = false; return; }
+            if (isFinishing() || ((ppanel == null || !ppanel.isOpen()) && !mirageShowsPhone())) { linkWarned = false; return; }
             new TB(Main.this, dlg()).setTitle("Cuidado al manejar")
                 .setMessage("Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.")
                 .setPositiveButton("Entendido", null).show();
