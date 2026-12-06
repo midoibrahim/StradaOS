@@ -4743,6 +4743,9 @@ public class Main extends Activity {
     /** Pantallas muy anchas y bajas (1280×480, 1920×720): hora y tarjetas en una columna a la izquierda y el mapa
      *  a la derecha con todo el alto; con la cabecera arriba el mapa quedaba como una franja. */
     private boolean premWide;
+    /** Aurora: la tarjeta de música con páginas (columna a la izquierda o franja encima de la barra). */
+    private boolean auroraPaged;
+    private float premPlX, premPlY, premPlW, premPlH;
     private float premColW;
     private View mapCardView;
     private FrameLayout mapClipView;
@@ -5003,7 +5006,31 @@ public class Main extends Activity {
         mapX = 16;
         mapW = premW() - 32;
         mapY = mapOnly ? premHeadY : premHeadY + premHeadH + 12;
-        premWide = !vertical && !mapOnly && ex >= 380;
+        // Con apps asignadas la tarjeta de música deja de ser una de las tres de la cabecera y pasa a ser una tarjeta
+        // alta con páginas: en horizontal una columna a la izquierda (la cabecera y el mapa se corren a su derecha) y
+        // en vertical una franja a lo ancho encima de la barra de apps (el vehículo y el clima se reparten la fila).
+        auroraPaged = !mapOnly && showPlayer && CardPages.any(prefs) && (vertical ? boardH >= 700 : true);
+        premWide = !vertical && !mapOnly && !auroraPaged && ex >= 380;
+        if (auroraPaged) {
+            if (vertical) {
+                premPlX = 16; premPlW = premW() - 32;
+                premPlH = 330;
+                premPlY = dockTop - (noDock ? 16 : 12) - premPlH;
+                mapH = Math.max(120, premPlY - 10 - mapY);
+            } else {
+                premPlX = 16;
+                premPlW = Math.max(300, 372 + Math.min(120, (ex - 380) / 3f));
+                premPlY = premHeadY;
+                premPlH = dockTop - (noDock ? 16 : 12) - premPlY;
+                mapX = 16 + premPlW + 12;
+                mapW = premW() - 32 - premPlW - 12;
+                mapY = premHeadY + premHeadH + 12;
+                mapH = Math.max(120, dockTop - (noDock ? 16 : 12) - mapY);
+            }
+            cardH = mapH; rowY = mapY; insL = insR = 0;
+            carX = audX = 16; audW = 248;
+            return;
+        }
         if (premWide) {
             premColW = 372 + Math.min(120, (ex - 380) / 3f);
             mapX = 16 + premColW + 12;
@@ -5879,6 +5906,11 @@ public class Main extends Activity {
         FrameLayout outer = new FrameLayout(this);
         outer.setBackground(new Faro.Card(LIGHT, 18 * s, m * s, s));
         place(host, outer, x - m, y - m, w + 2 * m, hh + 2 * m);
+        buildPagedPlayerInner(outer, m, w, hh);
+    }
+
+    /** El contenido de la tarjeta con páginas, dentro del marco que ya dibujó el tema (interior de w×hh en (m,m)). */
+    private void buildPagedPlayerInner(ViewGroup outer, float m, float w, float hh) {
         final FrameLayout card = new FrameLayout(this);
         place(outer, card, m, m, w, hh);
         CenterPager pager = new CenterPager(this, s);
@@ -9531,6 +9563,24 @@ public class Main extends Activity {
         clock.addView(dateTv);
         premHeadViews.add(clock);
         float wy, wh, wW, wx0;
+        if (auroraPaged) {
+            buildPremMusicPaged(premPlX, premPlY, premPlW, premPlH);
+            if (vertical) {
+                // la música es la franja de arriba de la barra; el vehículo y el clima se reparten la fila
+                float rh = shortVertical ? 150 : 172, n = wxOn ? 2 : 1;
+                float w2 = (cw - (n - 1) * gap) / n, x = 16;
+                place(board, clock, 24, y, cw - 16, 92);
+                buildPremCar(x, y + 100, w2, rh);
+                if (wxOn) buildPremWeather(x + w2 + gap, y + 100, w2, rh);
+            } else {
+                float rx = premPlX + premPlW + 12, rw = premW() - 16 - rx;
+                float n = wxOn ? 3 : 2, w2 = (rw - (n - 1) * gap) / n;
+                place(board, clock, rx, y, w2, premHeadH);
+                buildPremCar(rx + w2 + gap, y, w2, premHeadH);
+                if (wxOn) buildPremWeather(rx + 2 * (w2 + gap), y, w2, premHeadH);
+            }
+            return;
+        }
         if (premWide) {
             // columna izquierda: la hora, la música a lo ancho y debajo el vehículo y el clima
             float colW = premColW, bottom = dockTop - (noDock ? 16 : 12), wy0 = y + 96;
@@ -9562,6 +9612,16 @@ public class Main extends Activity {
         buildPremCar(x, wy, wW, wh);
         x += wW + gap;
         if (wxOn) buildPremWeather(x, wy, wW, wh);
+    }
+
+    /** La tarjeta de música de Aurora con páginas: su vidrio de siempre con el contenido de la tarjeta alta. */
+    private void buildPremMusicPaged(float x, float y, float w, float hh) {
+        float m = 8;
+        FrameLayout outer = new FrameLayout(this);
+        outer.setBackground(glass(18));
+        place(board, outer, x - m, y - m, w + 2 * m, hh + 2 * m);
+        premHeadViews.add(outer);
+        buildPagedPlayerInner(outer, m, w, hh);
     }
 
     private void buildPremMusic(float x, float y, float w, float hh) {
