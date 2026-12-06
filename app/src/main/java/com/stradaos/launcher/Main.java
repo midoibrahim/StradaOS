@@ -5076,6 +5076,11 @@ public class Main extends Activity {
         float ps = vertical ? 56 : 60, bs = ps - 8;
         float tH = vertical ? 24 : 28, aH = vertical ? 20 : 22;
         float block = d + 14 + tH + 2 + aH + 4 + 16, avail = hh - 38 - 16 - (cobPager != null ? 44 : 0), total = block + 16 + ps;
+        if (total > avail) {   // con la barra de páginas la tarjeta tiene menos alto: se encoge la carátula para que nada se encime
+            d = Math.max(56, d - (total - avail));
+            block = d + 14 + tH + 2 + aH + 4 + 16;
+            total = block + 16 + ps;
+        }
         float y0 = 38 + Math.max(0, (avail - total) / 2);
         playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
         // todo centrado en la parte visible de la tarjeta a esa altura (el borde izquierdo está inclinado)
