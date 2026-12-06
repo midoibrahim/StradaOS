@@ -1952,3 +1952,134 @@ Próximos mantenimientos	Következő karbantartások
 Los mantenimientos van del otro lado.	A karbantartások a másik oldalra kerülnek.
 A un costado o abajo de todo.	Oldalt vagy legalul.
 Está oculta en Barra de apps → Diseño de la barra.	El van rejtve: Alkalmazássáv → Sáv elrendezése.
+
+# claves nuevas desde upstream 2.46
+Editar ícono	Ikon szerkesztése
+El mismo en los dos temas	Ugyanaz mindkét témában
+Uno para cada tema	Mindegyik témához külön
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Koppints egy ikonra a cseréjéhez. Legjobb egy négyzet alakú, átlátszó hátterű PNG-kép
+Ícono para los dos temas	Ikon mindkét témához
+Ícono para el tema claro	Ikon a világos témához
+Ícono para el tema oscuro	Ikon a sötét témához
+Ícono original	Eredeti ikon
+Elige la imagen	Válaszd ki a képet
+Buscando imágenes…	Képek keresése…
+Abriendo la imagen…	Kép megnyitása…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Nem található kép (.png/.jpg). Másold őket a pendrive-ra vagy a Download mappába.
+No se pudo guardar el ícono	Nem sikerült menteni az ikont
+Modo del mapa	Térkép módja
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	A felület témájától külön. Auto: időbeosztás szerint. Rendszer: a kijelző sötét módját követi
+Igual que la interfaz	Mint a felület
+Mapa oscuro desde	Sötét térkép ettől
+Mapa claro desde	Világos térkép ettől
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	A műszerfalad egysége, az olajhoz és a karbantartásokhoz (pl. mérföldet mutató importautó)
+Como la velocidad	Mint a sebesség
+Reproducir al abrir	Lejátszás megnyitáskor
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Megkéri az alkalmazást, hogy kezdjen lejátszani. Szinte minden zenealkalmazás elfogadja; néhány gyári rádió nem
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Nem választottál képet: az ikon marad a régi. Koppints a Világos vagy Sötét gombra, hogy válassz egyet
+Cuidado con las estafas	Vigyázz a csalásokkal
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	A StradaOS ingyenes, és nem eladó. A stradaos.com és a hasonló oldalak nem a mieink: ne fizess és ne tölts le onnan semmit. Az egyetlen hivatalos források:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Ha egyszer lesz új weboldal, itt jelentjük be, és ott, ahol mindig is népszerűsítettük a StradaOS-t.
+Descarga oficial	Hivatalos letöltés
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	A StradaOS ingyenes. Csak a GitHubról vagy a weboldalunkról töltsd le
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	A StradaOS ingyenes, és nem eladó. Az egyetlen hivatalos források a GitHub (github.com/lordnordic-debug/StradaOS) és a weboldalunk:
+Con {} el reproductor va sobre el mapa	A(z) {} témában a lejátszó a térképen van
+Con {} las tarjetas tienen un lugar fijo	A(z) {} témában a kártyák helye rögzített
+{} siempre muestra tu vehículo	A(z) {} mindig mutatja a járművedet
+{} no tiene tarjeta del vehículo	A(z) {} témában nincs járműkártya
+{} tiene su propio velocímetro	A(z) {} témának saját sebességmérője van
+Con {} se navega con «Ir a…» del mapa	A(z) {} témában a térkép „Ugrás ide…” mezőjével navigálsz
+La barra de {} no tiene espacio para los nombres	A(z) {} sávjában nincs hely a neveknek
+{} tiene su propia tarjeta de mantenimientos	A(z) {} témának saját karbantartási kártyája van
+Tema en uso: {}	Használt téma: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	A halványított beállítások ennél a témánál nem változtatnak semmit. Témaváltás után újra működnek.
+Cambiar tema	Téma cseréje
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	Prémium témánál a sáv vagy látszik, vagy rejtve van. Az oldala lent van, ha a téma engedi
+Visible	Látható
+Lado de la barra	A sáv oldala
+Del lado del conductor (volante a la derecha: Derecha)	A vezető oldalán (jobbkormányos autó: Jobb)
+Con {}, Muy grande y Enorme se ven como Grande	A(z) {} témában a Nagyon nagy és az Óriási úgy néz ki, mint a Nagy
+Botones del mapa	Térkép gombjai
+Ajustes de {}	{} beállításai
+Pantalla	Kijelző
+Tu carro	Az autód
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Az Aurora és a Cobalto ingyenes. A többi 5 USD adománnyal, vagy két téma esetén 8 USD-vel oldható fel. A StradaOS minden funkciója ingyenes marad.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Az Aurora és a Cobalto ingyenes. A többi adománnyal oldható fel. A StradaOS minden funkciója ingyenes marad.
+Quitar	Eltávolítás
+Ver más	Bővebben
+Vista del mapa	Térképnézet
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: a térkép megdől, és több utat látsz magad előtt (legjobb a «Haladási irány» beállítással). Ha a kijelző lelassul, válts vissza 2D-re
+Nombre de la calle	Utcanév
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Az autó alatt, mint a Waze-ben. Offline térképpel a .map fájlból jön, különben interneten kérdezi le
+Mapa en 3D (inclinado) y nombre de la calle	3D (döntött) térkép és utcanév
+nombre de la calle desde el mapa sin conexión	utcanév az offline térképből
+nombre de la calle por internet (Photon)	utcanév interneten (Photon)
+Pantalla del celular	Telefon képernyője
+Ampliar	Nagyítás
+Ajustes de la pantalla del celular	Telefon képernyő beállításai
+Apagada en Ajustes → Conexión	Kikapcsolva: Beállítások → Kapcsolat
+Buscando celulares en la red…	Telefonok keresése a hálózaton…
+Esta pantalla: %s	Ez a képernyő: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	Lásd és használd itt a telefonodat: térkép, zene vagy bármely alkalmazás
+Sin red: conecta la pantalla al Wi-Fi	Nincs hálózat: csatlakoztasd a képernyőt Wi-Fi-hez
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: egyelőre nem. iPhone-nal használd a CarPlayt (adapter); Androiddal az Android Auto is jó.
+Instala StradaOS Link	Telepítsd a StradaOS Linket
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	Android telefonodon (5 vagy újabb): olvasd be a kódot, vagy nyisd meg a StradaOS oldalát.
+Conecta los dos a la misma red	Csatlakoztasd mindkettőt ugyanahhoz a hálózathoz
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	A legegyszerűbb: a képernyő a telefon hotspotjára csatlakozik.
+Toca «Transmitir» en el celular	Koppints a telefonon a „Küldés” gombra
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Az Android minden alkalommal engedélyt kér. A hang továbbra is az autó Bluetooth-án szól.
+Versión de StradaOS Link distinta: actualiza las dos apps	Eltérő StradaOS Link-verzió: frissítsd mindkét alkalmazást
+Esa app no es StradaOS Link oficial	Ez az alkalmazás nem a hivatalos StradaOS Link
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	Lásd itt Android telefonodat a StradaOS Link alkalmazással, Wi-Fin keresztül
+Abrir el panel del celular	Telefonpanel megnyitása
+También con la pestaña del borde o un botón «Celular» en la barra	A szélen lévő füllel vagy a sáv „Telefon” gombjával is
+Del lado contrario al panel del vehículo	A jármű panellel ellentétes oldalon
+Dirección de esta pantalla	A képernyő címe
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	Ha a telefon nem találja meg magától: írd be a StradaOS Linkben
+Sin red	Nincs hálózat
+Descargar StradaOS Link	StradaOS Link letöltése
+La app gratis para el celular (Android 5 o más nuevo)	Ingyenes alkalmazás a telefonra (Android 5 vagy újabb)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Telepítsd a StradaOS Linket Android telefonodra, hogy itt lásd a képernyőjét.
+Celular conectado: ábrelo con la pestaña del borde	Telefon csatlakoztatva: nyisd meg a széli füllel
+Enciende «Pantalla del celular» para usar StradaOS Link	Kapcsold be a „Telefon képernyője” opciót a StradaOS Linkhez
+Tarjetas junto al celular	Kártyák a telefon mellett
+Clima, velocidad y accesos directos al lado del video	Időjárás, sebesség és parancsikonok a videó mellett
+Pasar el sonido al Bluetooth	Hang átváltása Bluetoothra
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	A telefon csatlakozásakor rövid időre megnyitja a „Bluetooth audio” alkalmazást, hogy a hang az autóból szóljon
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	Vezetés közben a telefon képernyőjét csak térképhez, zenéhez és hívásokhoz használd. Ne nézz videót és ne játssz: veszélyes, és sok országban tilos.
+Atrás	Vissza
+Inicio	Kezdőképernyő
+Recientes	Legutóbbiak
+Actualiza StradaOS Link para tocar el celular desde aquí	Frissítsd a StradaOS Linket, hogy innen vezérelhesd a telefont
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	A telefonnak Android 7 vagy újabb kell ahhoz, hogy innen vezérelhető legyen
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	Ha innen szeretnéd vezérelni a telefont, kapcsold be az érintéses vezérlést a StradaOS Linkben
+Girar el celular	Telefon elforgatása
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	Ha innen szeretnéd elforgatni a telefont, engedélyezd a StradaOS Linkben a „Megjelenítés más alkalmazások felett” lehetőséget
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Fekvő telefon: a csak álló módban működő appok furcsán nézhetnek ki
+Celular como estaba	Telefon az eredeti állásban
+Sin celular	Nincs telefon
+Fondo de Mirage Glass	Mirage Glass háttérkép
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	Az üveg mögött látszik. Válassz egy beépítettet vagy saját képet.
+Líquido	Folyékony
+Boreal	Sarki fény
+Océano	Óceán
+Dunas	Dűnék
+Neón	Neon
+Bosque	Erdő
+Tu imagen	Saját kép
+Memoria o USB	Tárhely vagy USB
+Elegir imagen…	Kép választása…
+Vidrio	Üveg
+Suave	Enyhe
+Fuerte	Erős
+Oscurecer el fondo	Háttér sötétítése
+Un poco	Kicsit
+Fondo	Háttérkép
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	Az üveg mögött. Hosszan nyomva a kezdőképernyő egy üres részét is
+Ventana del celular	Telefon ablaka
+Sin celular conectado muestra el mapa en vivo	Csatlakoztatott telefon nélkül az élő térképet mutatja
+Con {} la ventana muestra el mapa o tu celular	A(z) {} ablaka a térképet vagy a telefonodat mutatja
+Máx	Max
+Mín	Min
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Üvegkártyák a választott háttérképen (9 beépített vagy saját kép). A StradaOS Link telefonablaka oldalt van, telefon nélkül az élő térképet mutatja. Az idő, az időjárás, a sebességmérő három stílusban és a lejátszó a borítóval az üveg mögött. Hosszan nyomd meg a háttér egy üres részét a cseréjéhez.

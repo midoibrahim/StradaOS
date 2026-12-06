@@ -1967,3 +1967,134 @@ Próximos mantenimientos	Penyelenggaraan akan datang
 Los mantenimientos van del otro lado.	Penyelenggaraan di sebelah yang satu lagi.
 A un costado o abajo de todo.	Di sisi atau di paling bawah.
 Está oculta en Barra de apps → Diseño de la barra.	Ia disembunyikan dalam Bar aplikasi → Reka letak bar.
+
+# claves nuevas desde upstream 2.46
+Editar ícono	Edit ikon
+El mismo en los dos temas	Sama untuk kedua-dua tema
+Uno para cada tema	Satu untuk setiap tema
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Ketik ikon untuk menukarnya. Paling baik imej PNG segi empat sama dengan latar belakang lutsinar
+Ícono para los dos temas	Ikon untuk kedua-dua tema
+Ícono para el tema claro	Ikon untuk tema cerah
+Ícono para el tema oscuro	Ikon untuk tema gelap
+Ícono original	Ikon asal
+Elige la imagen	Pilih imej
+Buscando imágenes…	Mencari imej…
+Abriendo la imagen…	Membuka imej…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Tiada imej dijumpai (.png/.jpg). Salin ke pemacu USB atau ke Download.
+No se pudo guardar el ícono	Tidak dapat menyimpan ikon
+Modo del mapa	Mod peta
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Berasingan daripada tema antara muka. Auto: ikut jadual. Sistem: ikut mod gelap skrin
+Igual que la interfaz	Sama seperti antara muka
+Mapa oscuro desde	Peta gelap dari
+Mapa claro desde	Peta cerah dari
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	Unit papan pemuka anda, untuk minyak dan penyelenggaraan (cth. kereta import yang menunjukkan batu)
+Como la velocidad	Sama seperti kelajuan
+Reproducir al abrir	Main apabila dibuka
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Meminta aplikasi mula memainkan muzik. Hampir semua aplikasi muzik menerimanya; sesetengah radio kilang tidak
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Anda tidak memilih sebarang imej: ikon kekal seperti asal. Ketik Cerah atau Gelap untuk memilih satu
+Cuidado con las estafas	Awas penipuan
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS adalah percuma dan tidak dijual. stradaos.com dan laman yang serupa bukan milik kami: jangan bayar atau muat turun apa-apa dari sana. Satu-satunya sumber rasmi ialah:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Jika ada laman web baharu suatu hari nanti, kami akan umumkan di sini dan di tempat kami selalu mempromosikan StradaOS.
+Descarga oficial	Muat turun rasmi
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS adalah percuma. Muat turun hanya dari GitHub atau dari laman web kami
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS adalah percuma dan tidak dijual. Satu-satunya sumber rasmi ialah GitHub (github.com/lordnordic-debug/StradaOS) dan laman web kami:
+Con {} el reproductor va sobre el mapa	Dalam {} pemain muzik terletak di atas peta
+Con {} las tarjetas tienen un lugar fijo	Dalam {} kad mempunyai tempat tetap
+{} siempre muestra tu vehículo	{} sentiasa menunjukkan kenderaan anda
+{} no tiene tarjeta del vehículo	{} tiada kad kenderaan
+{} tiene su propio velocímetro	{} mempunyai meter kelajuan sendiri
+Con {} se navega con «Ir a…» del mapa	Dalam {} navigasi dibuat dengan «Pergi ke…» pada peta
+La barra de {} no tiene espacio para los nombres	Bar {} tiada ruang untuk nama
+{} tiene su propia tarjeta de mantenimientos	{} mempunyai kad penyelenggaraan sendiri
+Tema en uso: {}	Tema digunakan: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	Pilihan yang dimalapkan tidak mengubah apa-apa dengan tema ini. Ia berfungsi semula jika anda menukar tema.
+Cambiar tema	Tukar tema
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	Dengan tema premium, bar sama ada dipaparkan atau disembunyikan. Sisinya di bawah jika tema membenarkan
+Visible	Dipaparkan
+Lado de la barra	Sisi bar
+Del lado del conductor (volante a la derecha: Derecha)	Di sisi pemandu (pemanduan kanan: Kanan)
+Con {}, Muy grande y Enorme se ven como Grande	Dalam {}, Sangat besar dan Gergasi kelihatan seperti Besar
+Botones del mapa	Butang peta
+Ajustes de {}	Tetapan {}
+Pantalla	Paparan
+Tu carro	Kereta anda
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora dan Cobalto percuma. Yang lain dibuka dengan derma 5 USD, atau 8 USD untuk dua tema. Semua ciri StradaOS kekal percuma.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora dan Cobalto percuma. Yang lain dibuka dengan derma. Semua ciri StradaOS kekal percuma.
+Quitar	Buang
+Ver más	Lagi
+Vista del mapa	Paparan peta
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: peta condong dan anda nampak lebih banyak jalan di hadapan (terbaik dengan «Ikut arah anda»). Jika skrin jadi perlahan, kembali ke 2D
+Nombre de la calle	Nama jalan
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Di bawah kereta, seperti dalam Waze. Dengan peta luar talian ia datang dari fail .map; jika tidak, ia ditanya melalui internet
+Mapa en 3D (inclinado) y nombre de la calle	Peta 3D (condong) dan nama jalan
+nombre de la calle desde el mapa sin conexión	nama jalan daripada peta luar talian
+nombre de la calle por internet (Photon)	nama jalan melalui internet (Photon)
+Pantalla del celular	Skrin telefon
+Ampliar	Besarkan
+Ajustes de la pantalla del celular	Tetapan skrin telefon
+Apagada en Ajustes → Conexión	Dimatikan dalam Tetapan → Sambungan
+Buscando celulares en la red…	Mencari telefon dalam rangkaian…
+Esta pantalla: %s	Skrin ini: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	Lihat dan guna telefon anda di sini: peta, muzik atau apa-apa aplikasi
+Sin red: conecta la pantalla al Wi-Fi	Tiada rangkaian: sambungkan skrin ke Wi-Fi
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: belum lagi. Dengan iPhone guna CarPlay (penyesuai); dengan Android anda juga boleh guna Android Auto.
+Instala StradaOS Link	Pasang StradaOS Link
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	Pada telefon Android anda (5 atau lebih baharu): imbas kod atau layari laman StradaOS.
+Conecta los dos a la misma red	Sambungkan kedua-duanya ke rangkaian yang sama
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	Paling mudah: skrin disambungkan ke titik panas (hotspot) telefon.
+Toca «Transmitir» en el celular	Ketik «Pancar» pada telefon
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Android meminta kebenaran setiap kali. Bunyi tetap melalui Bluetooth kereta.
+Versión de StradaOS Link distinta: actualiza las dos apps	Versi StradaOS Link berbeza: kemas kini kedua-dua aplikasi
+Esa app no es StradaOS Link oficial	Aplikasi itu bukan StradaOS Link rasmi
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	Lihat telefon Android anda di sini dengan aplikasi StradaOS Link, melalui Wi-Fi
+Abrir el panel del celular	Buka panel telefon
+También con la pestaña del borde o un botón «Celular» en la barra	Juga dengan tab di tepi atau butang «Telefon» pada bar
+Del lado contrario al panel del vehículo	Di sisi bertentangan panel kenderaan
+Dirección de esta pantalla	Alamat skrin ini
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	Jika telefon tidak menemuinya sendiri: taipkan dalam StradaOS Link
+Sin red	Tiada rangkaian
+Descargar StradaOS Link	Muat turun StradaOS Link
+La app gratis para el celular (Android 5 o más nuevo)	Aplikasi percuma untuk telefon (Android 5 atau lebih baharu)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Pasang StradaOS Link pada telefon Android anda untuk melihat skrinnya di sini.
+Celular conectado: ábrelo con la pestaña del borde	Telefon disambungkan: buka dengan tab di tepi
+Enciende «Pantalla del celular» para usar StradaOS Link	Hidupkan «Skrin telefon» untuk menggunakan StradaOS Link
+Tarjetas junto al celular	Kad di sebelah telefon
+Clima, velocidad y accesos directos al lado del video	Cuaca, kelajuan dan pintasan di sebelah video
+Pasar el sonido al Bluetooth	Tukar bunyi ke Bluetooth
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	Apabila telefon bersambung, buka «Audio Bluetooth» sebentar supaya bunyi keluar melalui kereta
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	Semasa memandu, gunakan skrin telefon hanya untuk peta, muzik dan panggilan. Jangan tonton video atau bermain permainan: ia berbahaya dan dilarang di banyak negara.
+Atrás	Kembali
+Inicio	Utama
+Recientes	Terkini
+Actualiza StradaOS Link para tocar el celular desde aquí	Kemas kini StradaOS Link untuk mengawal telefon dari sini
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	Telefon anda perlu Android 7 atau lebih baharu untuk dikawal dari sini
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	Untuk mengawal telefon dari sini, hidupkan kawalan sentuh dalam StradaOS Link
+Girar el celular	Putar telefon
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	Untuk memutar telefon dari sini, benarkan «Papar di atas apl lain» dalam StradaOS Link
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Telefon dalam landskap: apl yang hanya berfungsi dalam potret mungkin kelihatan pelik
+Celular como estaba	Telefon seperti tadi
+Sin celular	Tiada telefon
+Fondo de Mirage Glass	Kertas dinding Mirage Glass
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	Ia kelihatan di sebalik kaca. Pilih yang disertakan atau imej anda sendiri.
+Líquido	Cecair
+Boreal	Boreal
+Océano	Lautan
+Dunas	Bukit pasir
+Neón	Neon
+Bosque	Hutan
+Tu imagen	Imej anda
+Memoria o USB	Memori atau USB
+Elegir imagen…	Pilih imej…
+Vidrio	Kaca
+Suave	Lembut
+Fuerte	Kuat
+Oscurecer el fondo	Gelapkan latar
+Un poco	Sedikit
+Fondo	Kertas dinding
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	Di sebalik kaca. Juga dengan menekan lama ruang kosong di skrin utama
+Ventana del celular	Tetingkap telefon
+Sin celular conectado muestra el mapa en vivo	Tanpa telefon disambung ia menunjukkan peta langsung
+Con {} la ventana muestra el mapa o tu celular	Dalam {} tetingkap menunjukkan peta atau telefon anda
+Máx	Maks
+Mín	Min
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Kad kaca di atas kertas dinding pilihan anda (9 disertakan atau imej anda sendiri). Tetingkap telefon StradaOS Link berada di satu sisi dan, tanpa telefon, menunjukkan peta langsung. Masa, cuaca, meter kelajuan dalam tiga gaya dan pemain dengan kulit album di sebalik kaca. Tekan lama ruang kosong pada kertas dinding untuk menukarnya.

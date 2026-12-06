@@ -1983,7 +1983,6 @@ Google Maps por defecto; toca para elegir Waze, Spotify, YouTube u otra	Google M
 ↺  Automático (Google Maps)	↺  Automatic (Google Maps)
 Escala de la app en tarjeta	In-card app scale
 Compacta reduce las barras de Google Maps para ver más mapa	Compact shrinks Google Maps bars so you see more of the road
-Compacta	Compact
 Motor de app en tarjeta	In-card app engine
 Toca para activar por ADB inalámbrico / Root o revisar el estado	Tap to activate via Wireless ADB / Root or check status
 Requiere Android 8.0 o superior	Requires Android 8.0 or newer
@@ -2033,3 +2032,134 @@ Reproductor (fija)	Player (fixed)
 Vacía, toca para elegir una app	Empty, tap to choose an app
 Páginas de la tarjeta	Player card pages
 El reproductor es la página 1. Añade hasta 3 apps que se abren al pasar la tarjeta y siguen vivas detrás.	The player is page 1. Add up to 3 apps that open when you swipe the card and keep running behind it.
+
+# claves nuevas desde upstream 2.46
+Editar ícono	Edit icon
+El mismo en los dos temas	Same for both themes
+Uno para cada tema	One for each theme
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Tap an icon to change it. A square PNG with a transparent background works best
+Ícono para los dos temas	Icon for both themes
+Ícono para el tema claro	Icon for the light theme
+Ícono para el tema oscuro	Icon for the dark theme
+Ícono original	Original icon
+Elige la imagen	Choose the image
+Buscando imágenes…	Looking for images…
+Abriendo la imagen…	Opening the image…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	No images found (.png/.jpg). Copy them to the USB drive or to Download.
+No se pudo guardar el ícono	Couldn't save the icon
+Modo del mapa	Map mode
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Separate from the interface theme. Auto: by schedule. System: follows the screen's dark mode
+Igual que la interfaz	Same as the interface
+Mapa oscuro desde	Dark map from
+Mapa claro desde	Light map from
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	Your dashboard's unit, for oil and maintenance (e.g. an imported car that shows miles)
+Como la velocidad	Same as speed
+Reproducir al abrir	Play when opened
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Asks the app to start playing. Almost all music apps accept it; some factory radios don't
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	You didn't choose an image: the icon stays as it was. Tap Light or Dark to choose one
+Cuidado con las estafas	Beware of scams
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS is free and not for sale. stradaos.com and similar sites are not ours: don't pay or download anything there. The only official sources are:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	If there is ever a new website, we'll announce it here and wherever we've always promoted StradaOS.
+Descarga oficial	Official download
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS is free. Only download it from GitHub or from our website
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS is free and not for sale. The only official sources are GitHub (github.com/lordnordic-debug/StradaOS) and our website:
+Con {} el reproductor va sobre el mapa	In {} the player sits on the map
+Con {} las tarjetas tienen un lugar fijo	In {} the cards have a fixed place
+{} siempre muestra tu vehículo	{} always shows your vehicle
+{} no tiene tarjeta del vehículo	{} has no vehicle card
+{} tiene su propio velocímetro	{} has its own speedometer
+Con {} se navega con «Ir a…» del mapa	In {} you navigate with “Go to…” on the map
+La barra de {} no tiene espacio para los nombres	The {} bar has no room for names
+{} tiene su propia tarjeta de mantenimientos	{} has its own maintenance card
+Tema en uso: {}	Theme in use: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	Dimmed options don't change anything with this theme. They work again if you change themes.
+Cambiar tema	Change theme
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	With a premium theme, the bar is either shown or hidden. Its side is below if the theme allows it
+Visible	Shown
+Lado de la barra	Bar position
+Del lado del conductor (volante a la derecha: Derecha)	On the driver's side (right-hand drive: Right)
+Con {}, Muy grande y Enorme se ven como Grande	In {}, Extra large and Huge look like Large
+Botones del mapa	Map buttons
+Ajustes de {}	{} settings
+Pantalla	Display
+Tu carro	Your car
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalto are free. The others are unlocked with a donation of 5 USD, or 8 USD for two themes. All StradaOS features remain free.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalto are free. The others are unlocked with a donation. All StradaOS features remain free.
+Quitar	Remove
+Ver más	More
+Vista del mapa	Map view
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: the map tilts so you see more road ahead (best with «Direction of travel»). If the screen gets slow, go back to 2D
+Nombre de la calle	Street name
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Below the car, like in Waze. With the offline map it comes from the .map file; otherwise it is looked up online
+Mapa en 3D (inclinado) y nombre de la calle	3D (tilted) map and street name
+nombre de la calle desde el mapa sin conexión	street name from the offline map
+nombre de la calle por internet (Photon)	street name online (Photon)
+Pantalla del celular	Phone screen
+Ampliar	Enlarge
+Ajustes de la pantalla del celular	Phone screen settings
+Apagada en Ajustes → Conexión	Off in Settings → Connection
+Buscando celulares en la red…	Looking for phones on the network…
+Esta pantalla: %s	This screen: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	See and use your phone here: maps, music or any app you like
+Sin red: conecta la pantalla al Wi-Fi	No network: connect the screen to Wi-Fi
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: not for now. With iPhone use CarPlay (adapter); with Android you can also use Android Auto.
+Instala StradaOS Link	Install StradaOS Link
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	On your Android phone (5 or newer): scan the code or go to the StradaOS website.
+Conecta los dos a la misma red	Connect both to the same network
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	Easiest: the screen connects to the phone's hotspot.
+Toca «Transmitir» en el celular	Tap “Cast” on the phone
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Android asks for permission every time. Sound keeps going through the car's Bluetooth.
+Versión de StradaOS Link distinta: actualiza las dos apps	Different StradaOS Link version: update both apps
+Esa app no es StradaOS Link oficial	That app is not the official StradaOS Link
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	See your Android phone here with the StradaOS Link app, over Wi-Fi
+Abrir el panel del celular	Open the phone panel
+También con la pestaña del borde o un botón «Celular» en la barra	Also with the edge tab or a “Phone” button on the bar
+Del lado contrario al panel del vehículo	On the side opposite the vehicle panel
+Dirección de esta pantalla	This screen's address
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	In case the phone doesn't find it by itself: type it in StradaOS Link
+Sin red	No network
+Descargar StradaOS Link	Download StradaOS Link
+La app gratis para el celular (Android 5 o más nuevo)	The free app for your phone (Android 5 or newer)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Install StradaOS Link on your Android phone to see its screen here.
+Celular conectado: ábrelo con la pestaña del borde	Phone connected: open it with the edge tab
+Enciende «Pantalla del celular» para usar StradaOS Link	Turn on “Phone screen” to use StradaOS Link
+Tarjetas junto al celular	Cards next to the phone
+Clima, velocidad y accesos directos al lado del video	Weather, speed and shortcuts next to the video
+Pasar el sonido al Bluetooth	Switch sound to Bluetooth
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	When the phone connects, briefly opens “Bluetooth Audio” so the sound plays through the car
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	While driving, use the phone screen only for maps, music and calls. Don't watch videos or play games: it's dangerous and illegal in many countries.
+Atrás	Back
+Inicio	Home
+Recientes	Recents
+Actualiza StradaOS Link para tocar el celular desde aquí	Update StradaOS Link to control your phone from here
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	Your phone needs Android 7 or newer to be controlled from here
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	To control your phone from here, turn on touch control in StradaOS Link
+Girar el celular	Rotate phone
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	To rotate your phone from here, allow “Display over other apps” in StradaOS Link
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Phone in landscape: apps that only work in portrait may look odd
+Celular como estaba	Phone back to normal
+Sin celular	No phone
+Fondo de Mirage Glass	Mirage Glass wallpaper
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	It shows behind the glass. Pick one of ours or your own image.
+Líquido	Liquid
+Boreal	Boreal
+Océano	Ocean
+Dunas	Dunes
+Neón	Neon
+Bosque	Forest
+Tu imagen	Your image
+Memoria o USB	Storage or USB
+Elegir imagen…	Choose image…
+Vidrio	Glass
+Suave	Soft
+Fuerte	Strong
+Oscurecer el fondo	Darken the wallpaper
+Un poco	A little
+Fondo	Wallpaper
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	Behind the glass. Also by long-pressing an empty spot on the home screen
+Ventana del celular	Phone window
+Sin celular conectado muestra el mapa en vivo	With no phone connected it shows the live map
+Con {} la ventana muestra el mapa o tu celular	In {} the window shows the map or your phone
+Máx	High
+Mín	Low
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Glass cards over the wallpaper you choose (9 included or your own image). The StradaOS Link phone window sits on one side and, with no phone, shows the live map. The time, the weather, the speedometer in its three styles and the player with the album art behind the glass. Long-press an empty spot of the wallpaper to change it.

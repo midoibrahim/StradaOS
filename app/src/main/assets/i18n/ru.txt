@@ -1942,3 +1942,134 @@ Próximos mantenimientos	Ближайшее обслуживание
 Los mantenimientos van del otro lado.	Обслуживание будет с другой стороны.
 A un costado o abajo de todo.	Сбоку или в самом низу.
 Está oculta en Barra de apps → Diseño de la barra.	Скрыта в разделе «Панель приложений → Расположение панели».
+
+# claves nuevas desde upstream 2.46
+Editar ícono	Изменить значок
+El mismo en los dos temas	Одинаковый для обеих тем
+Uno para cada tema	Свой для каждой темы
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Нажмите на значок, чтобы изменить его. Лучше всего квадратное изображение PNG с прозрачным фоном
+Ícono para los dos temas	Значок для обеих тем
+Ícono para el tema claro	Значок для светлой темы
+Ícono para el tema oscuro	Значок для тёмной темы
+Ícono original	Исходный значок
+Elige la imagen	Выберите изображение
+Buscando imágenes…	Поиск изображений…
+Abriendo la imagen…	Открываем изображение…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Изображения (.png/.jpg) не найдены. Скопируйте их на USB-накопитель или в папку Download.
+No se pudo guardar el ícono	Не удалось сохранить значок
+Modo del mapa	Режим карты
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Отдельно от темы интерфейса. Авто: по расписанию. Система: следует тёмной теме экрана
+Igual que la interfaz	Как в интерфейсе
+Mapa oscuro desde	Тёмная карта с
+Mapa claro desde	Светлая карта с
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	Единица вашей приборной панели, для масла и обслуживания (например, импортный автомобиль, который показывает мили)
+Como la velocidad	Как у скорости
+Reproducir al abrir	Воспроизводить при открытии
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Просит приложение начать воспроизведение. Почти все музыкальные приложения это принимают; некоторые штатные радио — нет
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Вы не выбрали изображение: значок остаётся прежним. Нажмите «Светлый» или «Тёмный», чтобы выбрать
+Cuidado con las estafas	Осторожно, мошенники
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS бесплатен и не продаётся. stradaos.com и похожие сайты не наши: ничего там не оплачивайте и не скачивайте. Единственные официальные источники:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Если когда-нибудь появится новый сайт, мы объявим об этом здесь и там, где всегда рассказывали о StradaOS.
+Descarga oficial	Официальная загрузка
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS бесплатен. Скачивайте его только с GitHub или с нашего сайта
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS бесплатен и не продаётся. Единственные официальные источники — GitHub (github.com/lordnordic-debug/StradaOS) и наш сайт:
+Con {} el reproductor va sobre el mapa	В теме {} плеер лежит на карте
+Con {} las tarjetas tienen un lugar fijo	В теме {} у карточек фиксированное место
+{} siempre muestra tu vehículo	{} всегда показывает ваш автомобиль
+{} no tiene tarjeta del vehículo	В теме {} нет карточки автомобиля
+{} tiene su propio velocímetro	У темы {} свой спидометр
+Con {} se navega con «Ir a…» del mapa	В теме {} навигация через «Куда…» на карте
+La barra de {} no tiene espacio para los nombres	На панели {} нет места для названий
+{} tiene su propia tarjeta de mantenimientos	У темы {} своя карточка обслуживания
+Tema en uso: {}	Текущая тема: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	Приглушённые настройки ничего не меняют в этой теме. Они снова заработают, если сменить тему.
+Cambiar tema	Сменить тему
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	В премиум-теме панель можно только показать или скрыть. Сторона — ниже, если тема это позволяет
+Visible	Показана
+Lado de la barra	Сторона панели
+Del lado del conductor (volante a la derecha: Derecha)	Со стороны водителя (правый руль: Справа)
+Con {}, Muy grande y Enorme se ven como Grande	В теме {} «Очень крупные» и «Огромные» выглядят как «Крупные»
+Botones del mapa	Кнопки карты
+Ajustes de {}	Настройки {}
+Pantalla	Экран
+Tu carro	Ваш автомобиль
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora и Cobalto бесплатны. Остальные открываются пожертвованием 5 USD или 8 USD за две темы. Все функции StradaOS остаются бесплатными.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora и Cobalto бесплатны. Остальные открываются пожертвованием. Все функции StradaOS остаются бесплатными.
+Quitar	Убрать
+Ver más	Подробнее
+Vista del mapa	Вид карты
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: карта наклоняется, и впереди видно больше дороги (лучше с «По направлению движения»). Если экран тормозит, вернитесь к 2D
+Nombre de la calle	Название улицы
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Под машиной, как в Waze. С офлайн-картой берётся из файла .map; иначе запрашивается через интернет
+Mapa en 3D (inclinado) y nombre de la calle	3D-карта (наклонная) и название улицы
+nombre de la calle desde el mapa sin conexión	название улицы из офлайн-карты
+nombre de la calle por internet (Photon)	название улицы через интернет (Photon)
+Pantalla del celular	Экран телефона
+Ampliar	Увеличить
+Ajustes de la pantalla del celular	Настройки экрана телефона
+Apagada en Ajustes → Conexión	Выключено в Настройки → Подключение
+Buscando celulares en la red…	Поиск телефонов в сети…
+Esta pantalla: %s	Этот экран: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	Смотрите и используйте телефон здесь: карты, музыка или любое приложение
+Sin red: conecta la pantalla al Wi-Fi	Нет сети: подключите экран к Wi-Fi
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: пока нет. С iPhone используйте CarPlay (адаптер); с Android можно также Android Auto.
+Instala StradaOS Link	Установите StradaOS Link
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	На телефоне Android (5 или новее): отсканируйте код или откройте сайт StradaOS.
+Conecta los dos a la misma red	Подключите оба к одной сети
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	Проще всего: экран подключается к точке доступа (hotspot) телефона.
+Toca «Transmitir» en el celular	Нажмите «Транслировать» на телефоне
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Android каждый раз спрашивает разрешение. Звук по-прежнему идёт через Bluetooth машины.
+Versión de StradaOS Link distinta: actualiza las dos apps	Другая версия StradaOS Link: обновите оба приложения
+Esa app no es StradaOS Link oficial	Это приложение — не официальный StradaOS Link
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	Смотрите здесь свой Android-телефон через приложение StradaOS Link по Wi-Fi
+Abrir el panel del celular	Открыть панель телефона
+También con la pestaña del borde o un botón «Celular» en la barra	Также вкладкой у края или кнопкой «Телефон» на панели
+Del lado contrario al panel del vehículo	С противоположной от панели автомобиля стороны
+Dirección de esta pantalla	Адрес этого экрана
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	Если телефон не найдёт сам: введите его в StradaOS Link
+Sin red	Нет сети
+Descargar StradaOS Link	Скачать StradaOS Link
+La app gratis para el celular (Android 5 o más nuevo)	Бесплатное приложение для телефона (Android 5 или новее)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Установите StradaOS Link на свой Android-телефон, чтобы видеть его экран здесь.
+Celular conectado: ábrelo con la pestaña del borde	Телефон подключён: откройте его вкладкой у края
+Enciende «Pantalla del celular» para usar StradaOS Link	Включите «Экран телефона», чтобы использовать StradaOS Link
+Tarjetas junto al celular	Карточки рядом с телефоном
+Clima, velocidad y accesos directos al lado del video	Погода, скорость и ярлыки рядом с видео
+Pasar el sonido al Bluetooth	Переключить звук на Bluetooth
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	При подключении телефона ненадолго открывает «Bluetooth-аудио», чтобы звук шёл через машину
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	Во время вождения используйте экран телефона только для карт, музыки и звонков. Не смотрите видео и не играйте: это опасно и во многих странах запрещено.
+Atrás	Назад
+Inicio	Главный экран
+Recientes	Недавние
+Actualiza StradaOS Link para tocar el celular desde aquí	Обновите StradaOS Link, чтобы управлять телефоном отсюда
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	Для управления отсюда на телефоне нужен Android 7 или новее
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	Чтобы управлять телефоном отсюда, включите сенсорное управление в StradaOS Link
+Girar el celular	Повернуть телефон
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	Чтобы поворачивать телефон отсюда, разрешите «Поверх других приложений» в StradaOS Link
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Телефон в горизонтальном режиме: приложения, работающие только вертикально, могут выглядеть странно
+Celular como estaba	Телефон как раньше
+Sin celular	Нет телефона
+Fondo de Mirage Glass	Фон Mirage Glass
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	Виден за стеклом. Выберите один из встроенных или своё изображение.
+Líquido	Жидкость
+Boreal	Сияние
+Océano	Океан
+Dunas	Дюны
+Neón	Неон
+Bosque	Лес
+Tu imagen	Ваше изображение
+Memoria o USB	Память или USB
+Elegir imagen…	Выбрать изображение…
+Vidrio	Стекло
+Suave	Слабое
+Fuerte	Сильное
+Oscurecer el fondo	Затемнить фон
+Un poco	Немного
+Fondo	Фон
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	За стеклом. Также долгим нажатием на свободное место главного экрана
+Ventana del celular	Окно телефона
+Sin celular conectado muestra el mapa en vivo	Без подключённого телефона показывает живую карту
+Con {} la ventana muestra el mapa o tu celular	В {} окно показывает карту или ваш телефон
+Máx	Макс
+Mín	Мин
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Стеклянные карточки поверх выбранного фона (9 встроенных или ваше изображение). Окно телефона StradaOS Link сбоку, а без телефона в нём живая карта. Время, погода, спидометр в трёх стилях и плеер с обложкой за стеклом. Долго нажмите на свободное место фона, чтобы сменить его.

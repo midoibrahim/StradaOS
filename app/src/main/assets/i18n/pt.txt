@@ -1970,3 +1970,134 @@ Próximos mantenimientos	Próximas manutenções
 Los mantenimientos van del otro lado.	As manutenções ficam do outro lado.
 A un costado o abajo de todo.	De um lado ou embaixo de tudo.
 Está oculta en Barra de apps → Diseño de la barra.	Está oculta em Barra de apps → Layout da barra.
+
+# claves nuevas desde upstream 2.46
+Editar ícono	Editar ícone
+El mismo en los dos temas	O mesmo nos dois temas
+Uno para cada tema	Um para cada tema
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Toque em um ícone para trocá-lo. O ideal é uma imagem PNG quadrada com fundo transparente
+Ícono para los dos temas	Ícone para os dois temas
+Ícono para el tema claro	Ícone para o tema claro
+Ícono para el tema oscuro	Ícone para o tema escuro
+Ícono original	Ícone original
+Elige la imagen	Escolha a imagem
+Buscando imágenes…	Procurando imagens…
+Abriendo la imagen…	Abrindo a imagem…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Não encontrei imagens (.png/.jpg). Copie-as para o pendrive ou para Download.
+No se pudo guardar el ícono	Não foi possível salvar o ícone
+Modo del mapa	Modo do mapa
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Separado do tema da interface. Auto: por horário. Sistema: segue o modo escuro da tela
+Igual que la interfaz	Igual à interface
+Mapa oscuro desde	Mapa escuro a partir de
+Mapa claro desde	Mapa claro a partir de
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	A do seu painel, para o óleo e as manutenções (p. ex. um carro importado que marca milhas)
+Como la velocidad	Igual à velocidade
+Reproducir al abrir	Reproduzir ao abrir
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Pede ao app que comece a tocar. Quase todos os apps de música aceitam; alguns rádios de fábrica não
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Você não escolheu nenhuma imagem: o ícone fica como estava. Toque em Claro ou Escuro para escolher uma
+Cuidado con las estafas	Cuidado com golpes
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	O StradaOS é grátis e não é vendido. stradaos.com e sites parecidos não são nossos: não pague nem baixe nada de lá. As únicas fontes oficiais são:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Se algum dia houver um site novo, vamos anunciar aqui e onde sempre divulgamos o StradaOS.
+Descarga oficial	Download oficial
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	O StradaOS é grátis. Baixe só pelo GitHub ou pelo nosso site
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	O StradaOS é grátis e não é vendido. As únicas fontes oficiais são o GitHub (github.com/lordnordic-debug/StradaOS) e o nosso site:
+Con {} el reproductor va sobre el mapa	No {} o player fica sobre o mapa
+Con {} las tarjetas tienen un lugar fijo	No {} os cartões têm um lugar fixo
+{} siempre muestra tu vehículo	{} sempre mostra o seu veículo
+{} no tiene tarjeta del vehículo	{} não tem cartão do veículo
+{} tiene su propio velocímetro	{} tem o próprio velocímetro
+Con {} se navega con «Ir a…» del mapa	No {} você navega com «Ir para…» do mapa
+La barra de {} no tiene espacio para los nombres	A barra do {} não tem espaço para os nomes
+{} tiene su propia tarjeta de mantenimientos	{} tem o próprio cartão de manutenções
+Tema en uso: {}	Tema em uso: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	As opções esmaecidas não mudam nada com este tema. Voltam a funcionar se você trocar de tema.
+Cambiar tema	Trocar tema
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	Com um tema premium, a barra aparece ou fica oculta. O lado está aqui embaixo se o tema permitir
+Visible	Visível
+Lado de la barra	Lado da barra
+Del lado del conductor (volante a la derecha: Derecha)	Do lado do motorista (volante à direita: Direita)
+Con {}, Muy grande y Enorme se ven como Grande	No {}, Muito grande e Enorme ficam como Grande
+Botones del mapa	Botões do mapa
+Ajustes de {}	Ajustes do {}
+Pantalla	Tela
+Tu carro	Seu carro
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora e Cobalto são grátis. Os outros são desbloqueados com uma doação de 5 USD, ou 8 USD por dois temas. Todas as funções do StradaOS continuam grátis.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora e Cobalto são grátis. Os outros são desbloqueados com uma doação. Todas as funções do StradaOS continuam grátis.
+Quitar	Remover
+Ver más	Ver mais
+Vista del mapa	Vista do mapa
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: o mapa se inclina e você vê mais estrada à frente (melhor com «Sua direção»). Se a tela ficar lenta, volte ao 2D
+Nombre de la calle	Nome da rua
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Abaixo do carro, como no Waze. Com o mapa offline vem do arquivo .map; senão, é consultado pela internet
+Mapa en 3D (inclinado) y nombre de la calle	Mapa em 3D (inclinado) e nome da rua
+nombre de la calle desde el mapa sin conexión	nome da rua do mapa offline
+nombre de la calle por internet (Photon)	nome da rua pela internet (Photon)
+Pantalla del celular	Tela do celular
+Ampliar	Ampliar
+Ajustes de la pantalla del celular	Ajustes da tela do celular
+Apagada en Ajustes → Conexión	Desligada em Ajustes → Conexão
+Buscando celulares en la red…	Procurando celulares na rede…
+Esta pantalla: %s	Esta tela: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	Veja e use seu celular aqui: mapas, música ou o app que quiser
+Sin red: conecta la pantalla al Wi-Fi	Sem rede: conecte a tela ao Wi-Fi
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: por enquanto não. Com iPhone use CarPlay (adaptador); com Android você também pode usar o Android Auto.
+Instala StradaOS Link	Instale o StradaOS Link
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	No seu celular Android (5 ou mais recente): escaneie o código ou acesse a página do StradaOS.
+Conecta los dos a la misma red	Conecte os dois à mesma rede
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	O mais fácil: a tela se conecta ao ponto de acesso (hotspot) do celular.
+Toca «Transmitir» en el celular	Toque em «Transmitir» no celular
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	O Android pede permissão toda vez. O som continua pelo Bluetooth do carro.
+Versión de StradaOS Link distinta: actualiza las dos apps	Versão diferente do StradaOS Link: atualize os dois apps
+Esa app no es StradaOS Link oficial	Esse app não é o StradaOS Link oficial
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	Veja seu celular Android aqui com o app StradaOS Link, por Wi-Fi
+Abrir el panel del celular	Abrir o painel do celular
+También con la pestaña del borde o un botón «Celular» en la barra	Também pela aba da borda ou um botão «Celular» na barra
+Del lado contrario al panel del vehículo	Do lado oposto ao painel do veículo
+Dirección de esta pantalla	Endereço desta tela
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	Caso o celular não a encontre sozinho: digite no StradaOS Link
+Sin red	Sem rede
+Descargar StradaOS Link	Baixar StradaOS Link
+La app gratis para el celular (Android 5 o más nuevo)	O app grátis para o celular (Android 5 ou mais recente)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Instale o StradaOS Link no seu celular Android para ver a tela dele aqui.
+Celular conectado: ábrelo con la pestaña del borde	Celular conectado: abra pela aba da borda
+Enciende «Pantalla del celular» para usar StradaOS Link	Ligue «Tela do celular» para usar o StradaOS Link
+Tarjetas junto al celular	Cartões ao lado do celular
+Clima, velocidad y accesos directos al lado del video	Clima, velocidade e atalhos ao lado do vídeo
+Pasar el sonido al Bluetooth	Passar o som para o Bluetooth
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	Ao conectar o celular, abre por um instante o «Áudio Bluetooth» para o som sair pelo carro
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	Enquanto dirige, use a tela do celular só para mapas, música e chamadas. Não assista vídeos nem jogue: é perigoso e proibido em muitos países.
+Atrás	Voltar
+Inicio	Início
+Recientes	Recentes
+Actualiza StradaOS Link para tocar el celular desde aquí	Atualize o StradaOS Link para tocar no celular por aqui
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	Seu celular precisa do Android 7 ou mais novo para ser tocado por aqui
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	Para tocar no celular por aqui, ative o controle por toque no StradaOS Link
+Girar el celular	Girar o celular
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	Para girar o celular por aqui, permita «Sobrepor a outros apps» no StradaOS Link
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Celular na horizontal: apps que só funcionam na vertical podem ficar estranhos
+Celular como estaba	Celular como estava
+Sin celular	Sem celular
+Fondo de Mirage Glass	Fundo do Mirage Glass
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	Aparece atrás do vidro. Escolha um incluído ou uma imagem sua.
+Líquido	Líquido
+Boreal	Boreal
+Océano	Oceano
+Dunas	Dunas
+Neón	Néon
+Bosque	Floresta
+Tu imagen	Sua imagem
+Memoria o USB	Memória ou USB
+Elegir imagen…	Escolher imagem…
+Vidrio	Vidro
+Suave	Suave
+Fuerte	Forte
+Oscurecer el fondo	Escurecer o fundo
+Un poco	Um pouco
+Fondo	Fundo
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	Atrás do vidro. Também tocando e segurando um espaço livre do início
+Ventana del celular	Janela do celular
+Sin celular conectado muestra el mapa en vivo	Sem celular conectado mostra o mapa ao vivo
+Con {} la ventana muestra el mapa o tu celular	Com {} a janela mostra o mapa ou seu celular
+Máx	Máx
+Mín	Mín
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Cartões de vidro sobre o fundo que você escolher (9 incluídos ou uma imagem sua). A janela do celular do StradaOS Link fica de um lado e, sem celular, mostra o mapa ao vivo. A hora, o clima, o velocímetro nos três estilos e o player com a capa atrás do vidro. Toque e segure um espaço livre do fundo para trocá-lo.

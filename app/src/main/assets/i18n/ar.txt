@@ -1967,3 +1967,134 @@ Próximos mantenimientos	الصيانات القادمة
 Los mantenimientos van del otro lado.	تنتقل الصيانات إلى الجانب الآخر.
 A un costado o abajo de todo.	على أحد الجانبين أو في الأسفل تمامًا.
 Está oculta en Barra de apps → Diseño de la barra.	الشريط مخفي من تصميم الشريط ← شريط التطبيقات.
+
+# claves nuevas desde upstream 2.46
+Editar ícono	تعديل الأيقونة
+El mismo en los dos temas	نفس الأيقونة في السمتين
+Uno para cada tema	أيقونة لكل سمة
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	اضغط على أيقونة لتغييرها. الأفضل صورة PNG مربعة بخلفية شفافة
+Ícono para los dos temas	أيقونة للسمتين
+Ícono para el tema claro	أيقونة للسمة الفاتحة
+Ícono para el tema oscuro	أيقونة للسمة الداكنة
+Ícono original	الأيقونة الأصلية
+Elige la imagen	اختر الصورة
+Buscando imágenes…	جارٍ البحث عن الصور…
+Abriendo la imagen…	جارٍ فتح الصورة…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	لم أجد صوراً (.png/.jpg). انسخها إلى ذاكرة USB أو إلى مجلد Download.
+No se pudo guardar el ícono	تعذّر حفظ الأيقونة
+Modo del mapa	وضع الخريطة
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	منفصل عن سمة الواجهة. تلقائي: حسب الجدول. النظام: يتبع الوضع الداكن للشاشة
+Igual que la interfaz	مثل الواجهة
+Mapa oscuro desde	خريطة داكنة من
+Mapa claro desde	خريطة فاتحة من
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	وحدة لوحة العدادات، للزيت والصيانة (مثلاً سيارة مستوردة تعرض الأميال)
+Como la velocidad	مثل السرعة
+Reproducir al abrir	التشغيل عند الفتح
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	يطلب من التطبيق بدء التشغيل. تقبله معظم تطبيقات الموسيقى تقريبًا؛ بعض أجهزة الراديو الأصلية لا
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	لم تختر أي صورة: تبقى الأيقونة كما كانت. اضغط على فاتح أو داكن لاختيار صورة
+Cuidado con las estafas	احذر من الاحتيال
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS مجاني ولا يُباع. موقع stradaos.com والمواقع المشابهة ليست لنا: لا تدفع ولا تنزّل أي شيء منها. المصادر الرسمية الوحيدة هي:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	إذا أنشأنا موقعًا جديدًا يومًا ما، فسنعلن عنه هنا وفي الأماكن التي روّجنا فيها دائمًا لـ StradaOS.
+Descarga oficial	التنزيل الرسمي
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS مجاني. نزّله فقط من GitHub أو من موقعنا
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS مجاني ولا يُباع. المصادر الرسمية الوحيدة هي GitHub (github.com/lordnordic-debug/StradaOS) وموقعنا:
+Con {} el reproductor va sobre el mapa	في {} يكون المشغّل فوق الخريطة
+Con {} las tarjetas tienen un lugar fijo	في {} للبطاقات مكان ثابت
+{} siempre muestra tu vehículo	{} يعرض سيارتك دائمًا
+{} no tiene tarjeta del vehículo	{} لا يحتوي على بطاقة السيارة
+{} tiene su propio velocímetro	{} له عدّاد سرعة خاص به
+Con {} se navega con «Ir a…» del mapa	في {} تتم الملاحة عبر «اذهب إلى…» في الخريطة
+La barra de {} no tiene espacio para los nombres	شريط {} لا يتسع للأسماء
+{} tiene su propia tarjeta de mantenimientos	{} له بطاقة صيانة خاصة به
+Tema en uso: {}	السمة المستخدمة: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	الخيارات الباهتة لا تغيّر شيئًا مع هذه السمة. تعود للعمل إذا غيّرت السمة.
+Cambiar tema	تغيير السمة
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	مع سمة مميزة، يظهر الشريط أو يختفي. جانبه في الأسفل إن سمحت السمة
+Visible	ظاهر
+Lado de la barra	جانب الشريط
+Del lado del conductor (volante a la derecha: Derecha)	في جانب السائق (المقود على اليمين: اليمين)
+Con {}, Muy grande y Enorme se ven como Grande	في {}، يبدو «كبير جدًا» و«ضخم» مثل «كبير»
+Botones del mapa	أزرار الخريطة
+Ajustes de {}	إعدادات {}
+Pantalla	الشاشة
+Tu carro	سيارتك
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora وCobalto مجانيتان. تُفتح السمات الأخرى بتبرع قدره 5 دولارات، أو 8 دولارات لسمتين. تبقى كل ميزات StradaOS مجانية.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora وCobalto مجانيتان. تُفتح السمات الأخرى بتبرع. تبقى كل ميزات StradaOS مجانية.
+Quitar	إزالة
+Ver más	المزيد
+Vista del mapa	عرض الخريطة
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	ثلاثي الأبعاد: تميل الخريطة فترى طريقًا أكثر أمامك (أفضل مع «حسب اتجاهك»). إذا أصبحت الشاشة بطيئة، ارجع إلى ثنائي الأبعاد
+Nombre de la calle	اسم الشارع
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	أسفل السيارة، كما في Waze. مع الخريطة بلا اتصال يُقرأ من ملف .map؛ وإلا يُطلب عبر الإنترنت
+Mapa en 3D (inclinado) y nombre de la calle	خريطة ثلاثية الأبعاد (مائلة) واسم الشارع
+nombre de la calle desde el mapa sin conexión	اسم الشارع من الخريطة بلا اتصال
+nombre de la calle por internet (Photon)	اسم الشارع عبر الإنترنت (Photon)
+Pantalla del celular	شاشة الهاتف
+Ampliar	تكبير
+Ajustes de la pantalla del celular	إعدادات شاشة الهاتف
+Apagada en Ajustes → Conexión	متوقفة في الإعدادات ← الاتصال
+Buscando celulares en la red…	جارٍ البحث عن هواتف في الشبكة…
+Esta pantalla: %s	هذه الشاشة: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	شاهد هاتفك واستخدمه هنا: الخرائط أو الموسيقى أو أي تطبيق تريده
+Sin red: conecta la pantalla al Wi-Fi	لا توجد شبكة: وصّل الشاشة بشبكة Wi-Fi
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: ليس الآن. مع iPhone استخدم CarPlay (محوّل)؛ ومع Android يمكنك أيضًا استخدام Android Auto.
+Instala StradaOS Link	ثبّت StradaOS Link
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	على هاتف Android لديك (الإصدار 5 أو أحدث): امسح الرمز أو ادخل إلى صفحة StradaOS.
+Conecta los dos a la misma red	وصّل الجهازين بالشبكة نفسها
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	الأسهل: تتصل الشاشة بنقطة الاتصال (hotspot) في الهاتف.
+Toca «Transmitir» en el celular	اضغط «بث» على الهاتف
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	يطلب Android الإذن في كل مرة. ويستمر الصوت عبر بلوتوث السيارة.
+Versión de StradaOS Link distinta: actualiza las dos apps	إصدار StradaOS Link مختلف: حدّث التطبيقين
+Esa app no es StradaOS Link oficial	هذا التطبيق ليس StradaOS Link الرسمي
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	شاهد هاتف Android هنا عبر تطبيق StradaOS Link، عبر Wi-Fi
+Abrir el panel del celular	فتح لوحة الهاتف
+También con la pestaña del borde o un botón «Celular» en la barra	أيضًا من اللسان على الحافة أو زر «الهاتف» في الشريط
+Del lado contrario al panel del vehículo	في الجهة المقابلة للوحة المركبة
+Dirección de esta pantalla	عنوان هذه الشاشة
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	إذا لم يجدها الهاتف تلقائيًا: اكتبها في StradaOS Link
+Sin red	لا توجد شبكة
+Descargar StradaOS Link	تنزيل StradaOS Link
+La app gratis para el celular (Android 5 o más nuevo)	التطبيق المجاني للهاتف (Android 5 أو أحدث)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	ثبّت StradaOS Link على هاتف Android لترى شاشته هنا.
+Celular conectado: ábrelo con la pestaña del borde	الهاتف متصل: افتحه من اللسان على الحافة
+Enciende «Pantalla del celular» para usar StradaOS Link	شغّل «شاشة الهاتف» لاستخدام StradaOS Link
+Tarjetas junto al celular	بطاقات بجانب الهاتف
+Clima, velocidad y accesos directos al lado del video	الطقس والسرعة والاختصارات بجانب الفيديو
+Pasar el sonido al Bluetooth	تحويل الصوت إلى البلوتوث
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	عند توصيل الهاتف يفتح «صوت البلوتوث» لحظة ليخرج الصوت من السيارة
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	أثناء القيادة، استخدم شاشة الهاتف للخرائط والموسيقى والمكالمات فقط. لا تشاهد مقاطع الفيديو ولا تلعب الألعاب: فهذا خطير وممنوع في كثير من الدول.
+Atrás	رجوع
+Inicio	الرئيسية
+Recientes	الحديثة
+Actualiza StradaOS Link para tocar el celular desde aquí	حدّث StradaOS Link للتحكم في الهاتف من هنا
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	يحتاج هاتفك إلى Android 7 أو أحدث للتحكم فيه من هنا
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	للتحكم في الهاتف من هنا، فعّل التحكم باللمس في StradaOS Link
+Girar el celular	تدوير الهاتف
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	لتدوير الهاتف من هنا، اسمح بـ«الظهور فوق التطبيقات الأخرى» في StradaOS Link
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	الهاتف بالوضع الأفقي: التطبيقات التي تعمل بالوضع العمودي فقط قد تبدو غريبة
+Celular como estaba	الهاتف كما كان
+Sin celular	لا يوجد هاتف
+Fondo de Mirage Glass	خلفية Mirage Glass
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	تظهر خلف الزجاج. اختر واحدة مضمّنة أو صورة خاصة بك.
+Líquido	سائل
+Boreal	شفق
+Océano	محيط
+Dunas	كثبان
+Neón	نيون
+Bosque	غابة
+Tu imagen	صورتك
+Memoria o USB	الذاكرة أو USB
+Elegir imagen…	اختيار صورة…
+Vidrio	الزجاج
+Suave	خفيف
+Fuerte	قوي
+Oscurecer el fondo	تعتيم الخلفية
+Un poco	قليلًا
+Fondo	الخلفية
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	خلف الزجاج. أيضًا بالضغط المطوّل على مساحة فارغة في الشاشة الرئيسية
+Ventana del celular	نافذة الهاتف
+Sin celular conectado muestra el mapa en vivo	بدون هاتف متصل تعرض الخريطة المباشرة
+Con {} la ventana muestra el mapa o tu celular	في {} تعرض النافذة الخريطة أو هاتفك
+Máx	العظمى
+Mín	الصغرى
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	بطاقات زجاجية فوق الخلفية التي تختارها (9 مضمّنة أو صورتك الخاصة). نافذة هاتف StradaOS Link على أحد الجانبين، وبدون هاتف تعرض الخريطة المباشرة. الساعة والطقس وعدّاد السرعة بأنماطه الثلاثة والمشغّل مع غلاف الألبوم خلف الزجاج. اضغط مطوّلًا على مساحة فارغة من الخلفية لتغييرها.

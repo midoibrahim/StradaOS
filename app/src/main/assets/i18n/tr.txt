@@ -1969,3 +1969,134 @@ Próximos mantenimientos	Yaklaşan bakımlar
 Los mantenimientos van del otro lado.	Bakımlar diğer tarafa geçer.
 A un costado o abajo de todo.	Bir yanda ya da en altta.
 Está oculta en Barra de apps → Diseño de la barra.	Uygulama çubuğu → Çubuk düzeni bölümünde gizli.
+
+# claves nuevas desde upstream 2.46
+Editar ícono	Simgeyi düzenle
+El mismo en los dos temas	İki temada aynı
+Uno para cada tema	Her tema için ayrı
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Değiştirmek için bir simgeye dokunun. En iyisi şeffaf arka planlı kare bir PNG görseli
+Ícono para los dos temas	İki tema için simge
+Ícono para el tema claro	Açık tema için simge
+Ícono para el tema oscuro	Koyu tema için simge
+Ícono original	Orijinal simge
+Elige la imagen	Görseli seçin
+Buscando imágenes…	Görseller aranıyor…
+Abriendo la imagen…	Görsel açılıyor…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Görsel bulunamadı (.png/.jpg). Bunları USB belleğe veya Download klasörüne kopyalayın.
+No se pudo guardar el ícono	Simge kaydedilemedi
+Modo del mapa	Harita modu
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Arayüz temasından ayrı. Otomatik: zamanlamaya göre. Sistem: ekranın koyu modunu izler
+Igual que la interfaz	Arayüzle aynı
+Mapa oscuro desde	Koyu harita başlangıcı
+Mapa claro desde	Açık harita başlangıcı
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	Göstergenizin birimi, yağ ve bakımlar için (ör. mil gösteren ithal bir araç)
+Como la velocidad	Hızla aynı
+Reproducir al abrir	Açılınca çal
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Uygulamadan çalmaya başlamasını ister. Neredeyse tüm müzik uygulamaları kabul eder; bazı fabrika radyoları etmez
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Hiç resim seçmediniz: simge olduğu gibi kalır. Seçmek için Açık veya Koyu'ya dokunun
+Cuidado con las estafas	Dolandırıcılığa dikkat
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS ücretsizdir ve satılmaz. stradaos.com ve benzeri siteler bize ait değildir: oradan hiçbir şey ödemeyin ve indirmeyin. Tek resmi kaynaklar şunlardır:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Bir gün yeni bir site olursa, bunu burada ve StradaOS'u her zaman tanıttığımız yerlerde duyuracağız.
+Descarga oficial	Resmi indirme
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS ücretsizdir. Yalnızca GitHub'dan veya web sitemizden indirin
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS ücretsizdir ve satılmaz. Tek resmi kaynaklar GitHub (github.com/lordnordic-debug/StradaOS) ve web sitemizdir:
+Con {} el reproductor va sobre el mapa	{} temasında oynatıcı haritanın üzerindedir
+Con {} las tarjetas tienen un lugar fijo	{} temasında kartların yeri sabittir
+{} siempre muestra tu vehículo	{} aracınızı her zaman gösterir
+{} no tiene tarjeta del vehículo	{} temasında araç kartı yok
+{} tiene su propio velocímetro	{} temasının kendi hız göstergesi var
+Con {} se navega con «Ir a…» del mapa	{} temasında haritadaki «Git…» ile gezinilir
+La barra de {} no tiene espacio para los nombres	{} çubuğunda adlar için yer yok
+{} tiene su propia tarjeta de mantenimientos	{} temasının kendi bakım kartı var
+Tema en uso: {}	Kullanılan tema: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	Soluk seçenekler bu temada hiçbir şeyi değiştirmez. Temayı değiştirirseniz yeniden çalışır.
+Cambiar tema	Temayı değiştir
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	Premium bir temada çubuk ya görünür ya gizlidir. Tema izin veriyorsa konumu aşağıdadır
+Visible	Görünür
+Lado de la barra	Çubuğun konumu
+Del lado del conductor (volante a la derecha: Derecha)	Sürücü tarafında (sağdan direksiyonlu: Sağ)
+Con {}, Muy grande y Enorme se ven como Grande	{} temasında Çok büyük ve Devasa, Büyük gibi görünür
+Botones del mapa	Harita düğmeleri
+Ajustes de {}	{} ayarları
+Pantalla	Ekran
+Tu carro	Aracınız
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora ve Cobalto ücretsizdir. Diğerlerinin kilidi 5 USD bağışla, iki tema için 8 USD ile açılır. StradaOS'un tüm özellikleri ücretsiz kalır.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora ve Cobalto ücretsizdir. Diğerlerinin kilidi bağışla açılır. StradaOS'un tüm özellikleri ücretsiz kalır.
+Quitar	Kaldır
+Ver más	Daha fazla
+Vista del mapa	Harita görünümü
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: harita eğilir ve önünüzde daha fazla yol görürsünüz («Gidiş yönü» ile daha iyi). Ekran yavaşlarsa 2D'ye dönün
+Nombre de la calle	Sokak adı
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Arabanın altında, Waze'deki gibi. Çevrimdışı haritayla .map dosyasından gelir; yoksa internetten sorulur
+Mapa en 3D (inclinado) y nombre de la calle	3D (eğik) harita ve sokak adı
+nombre de la calle desde el mapa sin conexión	çevrimdışı haritadan sokak adı
+nombre de la calle por internet (Photon)	internetten sokak adı (Photon)
+Pantalla del celular	Telefon ekranı
+Ampliar	Büyüt
+Ajustes de la pantalla del celular	Telefon ekranı ayarları
+Apagada en Ajustes → Conexión	Ayarlar → Bağlantı'da kapalı
+Buscando celulares en la red…	Ağda telefon aranıyor…
+Esta pantalla: %s	Bu ekran: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	Telefonunu burada gör ve kullan: harita, müzik ya da istediğin uygulama
+Sin red: conecta la pantalla al Wi-Fi	Ağ yok: ekranı Wi-Fi'ye bağla
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: şimdilik hayır. iPhone ile CarPlay (adaptör) kullan; Android ile Android Auto da kullanabilirsin.
+Instala StradaOS Link	StradaOS Link'i yükle
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	Android telefonunda (5 veya daha yeni): kodu tara ya da StradaOS sayfasına gir.
+Conecta los dos a la misma red	İkisini aynı ağa bağla
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	En kolayı: ekran telefonun erişim noktasına (hotspot) bağlanır.
+Toca «Transmitir» en el celular	Telefonda «Yansıt»a dokun
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Android her seferinde izin ister. Ses arabanın Bluetooth'undan gelmeye devam eder.
+Versión de StradaOS Link distinta: actualiza las dos apps	Farklı StradaOS Link sürümü: iki uygulamayı da güncelle
+Esa app no es StradaOS Link oficial	Bu uygulama resmi StradaOS Link değil
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	Android telefonunu burada StradaOS Link uygulamasıyla Wi-Fi üzerinden gör
+Abrir el panel del celular	Telefon panelini aç
+También con la pestaña del borde o un botón «Celular» en la barra	Kenardaki sekmeyle ya da çubuktaki «Telefon» düğmesiyle de olur
+Del lado contrario al panel del vehículo	Araç panelinin karşı tarafında
+Dirección de esta pantalla	Bu ekranın adresi
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	Telefon kendi bulamazsa: StradaOS Link'e yaz
+Sin red	Ağ yok
+Descargar StradaOS Link	StradaOS Link'i indir
+La app gratis para el celular (Android 5 o más nuevo)	Telefon için ücretsiz uygulama (Android 5 veya daha yeni)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Ekranını burada görmek için Android telefonuna StradaOS Link'i yükle.
+Celular conectado: ábrelo con la pestaña del borde	Telefon bağlandı: kenar sekmesiyle aç
+Enciende «Pantalla del celular» para usar StradaOS Link	StradaOS Link'i kullanmak için «Telefon ekranı»nı aç
+Tarjetas junto al celular	Telefonun yanında kartlar
+Clima, velocidad y accesos directos al lado del video	Videonun yanında hava durumu, hız ve kısayollar
+Pasar el sonido al Bluetooth	Sesi Bluetooth'a geçir
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	Telefon bağlanınca sesin arabadan çıkması için «Bluetooth Ses» kısa süre açılır
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	Araç kullanırken telefon ekranını yalnızca harita, müzik ve aramalar için kullanın. Video izlemeyin ve oyun oynamayın: tehlikelidir ve birçok ülkede yasaktır.
+Atrás	Geri
+Inicio	Ana ekran
+Recientes	Son uygulamalar
+Actualiza StradaOS Link para tocar el celular desde aquí	Telefonu buradan kontrol etmek için StradaOS Link'i güncelleyin
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	Telefonun buradan kontrol edilebilmesi için Android 7 veya daha yenisi gerekir
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	Telefonu buradan kontrol etmek için StradaOS Link'te dokunmatik kontrolü açın
+Girar el celular	Telefonu döndür
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	Telefonu buradan döndürmek için StradaOS Link'te «Diğer uygulamaların üzerinde göster» iznini verin
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Telefon yatay: yalnızca dikey çalışan uygulamalar tuhaf görünebilir
+Celular como estaba	Telefon eski hâlinde
+Sin celular	Telefon yok
+Fondo de Mirage Glass	Mirage Glass duvar kâğıdı
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	Camın arkasında görünür. Hazır olanlardan birini ya da kendi resmini seç.
+Líquido	Sıvı
+Boreal	Kutup ışığı
+Océano	Okyanus
+Dunas	Kumullar
+Neón	Neon
+Bosque	Orman
+Tu imagen	Senin resmin
+Memoria o USB	Bellek veya USB
+Elegir imagen…	Resim seç…
+Vidrio	Cam
+Suave	Hafif
+Fuerte	Güçlü
+Oscurecer el fondo	Arka planı karart
+Un poco	Biraz
+Fondo	Duvar kâğıdı
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	Camın arkasında. Ana ekranda boş bir yere uzun basarak da
+Ventana del celular	Telefon penceresi
+Sin celular conectado muestra el mapa en vivo	Bağlı telefon yokken canlı haritayı gösterir
+Con {} la ventana muestra el mapa o tu celular	{} temasında pencere haritayı veya telefonunu gösterir
+Máx	Maks
+Mín	Min
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Seçtiğin duvar kâğıdının üzerinde cam kartlar (9 hazır ya da kendi resmin). StradaOS Link telefon penceresi bir yanda durur ve telefon yokken canlı haritayı gösterir. Saat, hava durumu, üç stilde hız göstergesi ve camın arkasında kapak resmiyle oynatıcı. Değiştirmek için duvar kâğıdında boş bir yere uzun bas.

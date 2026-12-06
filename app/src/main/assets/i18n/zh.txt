@@ -1967,3 +1967,134 @@ Próximos mantenimientos	即将到来的保养
 Los mantenimientos van del otro lado.	保养项目放在另一侧。
 A un costado o abajo de todo.	放在一侧或最底部。
 Está oculta en Barra de apps → Diseño de la barra.	已在「应用栏 → 栏布局」中隐藏。
+
+# claves nuevas desde upstream 2.46
+Editar ícono	编辑图标
+El mismo en los dos temas	两个主题相同
+Uno para cada tema	每个主题各一个
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	点击图标即可更换。最好使用透明背景的方形 PNG 图片
+Ícono para los dos temas	两个主题的图标
+Ícono para el tema claro	浅色主题的图标
+Ícono para el tema oscuro	深色主题的图标
+Ícono original	原始图标
+Elige la imagen	选择图片
+Buscando imágenes…	正在查找图片…
+Abriendo la imagen…	正在打开图片…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	未找到图片（.png/.jpg）。请将它们复制到 USB 存储设备或 Download 文件夹。
+No se pudo guardar el ícono	无法保存图标
+Modo del mapa	地图模式
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	与界面主题分开。自动：按时间表。系统：跟随屏幕的深色模式
+Igual que la interfaz	与界面相同
+Mapa oscuro desde	地图深色开始于
+Mapa claro desde	地图浅色开始于
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	仪表盘使用的单位，用于机油和保养（例如显示英里的进口车）
+Como la velocidad	与速度相同
+Reproducir al abrir	打开时播放
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	请应用开始播放。几乎所有音乐应用都支持；部分原厂收音机不支持
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	你没有选择任何图片：图标保持不变。点按“浅色”或“深色”来选择一张
+Cuidado con las estafas	谨防诈骗
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS 免费且不出售。stradaos.com 及类似网站不属于我们：请勿在那里付款或下载任何内容。唯一的官方来源是：
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	如果将来有新网站，我们会在这里以及我们一直推广 StradaOS 的地方公布。
+Descarga oficial	官方下载
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS 免费。请只从 GitHub 或我们的网站下载
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS 免费且不出售。唯一的官方来源是 GitHub（github.com/lordnordic-debug/StradaOS）和我们的网站：
+Con {} el reproductor va sobre el mapa	在 {} 中播放器位于地图上
+Con {} las tarjetas tienen un lugar fijo	在 {} 中卡片位置固定
+{} siempre muestra tu vehículo	{} 始终显示你的车辆
+{} no tiene tarjeta del vehículo	{} 没有车辆卡片
+{} tiene su propio velocímetro	{} 有自己的速度表
+Con {} se navega con «Ir a…» del mapa	在 {} 中通过地图上的“前往…”导航
+La barra de {} no tiene espacio para los nombres	{} 的栏没有空间显示名称
+{} tiene su propia tarjeta de mantenimientos	{} 有自己的保养卡片
+Tema en uso: {}	当前主题：{}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	变暗的选项在此主题下不起作用。更换主题后会重新生效。
+Cambiar tema	更换主题
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	使用高级主题时，栏只能显示或隐藏。如果主题允许，位置设置在下方
+Visible	显示
+Lado de la barra	栏的位置
+Del lado del conductor (volante a la derecha: Derecha)	驾驶员一侧（右舵车：右）
+Con {}, Muy grande y Enorme se ven como Grande	在 {} 中，“特大”和“巨大”显示为“大”
+Botones del mapa	地图按钮
+Ajustes de {}	{} 设置
+Pantalla	屏幕
+Tu carro	你的车
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora 和 Cobalto 免费。其他主题通过捐赠 5 美元解锁，两个主题 8 美元。StradaOS 的所有功能仍然免费。
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora 和 Cobalto 免费。其他主题通过捐赠解锁。StradaOS 的所有功能仍然免费。
+Quitar	移除
+Ver más	更多
+Vista del mapa	地图视图
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D：地图倾斜，可以看到前方更多道路（配合「行驶方向」效果最佳）。如果屏幕变卡，请切回 2D
+Nombre de la calle	街道名称
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	显示在车辆下方，就像 Waze。使用离线地图时从 .map 文件读取；否则通过网络查询
+Mapa en 3D (inclinado) y nombre de la calle	3D（倾斜）地图和街道名称
+nombre de la calle desde el mapa sin conexión	街道名称来自离线地图
+nombre de la calle por internet (Photon)	街道名称通过网络查询（Photon）
+Pantalla del celular	手机屏幕
+Ampliar	放大
+Ajustes de la pantalla del celular	手机屏幕设置
+Apagada en Ajustes → Conexión	已在 设置 → 连接 中关闭
+Buscando celulares en la red…	正在网络中查找手机…
+Esta pantalla: %s	本屏幕：%s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	在这里查看并使用手机：地图、音乐或任何应用
+Sin red: conecta la pantalla al Wi-Fi	无网络：请将屏幕连接到 Wi-Fi
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone：暂不支持。iPhone 请使用 CarPlay（适配器）；Android 也可以使用 Android Auto。
+Instala StradaOS Link	安装 StradaOS Link
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	在你的 Android 手机上（5 或更新）：扫描二维码或访问 StradaOS 网页。
+Conecta los dos a la misma red	将两者连接到同一网络
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	最简单：让屏幕连接手机的热点。
+Toca «Transmitir» en el celular	在手机上点击“投屏”
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Android 每次都会请求权限。声音仍通过车载蓝牙播放。
+Versión de StradaOS Link distinta: actualiza las dos apps	StradaOS Link 版本不同：请更新两个应用
+Esa app no es StradaOS Link oficial	该应用不是官方 StradaOS Link
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	通过 Wi-Fi 和 StradaOS Link 应用在这里查看你的 Android 手机
+Abrir el panel del celular	打开手机面板
+También con la pestaña del borde o un botón «Celular» en la barra	也可以用边缘的标签或底栏的“手机”按钮
+Del lado contrario al panel del vehículo	在车辆面板的另一侧
+Dirección de esta pantalla	本屏幕的地址
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	如果手机找不到：在 StradaOS Link 中输入
+Sin red	无网络
+Descargar StradaOS Link	下载 StradaOS Link
+La app gratis para el celular (Android 5 o más nuevo)	免费的手机应用（Android 5 或更新）
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	在 Android 手机上安装 StradaOS Link，即可在这里看到它的屏幕。
+Celular conectado: ábrelo con la pestaña del borde	手机已连接：用边缘标签打开
+Enciende «Pantalla del celular» para usar StradaOS Link	打开“手机屏幕”以使用 StradaOS Link
+Tarjetas junto al celular	手机旁的卡片
+Clima, velocidad y accesos directos al lado del video	在视频旁显示天气、车速和快捷方式
+Pasar el sonido al Bluetooth	把声音切换到蓝牙
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	手机连接时短暂打开“蓝牙音频”，让声音从车上播放
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	驾驶时，手机画面只用于地图、音乐和通话。请勿观看视频或玩游戏：这很危险，而且在许多国家是违法的。
+Atrás	返回
+Inicio	主屏幕
+Recientes	最近
+Actualiza StradaOS Link para tocar el celular desde aquí	请更新 StradaOS Link 以便在这里操作手机
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	手机需要 Android 7 或更高版本才能在这里操作
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	要在这里操作手机，请在 StradaOS Link 中开启触控
+Girar el celular	旋转手机
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	要在这里旋转手机，请在 StradaOS Link 中允许“显示在其他应用上层”
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	手机已横屏：只支持竖屏的应用可能显示异常
+Celular como estaba	手机已恢复原样
+Sin celular	未连接手机
+Fondo de Mirage Glass	Mirage Glass 壁纸
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	显示在玻璃后面。可选择内置壁纸或你自己的图片。
+Líquido	流体
+Boreal	极光
+Océano	海洋
+Dunas	沙丘
+Neón	霓虹
+Bosque	森林
+Tu imagen	你的图片
+Memoria o USB	存储或 USB
+Elegir imagen…	选择图片…
+Vidrio	玻璃
+Suave	轻
+Fuerte	强
+Oscurecer el fondo	调暗壁纸
+Un poco	一点
+Fondo	壁纸
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	在玻璃后面。也可以长按主屏幕的空白处
+Ventana del celular	手机窗口
+Sin celular conectado muestra el mapa en vivo	未连接手机时显示实时地图
+Con {} la ventana muestra el mapa o tu celular	在 {} 中，窗口显示地图或你的手机
+Máx	最高
+Mín	最低
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	玻璃卡片悬浮在你选择的壁纸上（9 张内置或你自己的图片）。StradaOS Link 的手机窗口在一侧，未连接手机时显示实时地图。时间、天气、三种样式的速度表，以及玻璃后面带专辑封面的播放器。长按壁纸的空白处即可更换。
