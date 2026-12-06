@@ -840,6 +840,11 @@ public class Main extends Activity {
                 else if (v.startsWith("explorar-zoom:")) { if (liveMap != null) { int d = Integer.parseInt(v.substring(14)); for (int k = 0; k < Math.abs(d); k++) liveMap.zoomBy(d > 0 ? 1 : -1); } }
                 else if ("obd-panel".equals(v)) openVehiclePanel();
                 // 2.44: pantalla del celular (StradaOS Link)
+                else if (v.startsWith("celular-prueba:")) {   // prueba: enciende la pantalla del celular y su pestaña
+                    boolean on = v.endsWith("1");
+                    prefs.edit().putBoolean("link_on", on).putBoolean("link_handle", on).apply();
+                    syncLink(); attachPhone();
+                }
                 else if ("celular-panel".equals(v)) openPhonePanel();
                 else if ("celular-cerrar".equals(v)) { if (ppanel != null) ppanel.closeNow(); }
                 else if (v.startsWith("celular-ampliar:")) { if (ppanel != null) ppanel.setExpanded(v.endsWith("1")); }
