@@ -113,6 +113,7 @@ public class CenterPager extends FrameLayout {
             v.setVisibility(i == page ? VISIBLE : INVISIBLE);
         }
         showDots();
+        showHandles();
         if (listener != null) listener.onPage(page);
     }
 
@@ -164,6 +165,7 @@ public class CenterPager extends FrameLayout {
                 page = o;
                 lastDir = dx < 0 ? 1 : -1;
                 showDots();
+                showHandles();
                 if (listener != null) listener.onPage(page);
             }});
         } else {
