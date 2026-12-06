@@ -5364,6 +5364,10 @@ public class Main extends Activity {
 
     private float faroColX, faroColY, faroColW, faroColH, faroRX, faroRW, faroWxY, faroWxH, faroMtY, faroMtH,
         faroPlX, faroPlY, faroPlW, faroPlH, faroTopX;
+    /** Dónde va el carro (con el velocímetro y su nombre): la columna izquierda, o arriba de la derecha con páginas. */
+    private float faroCarX, faroCarY, faroCarW, faroCarH;
+    /** El reproductor con páginas (hay apps asignadas): tarjeta alta en vez de la franja de abajo. */
+    private boolean faroPaged;
     private FaroGauge faroGauge;
     private Faro.Timeline faroBar;
     private Faro.Icon faroWxIc;
@@ -5382,12 +5386,18 @@ public class Main extends Activity {
         premPillH = noDock ? 0 : vertical ? 60 : 56;
         dockTop = noDock ? boardH : boardH - 10 - premPillH;
         float bottom = dockTop - (noDock ? 12 : 10), top = 8, topH = 34;
-        faroPlH = showPlayer ? (vertical ? 80 : 74) : 0;
-        faroPlY = bottom - faroPlH;
-        float above = faroPlY - (showPlayer ? 10 : 0);   // donde terminan el mapa y las tarjetas
+        // Con apps asignadas el reproductor deja de ser la franja baja de abajo y pasa a ser una tarjeta con páginas:
+        // en horizontal toma la columna izquierda (el carro sube a la columna derecha) y en vertical es una franja
+        // alta a lo ancho, encima de la barra de apps. Sin páginas, todo queda como siempre.
+        faroPaged = showPlayer && CardPages.any(prefs) && boardH >= 360;
         boolean wx = prefs.getBoolean("weather_on", true);
         if (vertical) {
+            faroPlH = showPlayer ? (faroPaged ? 330 : 80) : 0;
+            faroPlY = bottom - faroPlH;
+            float above = faroPlY - (showPlayer ? 10 : 0);   // donde terminan el mapa y las tarjetas
             float rh = shortVertical ? 300 : Math.max(300, Math.min(470, boardH * 0.36f));
+            float rhMax = above - (top + topH + 4) - 130;   // el mapa se queda con al menos 130 de alto
+            if (rh > rhMax) rh = Math.max(200, rhMax);
             float ry = above - rh;
             faroTopX = 12;
             mapX = 12; mapY = top + topH + 4; mapW = W0 - 24;
@@ -5396,6 +5406,7 @@ public class Main extends Activity {
             faroRX = faroColX + faroColW + 12; faroRW = W0 - 12 - faroRX;
             faroWxY = ry; faroWxH = wx ? Math.round(rh * 0.54f) : 0;
             faroPlX = 12; faroPlW = W0 - 24;
+            faroCarX = faroColX; faroCarY = faroColY; faroCarW = faroColW; faroCarH = faroColH;
         } else {
             // la columna llega hasta el borde de abajo: la barra de apps va solo debajo del reproductor
             faroColX = 12; faroColY = top; faroColW = 292 + Math.min(64, ex / 6f); faroColH = boardH - top;
@@ -5404,9 +5415,24 @@ public class Main extends Activity {
             faroRX = W0 - 12 - faroRW;
             faroTopX = rx0;
             mapX = rx0; mapY = top + topH + 4; mapW = faroRX - 12 - rx0;
-            mapH = Math.max(120, above - mapY);
-            faroWxY = mapY; faroWxH = wx ? Math.round(mapH * 0.54f) : 0;
-            faroPlX = rx0; faroPlW = W0 - 12 - rx0;
+            if (faroPaged) {
+                // el reproductor con páginas ocupa la columna izquierda entera; el carro con su velocímetro va arriba
+                // de la columna derecha, encima del clima y de los mantenimientos
+                faroPlX = faroColX; faroPlY = top; faroPlW = faroColW; faroPlH = bottom - top;
+                mapH = Math.max(120, bottom - mapY);
+                float carH = Math.min(240, Math.round(mapH * 0.48f));
+                faroCarX = faroRX; faroCarY = mapY; faroCarW = faroRW; faroCarH = carH;
+                faroWxY = mapY + carH + 10;
+                faroWxH = wx ? Math.max(80, Math.round((bottom - faroWxY) * 0.55f)) : 0;
+            } else {
+                faroPlH = showPlayer ? 74 : 0;
+                faroPlY = bottom - faroPlH;
+                float above = faroPlY - (showPlayer ? 10 : 0);
+                mapH = Math.max(120, above - mapY);
+                faroWxY = mapY; faroWxH = wx ? Math.round(mapH * 0.54f) : 0;
+                faroCarX = faroColX; faroCarY = faroColY; faroCarW = faroColW; faroCarH = faroColH;
+            }
+            faroPlX = faroColX; faroPlW = faroColW;
         }
         faroMtY = wx ? faroWxY + faroWxH + 10 : faroWxY;
         faroMtH = (vertical ? faroColY + faroColH : mapY + mapH) - faroMtY;
@@ -5429,7 +5455,10 @@ public class Main extends Activity {
         if (faroWxH > 0) buildFaroWeather(faroRX, faroWxY, faroRW, faroWxH);
         else { faroWxIc = null; panelWx = null; }
         buildFaroMaint(faroRX, faroMtY, faroRW, faroMtH);
-        if (showPlayer) buildFaroPlayer(faroPlX, faroPlY, faroPlW, faroPlH);
+        if (showPlayer) {
+            if (faroPaged) buildPagedPlayerCard(faroPlX, faroPlY, faroPlW, faroPlH);
+            else buildFaroPlayer(faroPlX, faroPlY, faroPlW, faroPlH);
+        }
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
         if (!noDock) buildFaroDock();
         updateOilBadge();
@@ -5515,7 +5544,7 @@ public class Main extends Activity {
 
     /** Columna izquierda: velocímetro arriba, nombre del vehículo con el GPS y el carro visto desde arriba. */
     private void buildFaroColumn() {
-        float x = faroColX, y = faroColY, w = faroColW, hh = faroColH;
+        float x = faroCarX, y = faroCarY, w = faroCarW, hh = faroCarH;
         float D = carSpeed ? Math.min(w - 36, vertical ? hh * 0.36f : (boardH - 16) * 0.33f) : 0;
         float gx = x + (w - D) / 2, gy = y + 6;
         float labelH = 20, carMax = Math.min(hh * 0.70f, 380);
@@ -5838,6 +5867,66 @@ public class Main extends Activity {
         card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
         card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
         renderTrack();
+    }
+
+    /**
+     * Tarjeta del reproductor con páginas para los temas cuya tarjeta propia es una franja baja (Faro, Carbono,
+     * Sport Cockpit, Aurora): página 1 el reproductor en vertical y páginas 2 a 4 las apps asignadas, con la barra
+     * de deslizar dentro de la tarjeta. Misma mecánica que la tarjeta alta del clásico y de Premium Cards.
+     */
+    private void buildPagedPlayerCard(float x, float y, float w, float hh) {
+        final FrameLayout card = faroCard(x, y, w, hh);
+        CenterPager pager = new CenterPager(this, s);
+        pager.setEdgeOnly(28 * s);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(-1, -1);
+        plp.bottomMargin = Math.round(6 * s);   // la barra queda dentro de la tarjeta
+        card.addView(pager, plp);
+        FrameLayout page = new FrameLayout(this);
+        pager.addPage(page);
+        float p = 18, bar = 48, ctl = 52, tl = 30, tit = 26 * FONT, art = 18 * FONT, src = 16 * FONT;
+        float ctlY = hh - bar - 12 - ctl;
+        float tlY = ctlY - tl - 10;
+        float srcY = tlY - src - 6;
+        float titY = srcY - tit - 2;
+        float a = Math.max(48, Math.min(w - 2 * p, titY - p - 12));
+        float aY = p + Math.max(0, (titY - p - 12 - a) / 2);
+        playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
+        playerArt.setTile(LIGHT ? 0x12000000 : 0x1CFFFFFF);
+        place(page, playerArt, (w - a) / 2, aY, a, a);
+        trackTv = tv("Nada sonando", 21, TEXT, true);
+        trackTv.setGravity(Gravity.CENTER_HORIZONTAL);
+        place(page, trackTv, p, titY, w - 2 * p, tit);
+        artistTv = tv("Radio, Bluetooth o USB", 14, MUTED, false);
+        artistTv.setGravity(Gravity.CENTER_HORIZONTAL);
+        place(page, artistTv, p, titY + tit + 2, w - 2 * p, 18);
+        sourceTv = tv("", 11, RED, true);
+        sourceTv.setGravity(Gravity.CENTER_HORIZONTAL);
+        place(page, sourceTv, p, srcY, w - 2 * p, src);
+        faroBar = new Faro.Timeline(this, s, Faro.track(LIGHT), TEXT);
+        place(page, faroBar, p - 4, tlY, w - 2 * p + 8, 18);
+        timePosTv = tv("", 12, MUTED, false);
+        timePosTv.setGravity(Gravity.CENTER_HORIZONTAL);
+        place(page, timePosTv, p, tlY - 16, w - 2 * p, 14);
+        FrameLayout prev = faroIconBtn(Faro.I_PREV, 48, 26, 0), next = faroIconBtn(Faro.I_NEXT, 48, 26, 0);
+        FrameLayout play = new FrameLayout(this);
+        playIc = new ImageView(this);
+        playIc.setImageBitmap(asset("ic/play_arrow.png"));
+        playIc.setColorFilter(TEXT);
+        FrameLayout.LayoutParams plpi = new FrameLayout.LayoutParams((int) (34 * s), (int) (34 * s));
+        plpi.gravity = Gravity.CENTER;
+        play.addView(playIc, plpi);
+        play.setBackground(round(Prem.soft(LIGHT), 26));
+        float cx = w / 2;
+        place(page, prev, cx - 26 - 62, ctlY, 48, ctl);
+        place(page, play, cx - 26, ctlY - 2, 52, 56);
+        place(page, next, cx + 26 + 14, ctlY, 48, ctl);
+        prev.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+        play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        next.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT));
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+        card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
+        renderTrack();
+        buildCardPages(pager, CardPages.apps(prefs), CardPages.count(prefs));
     }
 
     /** Barra de apps compacta y centrada: cada función en un recuadro redondeado; las apps con su propio ícono. */
