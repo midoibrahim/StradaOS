@@ -3,6 +3,7 @@ package com.stradaos.launcher;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
@@ -47,6 +48,7 @@ public class CenterPager extends FrameLayout {
     private int gateDir, lastDir;
     private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG), shade = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint handlePaint = new Paint(Paint.ANTI_ALIAS_FLAG), chevPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF barRect = new RectF();
     private long dotsUntil;
     /** Barra de deslizar (2.43): el único control de páginas de la tarjeta. */
     private boolean barMode;
@@ -360,7 +362,8 @@ public class CenterPager extends FrameLayout {
             float bh = (barHeld ? 11 : 7) * s;
             handlePaint.setColor(barHeld ? barColor : 0xFF7A8088);
             handlePaint.setAlpha(barHeld ? 255 : 190);
-            c.drawRoundRect(getWidth() / 2f - bw / 2f, cy - bh / 2f, getWidth() / 2f + bw / 2f, cy + bh / 2f, bh / 2f, bh / 2f, handlePaint);
+            barRect.set(getWidth() / 2f - bw / 2f, cy - bh / 2f, getWidth() / 2f + bw / 2f, cy + bh / 2f);
+            c.drawRoundRect(barRect, bh / 2f, bh / 2f, handlePaint);
         }
         removeCallbacks(redraw);
         if (more) postDelayed(redraw, 40);
