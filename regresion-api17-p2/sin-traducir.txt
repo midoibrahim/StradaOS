@@ -1,0 +1,463 @@
+ar	68/215 s · hcn
+ar	Android 4.2.2 (API 17)
+ar	Android Auto
+ar	Android Auto: Cancion de prueba
+ar	Bluetooth
+ar	Cancion de prueba
+ar	Canción de prueba — StradaOS
+ar	CarPlay
+ar	Carátula de internet: apagada
+ar	Cuadros por segundo en movimiento (2D): 33
+ar	Esri رمادي داكن
+ar	OpenStreetMap
+ar	OpenTopoMap
+ar	StradaOS
+ar	Vista: 2D · teselas en el último cuadro: 28
+ar	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+ar	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+ar	com.stradaos.launcher.debug
+ar	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+ar	mph
+ar	آخر خطأ: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+ar	— / Bluetooth
+de	68/215 s · hcn
+de	Anbieter: OSM Frankreich
+de	Android 4.2.2 (API 17)
+de	Android Auto
+de	Android Auto: Cancion de prueba
+de	Bluetooth
+de	Cancion de prueba
+de	Canción de prueba — StradaOS
+de	CarPlay
+de	Carátula de internet: apagada
+de	Cuadros por segundo en movimiento (2D): 29
+de	Deutsch
+de	Esri dunkelgrau
+de	Fehler in Folge: 0
+de	GPS des Geräts: an · Netzwerkortung: aus
+de	Getestete Quellen:
+de	Heruntergeladene Kacheln: 28 · im Cache: 28
+de	Keine
+de	Letzter Fehler: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+de	Letztes Signal: vor 0 s
+de	Live-Verkehr: inaktiv
+de	OSM Deutschland
+de	OSM Frankreich
+de	OSM Humanitär
+de	Offline-Karte: keine
+de	OpenStreetMap
+de	OpenTopoMap
+de	Position: 4.65330, -74.08360
+de	Standortberechtigung: ja
+de	StradaOS
+de	Suche seit 9 min
+de	TLS bereit (TLSv1.2), 118 Wurzeln
+de	Tatsächlich
+de	Vista: 2D · teselas en el último cuadro: 28
+de	Zoom: {}
+de	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+de	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+de	com.stradaos.launcher.debug
+de	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+de	inkompatible Verschlüsselung
+de	mph
+de	nicht getestet
+de	— / Bluetooth
+en	2.45.0-prueba
+en	68/215 s · hcn
+en	Android 4.2.2 (API 17)
+en	Android Auto
+en	Android Auto: Cancion de prueba
+en	Bluetooth
+en	Cancion de prueba
+en	Canción de prueba — StradaOS
+en	CarPlay
+en	Carátula de internet: apagada
+en	Cuadros por segundo en movimiento (2D): 27
+en	English
+en	Errors in a row: 0
+en	Esri dark gray
+en	Head unit GPS: on · network location: off
+en	Last error: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+en	Last signal: 0 s ago
+en	Live traffic: inactive
+en	Location permission: yes
+en	None
+en	OSM France
+en	OSM Germany
+en	OSM Humanitarian
+en	Offline map: none
+en	OpenStreetMap
+en	OpenTopoMap
+en	Position: 4.65330, -74.08360
+en	Provider: OSM France
+en	Searching for 7 min
+en	Sources tried:
+en	StradaOS
+en	TLS ready (TLSv1.2), 118 roots
+en	Tiles downloaded: 28 · cached: 28
+en	Vista: 2D · teselas en el último cuadro: 28
+en	Zoom: 17
+en	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+en	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+en	com.stradaos.launcher.debug
+en	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+en	incompatible encryption
+en	mph
+en	not tried
+en	— / Bluetooth
+en	• Esri dark gray: not tried
+en	• OSM France: OK
+en	• OSM Germany: incompatible encryption
+en	• OSM Humanitarian: not tried
+en	• OpenStreetMap: not tried
+en	• OpenTopoMap: not tried
+fr	68/215 s · hcn
+fr	Android 4.2.2 (API 17)
+fr	Android Auto
+fr	Android Auto: Cancion de prueba
+fr	Aucune
+fr	Autorisation de position : oui
+fr	Bluetooth
+fr	Cancion de prueba
+fr	Canción de prueba — StradaOS
+fr	CarPlay
+fr	Carte hors ligne : aucune
+fr	Carátula de internet: apagada
+fr	Cuadros por segundo en movimiento (2D): 28
+fr	Dernier signal : il y a 0 s
+fr	Dernière erreur : [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+fr	Erreurs consécutives : 0
+fr	Esri gris foncé
+fr	Esri gris foncé 
+fr	Fournisseur : OSM France
+fr	Français
+fr	GPS de l'appareil : activé · position par le réseau : désactivée
+fr	OSM Allemagne
+fr	OSM Allemagne 
+fr	OSM France
+fr	OSM France 
+fr	OSM Humanitaire
+fr	OSM Humanitaire 
+fr	OpenStreetMap
+fr	OpenStreetMap 
+fr	OpenTopoMap
+fr	OpenTopoMap 
+fr	Position : 4.65330, -74.08360
+fr	Recherche depuis 11 min
+fr	Réel
+fr	Sources testées :
+fr	StradaOS
+fr	TLS prêt (TLSv1.2), 118 racines
+fr	Trafic en direct : inactif
+fr	Tuiles téléchargées : 28 · en cache : 28
+fr	Vista: 2D · teselas en el último cuadro: 28
+fr	Zoom : 17
+fr	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+fr	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+fr	chiffrement non compatible
+fr	com.stradaos.launcher.debug
+fr	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+fr	mph
+fr	non testée
+fr	— / Bluetooth
+hu	12 perce keres
+hu	68/215 s · hcn
+hu	Android 4.2.2 (API 17)
+hu	Android Auto
+hu	Android Auto: Cancion de prueba
+hu	Bluetooth
+hu	Cancion de prueba
+hu	Canción de prueba — StradaOS
+hu	CarPlay
+hu	Carátula de internet: apagada
+hu	Cuadros por segundo en movimiento (2D): 28
+hu	Egymás utáni hibák: 0
+hu	Esri sötétszürke
+hu	Fejegység GPS: be · hálózati hely: ki
+hu	Helymeghatározási engedély: igen
+hu	Kipróbált források:
+hu	Letöltött csempék: 28 · gyorsítótárban: 28
+hu	Magyar
+hu	Nagyítás: 17
+hu	Nincs
+hu	OSM Franciaország
+hu	OSM Humanitárius
+hu	OSM Németország
+hu	Offline térkép: nincs
+hu	OpenStreetMap
+hu	OpenTopoMap
+hu	Pozíció: 4.65330, -74.08360
+hu	StradaOS
+hu	Szolgáltató: OSM Franciaország
+hu	TLS kész (TLSv1.2), 118 gyökér
+hu	Utolsó hiba: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+hu	Utolsó jel: 0 mp-e
+hu	Valós
+hu	Vista: 2D · teselas en el último cuadro: 28
+hu	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+hu	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+hu	com.stradaos.launcher.debug
+hu	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+hu	mph
+hu	nem kipróbált
+hu	nem kompatibilis titkosítás
+hu	Élő forgalom: inaktív
+hu	— / Bluetooth
+it	68/215 s · hcn
+it	Android 4.2.2 (API 17)
+it	Android Auto
+it	Android Auto: Cancion de prueba
+it	Bluetooth
+it	Cancion de prueba
+it	Canción de prueba — StradaOS
+it	CarPlay
+it	Carátula de internet: apagada
+it	Cuadros por segundo en movimiento (2D): 27
+it	Errori consecutivi: 0
+it	Esri grigio scuro
+it	Fonti provate:
+it	Fornitore: OSM Francia
+it	GPS del dispositivo: acceso · posizione da rete: spenta
+it	In ricerca da 8 min
+it	Italiano
+it	Mappa offline: nessuno
+it	Nessuna
+it	OSM Germania
+it	OSM Umanitario
+it	OpenStreetMap
+it	OpenTopoMap
+it	Permesso di posizione: sì
+it	Posizione: 4.65330, -74.08360
+it	Reale
+it	StradaOS
+it	TLS pronto (TLSv1.2), 118 radici
+it	Tessere scaricate: 28 · in cache: 28
+it	Traffico in tempo reale: inattivo
+it	Ultimo errore: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+it	Ultimo segnale: 0 s fa
+it	Vista: 2D · teselas en el último cuadro: 28
+it	Zoom: {}
+it	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+it	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+it	com.stradaos.launcher.debug
+it	crittografia non compatibile
+it	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+it	mph
+it	non provata
+it	— / Bluetooth
+ms	68/215 s · hcn
+ms	Android 4.2.2 (API 17)
+ms	Android Auto
+ms	Android Auto: Cancion de prueba
+ms	Bluetooth
+ms	Cancion de prueba
+ms	Canción de prueba — StradaOS
+ms	CarPlay
+ms	Carátula de internet: apagada
+ms	Cuadros por segundo en movimiento (2D): 30
+ms	Esri kelabu gelap
+ms	GPS unit: hidup · lokasi rangkaian: mati
+ms	Isyarat terakhir: 0 s lalu
+ms	Jubin dimuat turun: 28 · dalam cache: 28
+ms	Kebenaran lokasi: ya
+ms	Kedudukan: 4.65330, -74.08360
+ms	Melayu
+ms	Mencari sejak 10 min
+ms	OSM Jerman
+ms	OSM Kemanusiaan
+ms	OSM Perancis
+ms	OpenStreetMap
+ms	OpenTopoMap
+ms	Pembekal: OSM Perancis
+ms	Peta luar talian: tiada
+ms	Ralat berturut-turut: 0
+ms	Ralat terakhir: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+ms	Sebenar
+ms	StradaOS
+ms	Sumber dicuba:
+ms	TLS sedia (TLSv1.2), 118 akar
+ms	Tiada
+ms	Trafik langsung: tidak aktif
+ms	Vista: 2D · teselas en el último cuadro: 28
+ms	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+ms	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+ms	belum dicuba
+ms	com.stradaos.launcher.debug
+ms	enkripsi tidak serasi
+ms	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+ms	mph
+ms	— / Bluetooth
+pl	68/215 s · hcn
+pl	Android 4.2.2 (API 17)
+pl	Android Auto
+pl	Android Auto: Cancion de prueba
+pl	Bluetooth
+pl	Brak
+pl	Cancion de prueba
+pl	Canción de prueba — StradaOS
+pl	CarPlay
+pl	Carátula de internet: apagada
+pl	Cuadros por segundo en movimiento (2D): 30
+pl	Dostawca: OSM Francja
+pl	Esri ciemnoszary
+pl	GPS jednostki głównej: włączone · lokalizacja na podstawie sieci: wyłączone
+pl	Kolejne błędy: 0
+pl	Mapa offline: brak
+pl	OSM Francja
+pl	OSM Humanitarian
+pl	OSM Niemcy
+pl	OpenStreetMap
+pl	OpenTopoMap
+pl	Ostatni błąd: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+pl	Ostatni sygnał: 0 s temu
+pl	Pobrane kafelki: 28 · w pamięci podręcznej: 28
+pl	Polski
+pl	Powiększenie: 17
+pl	Pozycja: 4.65330, -74.08360
+pl	Ruch na żywo: nieaktywny
+pl	Rzeczywisty
+pl	Sprawdzone źródła:
+pl	StradaOS
+pl	TLS gotowe (TLSv1.2), 118 certyfikatów głównych
+pl	Uprawnienie do lokalizacji: tak
+pl	Vista: 2D · teselas en el último cuadro: 28
+pl	Wyszukiwanie trwa 13 min
+pl	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+pl	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+pl	com.stradaos.launcher.debug
+pl	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+pl	incompatible encryption
+pl	mph
+pl	nie sprawdzono
+pl	— / Bluetooth
+pt	2.45.0-prueba
+pt	68/215 s · hcn
+pt	Android 4.2.2 (API 17)
+pt	Android Auto
+pt	Android Auto: Cancion de prueba
+pt	Blocos baixados: 28 · em cache: 28
+pt	Bluetooth
+pt	Cancion de prueba
+pt	Canción de prueba — StradaOS
+pt	CarPlay
+pt	Carátula de internet: apagada
+pt	Cuadros por segundo en movimiento (2D): 29
+pt	Erros seguidos: 0
+pt	Esri cinza escuro
+pt	Fontes testadas:
+pt	GPS do aparelho: ligado · localização por rede: desligada
+pt	Mapa offline: nenhum
+pt	Nenhum
+pt	OSM Alemanha
+pt	OSM França
+pt	OSM Humanitário
+pt	OpenStreetMap
+pt	OpenTopoMap
+pt	Permissão de localização: sim
+pt	Português
+pt	Posição: 4.65330, -74.08360
+pt	Procurando há 8 min
+pt	Provedor: OSM França
+pt	StradaOS
+pt	TLS pronto (TLSv1.2), 118 raízes
+pt	Trânsito ao vivo: inativo
+pt	Vista: 2D · teselas en el último cuadro: 28
+pt	Zoom: {}
+pt	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+pt	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+pt	com.stradaos.launcher.debug
+pt	criptografia incompatível
+pt	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+pt	mph
+pt	não testada
+pt	Último erro: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+pt	Último sinal: há 0 s
+pt	— / Bluetooth
+ru	68/215 s · hcn
+ru	Android 4.2.2 (API 17)
+ru	Android Auto
+ru	Android Auto: Cancion de prueba
+ru	Bluetooth
+ru	Cancion de prueba
+ru	Canción de prueba — StradaOS
+ru	CarPlay
+ru	Carátula de internet: apagada
+ru	Cuadros por segundo en movimiento (2D): 30
+ru	Esri тёмно-серая
+ru	OpenStreetMap
+ru	OpenTopoMap
+ru	StradaOS
+ru	Vista: 2D · teselas en el último cuadro: 28
+ru	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+ru	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+ru	com.stradaos.launcher.debug
+ru	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+ru	mph
+ru	Последняя ошибка: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+ru	— / Bluetooth
+tr	11 dk'dır arıyor
+tr	68/215 s · hcn
+tr	Android 4.2.2 (API 17)
+tr	Android Auto
+tr	Android Auto: Cancion de prueba
+tr	Bluetooth
+tr	Cancion de prueba
+tr	Canción de prueba — StradaOS
+tr	Canlı trafik: etkin değil
+tr	CarPlay
+tr	Carátula de internet: apagada
+tr	Cihaz GPS'i: açık · ağ konumu: kapalı
+tr	Cuadros por segundo en movimiento (2D): 28
+tr	Denenen kaynaklar:
+tr	Esri koyu gri
+tr	Hiçbiri
+tr	Konum izni: evet
+tr	Konum: 4.65330, -74.08360
+tr	OSM Almanya
+tr	OSM Fransa
+tr	OSM İnsani
+tr	OpenStreetMap
+tr	OpenTopoMap
+tr	Sağlayıcı: OSM Fransa
+tr	Son hata: [OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+tr	Son sinyal: 0 sn önce
+tr	StradaOS
+tr	TLS hazır (TLSv1.2), 118 kök
+tr	Vista: 2D · teselas en el último cuadro: 28
+tr	Yakınlaştırma: 17
+tr	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+tr	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+tr	com.stradaos.launcher.debug
+tr	denenmedi
+tr	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+tr	mph
+tr	Çevrimdışı harita: hiçbiri
+tr	Üst üste hatalar: 0
+tr	İndirilen döşemeler: 28 · önbellekte: 28
+tr	şifreleme desteklenmiyor
+tr	— / Bluetooth
+zh	68/215 s · hcn
+zh	Android 4.2.2 (API 17)
+zh	Android Auto
+zh	Android Auto: Cancion de prueba
+zh	Bluetooth
+zh	Cancion de prueba
+zh	Canción de prueba — StradaOS
+zh	CarPlay
+zh	Carátula de internet: apagada
+zh	Cuadros por segundo en movimiento (2D): 27
+zh	OpenStreetMap
+zh	OpenTopoMap
+zh	StradaOS
+zh	Vista: 2D · teselas en el último cuadro: 28
+zh	[Cancion de prueba, StradaOS, 00:30 / 03:20]
+zh	[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error
+zh	com.stradaos.launcher.debug
+zh	error:14077410:SSL routines:SSL23_GET_SERVER_HELLO:sslv3 alert handshake failure (external/openssl/ssl/s23_clnt.c:741 0x87e905e1:0x00000000)
+zh	mph
+zh	— / Bluetooth
+zh	• Esri 深灰：未尝试
+zh	• OpenStreetMap：未尝试
+zh	• OpenTopoMap：未尝试
+zh	上次错误：[OSM Alemania] javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb9545230: Failure in SSL library, usually a protocol error

@@ -1,0 +1,6 @@
+2026-12-08 11:47:05 · v2.45.0-prueba · Android 4.2.2 (API 17) · unknown Android SDK built for x86
+Link: conectado Celular de prueba (prueba)
+
+2026-12-08 11:49:22 · v2.45.0-prueba · Android 4.2.2 (API 17) · unknown Android SDK built for x86
+Link: fin de sesión java.io.EOFException
+
