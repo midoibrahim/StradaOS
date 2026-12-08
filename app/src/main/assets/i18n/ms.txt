@@ -2183,3 +2183,9 @@ caja automática	gear automatik
 1 código	1 kod
 luz encendida	lampu menyala
 luz apagada	lampu padam
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Kebenaran «Paparkan di atas apl lain» tiada: ketik untuk memberikannya
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	Untuk skrin yang sentiasa bermula di menu kilang. Pada Android 10 atau lebih baharu ia meminta «Paparkan di atas apl lain»
+Para pantallas que siempre arrancan en su menú de fábrica	Untuk skrin yang sentiasa bermula di menu kilang
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Sejak Android 10, apl hanya boleh dibuka sendiri semasa dihidupkan jika ia mempunyai kebenaran «Paparkan di atas apl lain». StradaOS menggunakannya hanya untuk itu.\n\nDalam tetingkap yang dibuka, cari StradaOS dan hidupkannya.
+Abrir el ajuste	Buka tetapan
+Esta pantalla no tiene ese ajuste	Skrin ini tiada tetapan itu

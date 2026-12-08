@@ -2185,3 +2185,9 @@ caja automática	otomatik şanzıman
 1 código	1 kod
 luz encendida	lamba yanıyor
 luz apagada	lamba sönük
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	«Diğer uygulamaların üzerinde göster» izni eksik: vermek için dokun
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	Her zaman fabrika menüsüyle açılan ekranlar için. Android 10 veya üzerinde «Diğer uygulamaların üzerinde göster» izni ister
+Para pantallas que siempre arrancan en su menú de fábrica	Her zaman fabrika menüsüyle açılan ekranlar için
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Android 10'dan beri bir uygulama açılışta kendiliğinden ancak «Diğer uygulamaların üzerinde göster» izni varsa açılabilir. StradaOS bunu yalnızca bunun için kullanır.\n\nAçılan pencerede StradaOS'u bul ve etkinleştir.
+Abrir el ajuste	Ayarı aç
+Esta pantalla no tiene ese ajuste	Bu ekranda o ayar yok

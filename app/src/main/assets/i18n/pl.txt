@@ -2162,3 +2162,9 @@ caja automática	skrzynia automatyczna
 1 código	1 kod
 luz encendida	kontrolka włączona
 luz apagada	kontrolka wyłączona
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Brak uprawnienia „Wyświetlanie nad innymi aplikacjami”: dotknij, aby je nadać
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	Dla ekranów, które zawsze startują w menu fabrycznym. Na Androidzie 10 lub nowszym prosi o „Wyświetlanie nad innymi aplikacjami”
+Para pantallas que siempre arrancan en su menú de fábrica	Dla ekranów, które zawsze startują w menu fabrycznym
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Od Androida 10 aplikacja może sama otworzyć się przy uruchomieniu tylko z uprawnieniem „Wyświetlanie nad innymi aplikacjami”. StradaOS używa go tylko do tego.\n\nW oknie, które się otworzy, znajdź StradaOS i włącz.
+Abrir el ajuste	Otwórz ustawienie
+Esta pantalla no tiene ese ajuste	Ten ekran nie ma tego ustawienia

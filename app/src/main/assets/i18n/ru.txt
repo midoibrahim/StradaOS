@@ -2158,3 +2158,9 @@ caja automática	автоматическая коробка
 1 código	1 код
 luz encendida	лампа горит
 luz apagada	лампа не горит
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Нет разрешения «Поверх других приложений»: нажмите, чтобы дать его
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	Для экранов, которые всегда запускаются в заводском меню. На Android 10 и новее запрашивает «Поверх других приложений»
+Para pantallas que siempre arrancan en su menú de fábrica	Для экранов, которые всегда запускаются в заводском меню
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Начиная с Android 10 приложение может само открыться при включении, только если у него есть разрешение «Поверх других приложений». StradaOS использует его только для этого.\n\nВ открывшемся окне найдите StradaOS и включите.
+Abrir el ajuste	Открыть настройку
+Esta pantalla no tiene ese ajuste	На этом экране нет такой настройки

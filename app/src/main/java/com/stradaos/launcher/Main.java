@@ -795,6 +795,7 @@ public class Main extends Activity {
                 else if ("cajon".equals(v)) openDrawer();
                 else if ("icono-editor".equals(v)) { List<ResolveInfo> l = iconTestApps(); if (!l.isEmpty()) editIcon(l.get(0)); }
                 else if (v.startsWith("icono-demo:")) iconDemo(v.endsWith("1"));
+                else if ("aviso-superponer".equals(v)) askOverlay();
                 else if ("obd-demo".equals(v)) obdDialogs().choose("demo", I18n.t("Auto simulado"));
                 else if ("obd-off".equals(v)) obdDialogs().turnOff();
                 else if ("actualizacion-demo".equals(v)) {
@@ -12078,6 +12079,23 @@ public class Main extends Activity {
         new TB(Main.this, dlg()).raw().setTitle(I18n.t("Exportación lista")).setMessage(msg).setPositiveButton("OK", null).show();
     }
 
+    /** «Mostrar sobre otras apps» para abrirse solo al encender (Android 10+). */
+    private void askOverlay() {
+        new TB(this, dlg()).setTitle("Abrir StradaOS al encender")
+            .setMessage("Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.")
+            .setPositiveButton("Abrir el ajuste", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                try {
+                    startActivity(new Intent("android.settings.action.MANAGE_OVERLAY_PERMISSION", Uri.parse("package:" + getPackageName()))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable e) {
+                    try { startActivity(new Intent("android.settings.action.MANAGE_OVERLAY_PERMISSION").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+                    catch (Throwable e2) { toast("Esta pantalla no tiene ese ajuste"); }
+                }
+            }})
+            .setNegativeButton("Ahora no", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { showSettings(settingsCat); } })
+            .show();
+    }
+
     private void openAccessibility() {
         try {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -15131,9 +15149,16 @@ public class Main extends Activity {
         row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio", def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
             if (isDefaultHome()) homeHelp(); else makeDefaultHome();
         }});
-        toggle(hm, "Abrir StradaOS al encender", "Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)", prefs.getBoolean("boot_open", false), new IntCb() { public void on(int i) {
-            prefs.edit().putBoolean("boot_open", i == 1).apply(); showSettings(settingsCat);
-        }});
+        // 2.47 (upstream, Keishan_k): desde Android 10, abrirse solo al encender necesita «Mostrar sobre otras apps»
+        final boolean needOverlay = SDK >= 29 && !Modern.canOverlay(this);
+        toggle(hm, "Abrir StradaOS al encender", SDK >= 29
+                ? (prefs.getBoolean("boot_open", false) && needOverlay ? "Falta el permiso «Mostrar sobre otras apps»: toca para darlo"
+                    : "Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»")
+                : "Para pantallas que siempre arrancan en su menú de fábrica",
+            prefs.getBoolean("boot_open", false), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("boot_open", i == 1).apply();
+                if (i == 1 && needOverlay) askOverlay(); else showSettings(settingsCat);
+            }});
         // 2.21 (rvilonen-spec, #15): abrir una app al encender (la radio, para que empiece a sonar) y volver al inicio
         String bootApp = prefs.getString("boot_app", "");
         row(hm, "Abrir una app al encender", "StradaOS la abre un momento al arrancar (por ejemplo la radio, para que empiece a sonar) y vuelve al inicio",

@@ -2183,3 +2183,9 @@ caja automática	Automatikgetriebe
 1 código	1 Code
 luz encendida	Leuchte an
 luz apagada	Leuchte aus
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Die Berechtigung „Über anderen Apps einblenden“ fehlt: tippen, um sie zu erteilen
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	Für Bildschirme, die immer im Werksmenü starten. Ab Android 10 wird „Über anderen Apps einblenden“ benötigt
+Para pantallas que siempre arrancan en su menú de fábrica	Für Bildschirme, die immer im Werksmenü starten
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Seit Android 10 kann sich eine App beim Einschalten nur selbst öffnen, wenn sie die Berechtigung „Über anderen Apps einblenden“ hat. StradaOS nutzt sie nur dafür.\n\nSuche im Fenster, das sich öffnet, StradaOS und schalte es ein.
+Abrir el ajuste	Einstellung öffnen
+Esta pantalla no tiene ese ajuste	Dieser Bildschirm hat diese Einstellung nicht

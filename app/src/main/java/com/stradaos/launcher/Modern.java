@@ -24,6 +24,12 @@ public class Modern {
     }
 
     /** ¿Están dados estos permisos? Antes de Android 6 se dan al instalar: siempre true. */
+    /** «Mostrar sobre otras apps» (Android 6+): en Android 10+ es lo que deja abrirse solo al encender (2.47). */
+    public static boolean canOverlay(Context c) {
+        try { return android.os.Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c); }
+        catch (Throwable e) { return true; }
+    }
+
     public static boolean hasPermissions(Activity a, String... perms) {
         if (android.os.Build.VERSION.SDK_INT < 23) return true;
         for (String p : perms) if (a.checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;

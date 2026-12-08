@@ -2183,3 +2183,9 @@ caja automática	ناقل الحركة الأوتوماتيكي
 1 código	كود واحد
 luz encendida	اللمبة مضاءة
 luz apagada	اللمبة مطفأة
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	ينقص إذن «الظهور فوق التطبيقات الأخرى»: المس لمنحه
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	للشاشات التي تبدأ دائمًا بقائمة المصنع. في Android 10 أو أحدث يطلب «الظهور فوق التطبيقات الأخرى»
+Para pantallas que siempre arrancan en su menú de fábrica	للشاشات التي تبدأ دائمًا بقائمة المصنع
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	منذ Android 10، لا يمكن لتطبيق أن يفتح تلقائيًا عند التشغيل إلا إذا كان لديه إذن «الظهور فوق التطبيقات الأخرى». يستخدمه StradaOS لذلك فقط.\n\nفي النافذة التي تُفتح، ابحث عن StradaOS وفعّله.
+Abrir el ajuste	فتح الإعداد
+Esta pantalla no tiene ese ajuste	هذه الشاشة لا تحتوي على هذا الإعداد

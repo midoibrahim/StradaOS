@@ -2251,3 +2251,9 @@ caja automática	automatic transmission
 1 código	1 code
 luz encendida	light on
 luz apagada	light off
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Missing the “Display over other apps” permission: tap to allow it
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	For screens that always start on their factory menu. On Android 10 or newer it asks for “Display over other apps”
+Para pantallas que siempre arrancan en su menú de fábrica	For screens that always start on their factory menu
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Since Android 10, an app can only open by itself at startup if it has the “Display over other apps” permission. StradaOS uses it only for that.\n\nIn the window that opens, find StradaOS and turn it on.
+Abrir el ajuste	Open the setting
+Esta pantalla no tiene ese ajuste	This screen doesn't have that setting

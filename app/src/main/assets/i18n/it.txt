@@ -2183,3 +2183,9 @@ caja automática	cambio automatico
 1 código	1 codice
 luz encendida	spia accesa
 luz apagada	spia spenta
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Manca il permesso «Mostra sopra altre app»: tocca per concederlo
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	Per schermi che si avviano sempre nel menu di fabbrica. Su Android 10 o più recente chiede «Mostra sopra altre app»
+Para pantallas que siempre arrancan en su menú de fábrica	Per schermi che si avviano sempre nel menu di fabbrica
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Da Android 10, un'app può aprirsi da sola all'accensione solo se ha il permesso «Mostra sopra altre app». StradaOS lo usa solo per questo.\n\nNella finestra che si apre, cerca StradaOS e attivalo.
+Abrir el ajuste	Apri l'impostazione
+Esta pantalla no tiene ese ajuste	Questo schermo non ha questa impostazione
