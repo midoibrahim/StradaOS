@@ -217,6 +217,14 @@ fi
 if part 2; then
   # ── diálogos y pantallas sueltas ──
   for d in diag-reproductor diag-mapa clima cajon ocultas musica demo-aceite reposo; do step "$d" "$d" 5 1; done
+  # 2.41 (upstream): ícono propio de cada app del cajón (editor, claro y oscuro, quitar)
+  step icono-editor icono-editor 4 1
+  step icono-demo icono-demo:1 5
+  step icono-cajon-oscuro cajon 4 1
+  step icono-claro tema:claro 5
+  step icono-cajon-claro cajon 4 1
+  step icono-oscuro tema:oscuro 5
+  step icono-quitar icono-demo:0 4
   step inicio inicio 3
   # ── 2.38 (#80, #48): bienvenida. Ajustes → Sistema con los interruptores, la animación quieta en varios instantes
   # (la luz de atrás en sus dos pasadas, el final abriéndose y todo iluminado) y la animación completa (al final se quita)

@@ -791,6 +791,8 @@ public class Main extends Activity {
                 else if (v.startsWith("dock-celular:")) { prefs.edit().putInt("dock_count", 8).putString("dock_6", "fn:phone").apply(); rebuild(); }
                 else if (v.startsWith("elegir:")) pickDock(Integer.parseInt(v.substring(7)), null);
                 else if ("cajon".equals(v)) openDrawer();
+                else if ("icono-editor".equals(v)) { List<ResolveInfo> l = iconTestApps(); if (!l.isEmpty()) editIcon(l.get(0)); }
+                else if (v.startsWith("icono-demo:")) iconDemo(v.endsWith("1"));
                 else if ("obd-demo".equals(v)) obdDialogs().choose("demo", I18n.t("Auto simulado"));
                 else if ("obd-off".equals(v)) obdDialogs().turnOff();
                 else if ("actualizacion-demo".equals(v)) {
@@ -4601,8 +4603,23 @@ public class Main extends Activity {
         return ip;
     }
 
-    /** Ícono de una app de la lista: el del pack si lo trae, si no el de siempre. */
+    /** Ícono propio de la app para el tema que se ve (cajón → dejar presionada → «Editar ícono»); null = no tiene. */
+    private Drawable customIcon(String key) {
+        try {
+            Bitmap b = AppIcons.get(this, key, LIGHT);
+            return b != null ? new android.graphics.drawable.BitmapDrawable(getResources(), b) : null;
+        } catch (Throwable e) { return null; }
+    }
+
+    /** Ícono de una app de la lista: el propio si tiene, si no el del pack si lo trae, si no el de siempre. */
     private Drawable iconOf(ResolveInfo r) {
+        Drawable own = customIcon(AppIcons.key(r.activityInfo.packageName, r.activityInfo.name));
+        if (own != null) return own;
+        return stockIcon(r);
+    }
+
+    /** Ícono sin el propio: el del pack o el de siempre. */
+    private Drawable stockIcon(ResolveInfo r) {
         try {
             IconPack ip = iconPack();
             if (ip != null) {
@@ -4647,6 +4664,8 @@ public class Main extends Activity {
     }
 
     private Drawable appIcon(String component) {
+        Drawable own = customIcon(AppIcons.key(component));
+        if (own != null) return own;
         try {
             IconPack ip = iconPack();
             if (ip != null) {
@@ -16599,8 +16618,9 @@ public class Main extends Activity {
                 final ResolveInfo r = shown.get(p);
                 new TB(Main.this, dlg())
                     .setTitle(String.valueOf(r.loadLabel(pm)))
-                    .setItems(new String[]{"Ocultar del cajón", "Desinstalar", "Información de la app", "Mover"}, new DialogInterface.OnClickListener() {
+                    .setItems(new String[]{"Ocultar del cajón", "Desinstalar", "Información de la app", "Mover", "Editar ícono"}, new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface d, int w) {
+                            if (w == 4) { editIcon(r); return; }
                             if (w == 3) {
                                 moving[0] = r;
                                 titleTv.setText(I18n.t("Toca el lugar donde quieres poner «" + r.loadLabel(pm) + "»"));
@@ -17431,5 +17451,239 @@ public class Main extends Activity {
         } }, 600);
     }
 
+
+    // ── ícono propio de una app (cajón → dejar presionada → «Editar ícono») ──
+    // El mismo para los dos temas o uno para el claro y otro para el oscuro. Se ve en el cajón y en los botones que
+    // abren esa app. Ver AppIcons.
+
+    interface BmpCb { void on(Bitmap b); }
+
+    private void editIcon(ResolveInfo r) {
+        float keep = s;
+        s = uiS;
+        try { editIcon0(r); } finally { s = keep; }
+    }
+
+    private void editIcon0(ResolveInfo r) {
+        final String key = AppIcons.key(r.activityInfo.packageName, r.activityInfo.name);
+        final Drawable stock = stockIcon(r);
+        // lo que se va a guardar: [0] = tema claro, [1] = tema oscuro; null = el ícono de siempre
+        final Bitmap[] img = {AppIcons.get(this, key, true), AppIcons.get(this, key, false)};
+        final boolean[] same = {!AppIcons.separate(this, key)};
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (24 * s), (int) (4 * s), (int) (24 * s), 0);
+        final Runnable[] draw = new Runnable[1];
+        draw[0] = new Runnable() { public void run() {
+            float keep = s;
+            s = uiS;   // se vuelve a dibujar al tocar: mismo tamaño que el resto del cajón
+            try { iconEditorView(box, stock, img, same, draw[0]); } finally { s = keep; }
+        }};
+        draw[0].run();
+        TB b = new TB(this, dlg()).raw();
+        b.setTitle(I18n.t("Editar ícono") + "  ·  " + r.loadLabel(getPackageManager()))
+            .setView(box)
+            .setPositiveButton(I18n.t("Guardar"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                // 2.41: «Uno para cada tema» sin ninguna imagen elegida no guarda nada (los dos quedan con el de siempre)
+                // y al volver a abrir sale «El mismo en los dos temas»; se avisa para que no parezca que se perdió
+                if (img[0] == null && img[1] == null && !AppIcons.has(Main.this, key)) {
+                    toast("No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una");
+                    return;
+                }
+                saveIcon(key, same[0], img[0], img[1]);
+            }})
+            .setNegativeButton(I18n.t("Cancelar"), null);
+        if (AppIcons.has(this, key)) b.setNeutralButton(I18n.t("Restablecer"), new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, int w) { saveIcon(key, true, null, null); }
+        });
+        b.show();
+    }
+
+    /** Contenido del editor: «el mismo / uno para cada tema» y cómo se ve el ícono sobre cada tema. */
+    private void iconEditorView(final LinearLayout box, Drawable stock, final Bitmap[] img, final boolean[] same, final Runnable redraw) {
+        box.removeAllViews();
+        LinearLayout seg = new LinearLayout(this);
+        seg.setBackground(round(BTN, 18));
+        int p = (int) (3 * s);
+        seg.setPadding(p, p, p, p);
+        String[] opts = {"El mismo en los dos temas", "Uno para cada tema"};
+        for (int i = 0; i < 2; i++) {
+            final boolean one = i == 0, sel = one == same[0];
+            TextView o = tv(opts[i], 14, sel ? Color.WHITE : SOFT, sel);
+            o.setGravity(Gravity.CENTER);
+            o.setPadding((int) (10 * s), (int) (9 * s), (int) (10 * s), (int) (9 * s));
+            if (sel) o.setBackground(round(RED, 15));
+            o.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                if (one == same[0]) return;
+                same[0] = one;
+                if (one) {
+                    // un solo ícono: el que se ve ahora (o, si ese es el de siempre, el del otro tema)
+                    int now = LIGHT ? 0 : 1;
+                    Bitmap keep = img[now] != null ? img[now] : img[1 - now];
+                    img[0] = img[1] = keep;
+                }
+                redraw.run();
+            }});
+            seg.addView(o, new LinearLayout.LayoutParams(0, -2, 1f));
+        }
+        box.addView(seg, new LinearLayout.LayoutParams(-1, -2));
+
+        // vista previa sobre el fondo de cada tema; tocarla elige la imagen
+        LinearLayout row = new LinearLayout(this);
+        for (int i = 0; i < 2; i++) {
+            final int t = i;
+            boolean light = t == 0;
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            col.setPadding(0, (int) (14 * s), 0, (int) (12 * s));
+            col.setBackground(round(light ? 0xFFE9ECF1 : 0xFF15171C, 16));   // el fondo de los temas claro y oscuro
+            ImageView iv = new ImageView(this);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            if (img[t] != null) iv.setImageBitmap(img[t]);
+            else {
+                Drawable sd = stock;   // una copia para cada vista previa (un Drawable no se comparte entre dos vistas)
+                if (sd != null && sd.getConstantState() != null) sd = sd.getConstantState().newDrawable();
+                iv.setImageDrawable(sd);
+            }
+            col.addView(iv, new LinearLayout.LayoutParams((int) (64 * s), (int) (64 * s)));
+            TextView cap = tv(light ? "Claro" : "Oscuro", 14, light ? 0xFF3A404C : 0xFFC5C8CE, false);
+            cap.setGravity(Gravity.CENTER);
+            cap.setPadding(0, (int) (10 * s), 0, 0);
+            col.addView(cap, new LinearLayout.LayoutParams(-1, -2));
+            col.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                String title = same[0] ? "Ícono para los dos temas" : t == 0 ? "Ícono para el tema claro" : "Ícono para el tema oscuro";
+                iconSource(title, img[t] != null, new BmpCb() { public void on(Bitmap b) {
+                    if (same[0]) img[0] = img[1] = b;
+                    else img[t] = b;   // null = el ícono de siempre
+                    redraw.run();
+                }});
+            }});
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+            if (i == 0) lp.rightMargin = (int) (12 * s);
+            row.addView(col, lp);
+        }
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+        rlp.topMargin = (int) (14 * s);
+        box.addView(row, rlp);
+        TextView hint = tv("Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente", 13, MUTED, false);
+        hint.setSingleLine(false);
+        hint.setEllipsize(null);
+        hint.setLineSpacing(0, 1.15f);
+        hint.setPadding(0, (int) (12 * s), 0, (int) (4 * s));
+        box.addView(hint, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /** De dónde sale la imagen: la memoria o una USB, la galería o el ícono de siempre (b = null). */
+    private void iconSource(String title, boolean hasOwn, final BmpCb cb) {
+        String[] items = hasOwn ? new String[]{"Memoria / USB", "Galería", "Ícono original"} : new String[]{"Memoria / USB", "Galería"};
+        new TB(this, dlg())
+            .setTitle(title)
+            .setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                final ImageCb read = new ImageCb() { public void on(CarPhoto.Opener o) { readIcon(o, cb); } };
+                if (w == 2) cb.on(null);
+                else if (w == 0) browseIconFiles(read);
+                else {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                        i.setType("image/*");
+                        iconWait = read;
+                        startActivityForResult(Intent.createChooser(i, I18n.t("Elige la imagen")), REQ_ICON);
+                    } catch (Throwable e) { iconWait = null; browseIconFiles(read); }
+                }
+            }})
+            .setNegativeButton("Cancelar", null)
+            .show();
+    }
+
+    /** Abre la imagen en segundo plano y la deja cuadrada, del tamaño de un ícono. */
+    private void readIcon(final CarPhoto.Opener o, final BmpCb cb) {
+        final ProgressDialogLite pd = new ProgressDialogLite("Abriendo la imagen…");
+        new Thread(new Runnable() { public void run() {
+            Bitmap b = null;
+            try {
+                Bitmap src = CarPhoto.decode(o);
+                b = AppIcons.fit(src);
+                src.recycle();
+            } catch (Throwable e) { Guard.log("Ícono propio: " + e); }
+            final Bitmap fb = b;
+            runOnUiThread(new Runnable() { public void run() {
+                pd.dismiss();
+                if (fb == null) toast("No se pudo abrir la imagen");
+                else cb.on(fb);
+            }});
+        }}).start();
+    }
+
+    /** Las imágenes de la memoria y de las USB con su miniatura (también las pequeñas: un ícono pesa poco). */
+    private void browseIconFiles(final ImageCb cb) {
+        findImages(0, "Buscando imágenes…", new FilesCb() { public void on(List<File> found) {
+            if (found.isEmpty()) { toast("No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download."); return; }
+            float keep = s;
+            s = uiS;
+            try { imageList(found, cb); } finally { s = keep; }
+        }});
+    }
+
+    /** Apps del cajón sin StradaOS (para los ganchos de prueba de íconos). */
+    private List<ResolveInfo> iconTestApps() {
+        Intent i = new Intent(Intent.ACTION_MAIN);
+        i.addCategory(Intent.CATEGORY_LAUNCHER);
+        List<ResolveInfo> out = new ArrayList<ResolveInfo>();
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(i, 0))
+            if (!r.activityInfo.packageName.startsWith("com.stradaos.launcher")) out.add(r);
+        Collections.sort(out, new Comparator<ResolveInfo>() {
+            public int compare(ResolveInfo a, ResolveInfo b) { return a.activityInfo.packageName.compareTo(b.activityInfo.packageName); }
+        });
+        return out;
+    }
+
+    /**
+     * Gancho de prueba «icono-demo:1»: ícono propio (claro = cuadro rojo, oscuro = cuadro azul, con la inicial) a todas
+     * las apps del cajón, así la regresión los ve en el cajón y en la barra; «icono-demo:0» los quita.
+     */
+    private void iconDemo(boolean on) {
+        for (ResolveInfo r : iconTestApps()) {
+            String key = AppIcons.key(r.activityInfo.packageName, r.activityInfo.name);
+            if (!on) { saveIconQuiet(key, true, null, null); continue; }
+            String ch = String.valueOf(r.loadLabel(getPackageManager()));
+            ch = ch.length() > 0 ? ch.substring(0, 1).toUpperCase(java.util.Locale.US) : "?";
+            saveIconQuiet(key, false, demoIcon(0xFFE53935, ch), demoIcon(0xFF1E88E5, ch));
+        }
+        prefs.edit().putLong("app_icons_at", System.currentTimeMillis()).apply();
+        boolean open = drawer != null;
+        rebuild();
+        if (open) openDrawer();
+    }
+
+    private static Bitmap demoIcon(int color, String ch) {
+        Bitmap b = Bitmap.createBitmap(AppIcons.SIZE, AppIcons.SIZE, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(b);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(color);
+        float r = AppIcons.SIZE * 0.22f;
+        c.drawRoundRect(new android.graphics.RectF(12, 12, AppIcons.SIZE - 12, AppIcons.SIZE - 12), r, r, p);
+        p.setColor(Color.WHITE);
+        p.setTextSize(AppIcons.SIZE * 0.5f);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        p.setFakeBoldText(true);
+        c.drawText(ch, AppIcons.SIZE / 2f, AppIcons.SIZE / 2f - (p.ascent() + p.descent()) / 2f, p);
+        return b;
+    }
+
+    private void saveIconQuiet(String key, boolean same, Bitmap light, Bitmap dark) {
+        try { AppIcons.save(this, key, same, light, same ? null : dark); }
+        catch (Throwable e) { Guard.log("Ícono de prueba: " + e); }
+    }
+
+    /** Guarda (o, con los dos en null, quita) el ícono propio y vuelve a dibujar el cajón y la pantalla de inicio. */
+    private void saveIcon(String key, boolean same, Bitmap light, Bitmap dark) {
+        try { AppIcons.save(this, key, same, light, same ? null : dark); }
+        catch (Throwable e) { Guard.log("Guardar ícono propio: " + e); toast("No se pudo guardar el ícono"); }
+        prefs.edit().putLong("app_icons_at", System.currentTimeMillis()).apply();   // avisa a la copia automática
+        boolean open = drawer != null;
+        rebuild();   // los botones de la barra que abren esta app
+        if (open) openDrawer();
+    }
 
 }
