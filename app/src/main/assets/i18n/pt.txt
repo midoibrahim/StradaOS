@@ -2192,3 +2192,4 @@ Para pantallas que siempre arrancan en su menú de fábrica	Para telas que sempr
 Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Desde o Android 10, um app só pode abrir sozinho ao ligar se tiver a permissão “Sobrepor a outros apps”. O StradaOS a usa apenas para isso.\n\nNa janela que abrir, procure o StradaOS e ative.
 Abrir el ajuste	Abrir o ajuste
 Esta pantalla no tiene ese ajuste	Esta tela não tem esse ajuste
+Si te gusta usar StradaOS, dale una estrella en GitHub.	Se você gosta do StradaOS, dê uma estrela no GitHub.

@@ -2189,3 +2189,4 @@ Para pantallas que siempre arrancan en su menú de fábrica	للشاشات ال�
 Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	منذ Android 10، لا يمكن لتطبيق أن يفتح تلقائيًا عند التشغيل إلا إذا كان لديه إذن «الظهور فوق التطبيقات الأخرى». يستخدمه StradaOS لذلك فقط.\n\nفي النافذة التي تُفتح، ابحث عن StradaOS وفعّله.
 Abrir el ajuste	فتح الإعداد
 Esta pantalla no tiene ese ajuste	هذه الشاشة لا تحتوي على هذا الإعداد
+Si te gusta usar StradaOS, dale una estrella en GitHub.	إذا أعجبك StradaOS، امنحه نجمة على GitHub.

@@ -2174,3 +2174,4 @@ Para pantallas que siempre arrancan en su menú de fábrica	Olyan kijelzőkhöz,
 Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Android 10 óta egy alkalmazás csak akkor nyílhat meg magától bekapcsoláskor, ha megvan a „Megjelenítés más alkalmazások fölött” engedélye. A StradaOS csak erre használja.\n\nA megnyíló ablakban keresd meg a StradaOS-t, és kapcsold be.
 Abrir el ajuste	Beállítás megnyitása
 Esta pantalla no tiene ese ajuste	Ennek a kijelzőnek nincs ilyen beállítása
+Si te gusta usar StradaOS, dale una estrella en GitHub.	Ha tetszik a StradaOS, adj neki egy csillagot a GitHubon.

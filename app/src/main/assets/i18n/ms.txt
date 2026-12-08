@@ -2189,3 +2189,4 @@ Para pantallas que siempre arrancan en su menú de fábrica	Untuk skrin yang sen
 Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Sejak Android 10, apl hanya boleh dibuka sendiri semasa dihidupkan jika ia mempunyai kebenaran «Paparkan di atas apl lain». StradaOS menggunakannya hanya untuk itu.\n\nDalam tetingkap yang dibuka, cari StradaOS dan hidupkannya.
 Abrir el ajuste	Buka tetapan
 Esta pantalla no tiene ese ajuste	Skrin ini tiada tetapan itu
+Si te gusta usar StradaOS, dale una estrella en GitHub.	Jika anda suka StradaOS, beri bintang di GitHub.

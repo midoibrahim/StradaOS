@@ -2257,3 +2257,8 @@ Para pantallas que siempre arrancan en su menú de fábrica	For screens that alw
 Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Since Android 10, an app can only open by itself at startup if it has the “Display over other apps” permission. StradaOS uses it only for that.\n\nIn the window that opens, find StradaOS and turn it on.
 Abrir el ajuste	Open the setting
 Esta pantalla no tiene ese ajuste	This screen doesn't have that setting
+Si te gusta usar StradaOS, dale una estrella en GitHub.	If you enjoy StradaOS, give it a star on GitHub.
+Desbloqueado en esta pantalla.	Unlocked on this screen.
+Instalaste StradaOS desde {}. Si activas esto, StradaOS revisará una vez al día las versiones publicadas en github.com/{}/{} y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.	You installed StradaOS from {1}. If you enable this, StradaOS will check once a day for versions published at github.com/{2}/{3} and offer to download them from there.\n\nThose downloads do not go through store review. GitHub may have a version a little before the store does.
+En la rotonda, salida {}	At the roundabout, exit {1}
+Parada: {}	Stop: {1}
