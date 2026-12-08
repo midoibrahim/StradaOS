@@ -1,0 +1,6 @@
+2026-12-08 12:49:34 · v2.46.0-prueba · Android 11 (API 30) · unknown Android SDK built for x86_64
+PRUEBA verificar-apk: propio=true otro=false
+
+2026-12-08 12:51:03 · v2.46.0-prueba · Android 11 (API 30) · unknown Android SDK built for x86_64
+PRUEBA odo-sim: ok=true sumo=7.4492188 esperado=7.450246
+
