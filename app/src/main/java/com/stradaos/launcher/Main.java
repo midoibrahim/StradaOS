@@ -6601,6 +6601,18 @@ public class Main extends Activity {
      * minutos, y el artista, la canción y la fuente. Se esconde deslizándolo hacia la izquierda; sigue sonando y
      * conserva la carátula (solo se corre fuera de la vista).
      */
+    /** Copia de los LayoutParams de una vista. Se arma a mano porque el constructor de copia de FrameLayout.LayoutParams
+     *  no existe en Android 4.1/4.2 (ahí la app se cerraba al abrir Premium Cards). */
+    private static FrameLayout.LayoutParams copyLp(View v) {
+        FrameLayout.LayoutParams src = (FrameLayout.LayoutParams) v.getLayoutParams();
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(src.width, src.height, src.gravity);
+        lp.leftMargin = src.leftMargin;
+        lp.topMargin = src.topMargin;
+        lp.rightMargin = src.rightMargin;
+        lp.bottomMargin = src.bottomMargin;
+        return lp;
+    }
+
     private void buildCardsPlayer(float x, float y, float w, float hh) {
         float m = 8;
         FrameLayout clip = new FrameLayout(this);   // recorta el reproductor mientras se va hacia la izquierda
@@ -6765,11 +6777,11 @@ public class Main extends Activity {
         outer.setTranslationX(cdPlayerOpen ? 0 : -(cdPlW + 24) * s);
         tab.setAlpha(cdPlayerOpen ? 0f : 1f);
         tab.setVisibility(cdPlayerOpen ? View.GONE : View.VISIBLE);
-        cdClipLp0 = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) clip.getLayoutParams());
-        cdOuterLp0 = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) outer.getLayoutParams());
-        cdCardLp0 = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) card.getLayoutParams());
-        cdArtLp0 = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) playerArt.getLayoutParams());
-        cdPlayLp0 = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) play.getLayoutParams());
+        cdClipLp0 = copyLp(clip);
+        cdOuterLp0 = copyLp(outer);
+        cdCardLp0 = copyLp(card);
+        cdArtLp0 = copyLp(playerArt);
+        cdPlayLp0 = copyLp(play);
         if (cdRail.state() == SPLIT_MINI) applyMiniLayout(true);
         buildSplitStrip(x, y, hh);
         renderTrack();
