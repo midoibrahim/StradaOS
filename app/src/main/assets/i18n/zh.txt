@@ -2092,3 +2092,94 @@ Con {} la ventana muestra el mapa o tu celular	在 {} 中，窗口显示地图�
 Máx	最高
 Mín	最低
 Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	玻璃卡片悬浮在你选择的壁纸上（9 张内置或你自己的图片）。StradaOS Link 的手机窗口在一侧，未连接手机时显示实时地图。时间、天气、三种样式的速度表，以及玻璃后面带专辑封面的播放器。长按壁纸的空白处即可更换。
+Estado de la luz del motor y monitores	发动机故障灯和监测状态
+Estado del sistema de combustible	燃油系统状态
+Carga del motor (%)	发动机负荷 (%)
+Temperatura del refrigerante (°C)	冷却液温度 (°C)
+Corrección corta de mezcla, banco 1 (%)	短期燃油修正，第 1 列 (%)
+Corrección larga de mezcla, banco 1 (%)	长期燃油修正，第 1 列 (%)
+Corrección corta de mezcla, banco 2 (%)	短期燃油修正，第 2 列 (%)
+Corrección larga de mezcla, banco 2 (%)	长期燃油修正，第 2 列 (%)
+Presión de combustible (kPa)	燃油压力 (kPa)
+Presión del múltiple de admisión MAP (kPa)	进气歧管压力 MAP (kPa)
+Velocidad (km/h)	车速 (km/h)
+Avance del encendido (°)	点火提前角 (°)
+Temperatura del aire de admisión (°C)	进气温度 (°C)
+Flujo de aire MAF (g/s)	空气流量 MAF (g/s)
+Posición del acelerador (%)	节气门位置 (%)
+Sensores de oxígeno presentes	存在的氧传感器
+Sensor de oxígeno 1 (banco 1)	氧传感器 1（第 1 列）
+Sensor de oxígeno 2 (banco 1)	氧传感器 2（第 1 列）
+Sensor de oxígeno 3	氧传感器 3
+Sensor de oxígeno 4	氧传感器 4
+Norma OBD del vehículo	车辆 OBD 标准
+Tiempo desde el arranque (s)	启动后时间 (s)
+Distancia con la luz del motor encendida (km)	故障灯亮起后行驶距离 (km)
+Presión del riel de combustible (kPa)	燃油导轨压力 (kPa)
+Sensor de oxígeno de banda ancha 1	宽带氧传感器 1
+EGR comandada (%)	指令 EGR (%)
+Purga EVAP comandada (%)	指令 EVAP 净化 (%)
+Nivel de combustible (%)	燃油液位 (%)
+Arranques desde que se borraron los códigos	清除故障码后的启动次数
+Distancia desde que se borraron los códigos (km)	清除故障码后的行驶距离 (km)
+Presión de vapor EVAP (Pa)	EVAP 蒸气压力 (Pa)
+Presión barométrica (kPa)	大气压力 (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	宽带氧传感器 1（电流）
+Temperatura del catalizador, banco 1 (°C)	催化器温度，第 1 列 (°C)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	催化器温度，第 1 列传感器 2 (°C)
+Estado de los monitores en este ciclo	本次驾驶循环的监测状态
+Voltaje del computador (V)	控制模块电压 (V)
+Carga absoluta (%)	绝对负荷 (%)
+Relación aire/combustible comandada	指令空燃比
+Posición relativa del acelerador (%)	节气门相对位置 (%)
+Temperatura exterior (°C)	环境温度 (°C)
+Posición absoluta del acelerador B (%)	节气门绝对位置 B (%)
+Posición del pedal D (%)	踏板位置 D (%)
+Posición del pedal E (%)	踏板位置 E (%)
+Acelerador comandado (%)	指令节气门 (%)
+Tiempo con la luz del motor encendida (min)	故障灯亮起时间 (min)
+Tiempo desde que se borraron los códigos (min)	清除故障码后的时间 (min)
+Tipo de combustible	燃油类型
+Porcentaje de etanol (%)	乙醇比例 (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	后氧传感器短期修正，第 1 列 (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	后氧传感器长期修正，第 1 列 (%)
+Posición relativa del pedal (%)	踏板相对位置 (%)
+Batería híbrida (%)	混合动力电池 (%)
+Temperatura del aceite del motor (°C)	机油温度 (°C)
+Avance de inyección (°)	喷油提前角 (°)
+Consumo de combustible (L/h)	燃油消耗 (L/h)
+Torque pedido (%)	需求扭矩 (%)
+Torque real (%)	实际扭矩 (%)
+Torque de referencia (Nm)	参考扭矩 (Nm)
+Odómetro (km)	里程表 (km)
+%d códigos	%d 个故障码
+lazo abierto (motor frío)	开环（发动机冷机）
+lazo cerrado (normal)	闭环（正常）
+lazo abierto (carga o freno motor)	开环（负荷或发动机制动）
+lazo abierto por falla	因故障开环
+lazo cerrado con falla de sensor	闭环（传感器故障）
+OBD y OBD-II	OBD 和 OBD-II
+EOBD (Europa)	EOBD（欧洲）
+EOBD y OBD-II	EOBD 和 OBD-II
+EOBD, OBD y OBD-II	EOBD、OBD 和 OBD-II
+JOBD (Japón)	JOBD（日本）
+tipo	类型
+Informe OBD-II de StradaOS	StradaOS OBD-II 报告
+Voltaje en el conector	接口电压
+el auto no lo entrega	车辆不提供
+Datos estándar que entrega el auto (modo 01)	车辆提供的标准数据（模式 01）
+sin respuesta	无响应
+%d datos estándar.	%d 项标准数据。
+Monitores de emisiones (✓ listo, ✗ incompleto)	排放监测（✓ 就绪，✗ 未完成）
+Información (modo 09)	信息（模式 09）
+PIDs disponibles	可用 PID
+Calibración	标定
+Nombre del computador	ECU 名称
+Datos propios de la marca (crudos)	厂商专有数据（原始）
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	要找某个数据（例如变速箱油温），请将这些字节与 Torque 显示的内容对比。
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	（车辆不使用 CAN：此协议下不尝试这些读取。）
+motor	发动机
+caja automática	自动变速箱
+1 código	1 个故障码
+luz encendida	故障灯亮
+luz apagada	故障灯灭

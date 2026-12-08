@@ -2077,3 +2077,94 @@ Con {} la ventana muestra el mapa o tu celular	A(z) {} ablaka a térképet vagy 
 Máx	Max
 Mín	Min
 Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Üvegkártyák a választott háttérképen (9 beépített vagy saját kép). A StradaOS Link telefonablaka oldalt van, telefon nélkül az élő térképet mutatja. Az idő, az időjárás, a sebességmérő három stílusban és a lejátszó a borítóval az üveg mögött. Hosszan nyomd meg a háttér egy üres részét a cseréjéhez.
+Estado de la luz del motor y monitores	Motorhiba-lámpa és monitorok állapota
+Estado del sistema de combustible	Üzemanyag-rendszer állapota
+Carga del motor (%)	Motorterhelés (%)
+Temperatura del refrigerante (°C)	Hűtőfolyadék-hőmérséklet (°C)
+Corrección corta de mezcla, banco 1 (%)	Rövid távú keverékkorrekció, 1. hengersor (%)
+Corrección larga de mezcla, banco 1 (%)	Hosszú távú keverékkorrekció, 1. hengersor (%)
+Corrección corta de mezcla, banco 2 (%)	Rövid távú keverékkorrekció, 2. hengersor (%)
+Corrección larga de mezcla, banco 2 (%)	Hosszú távú keverékkorrekció, 2. hengersor (%)
+Presión de combustible (kPa)	Üzemanyagnyomás (kPa)
+Presión del múltiple de admisión MAP (kPa)	Szívócső-nyomás MAP (kPa)
+Velocidad (km/h)	Sebesség (km/h)
+Avance del encendido (°)	Gyújtási előgyújtás (°)
+Temperatura del aire de admisión (°C)	Beszívott levegő hőmérséklete (°C)
+Flujo de aire MAF (g/s)	MAF légtömegáram (g/s)
+Posición del acelerador (%)	Fojtószelep-állás (%)
+Sensores de oxígeno presentes	Meglévő oxigénszenzorok
+Sensor de oxígeno 1 (banco 1)	1. oxigénszenzor (1. hengersor)
+Sensor de oxígeno 2 (banco 1)	2. oxigénszenzor (1. hengersor)
+Sensor de oxígeno 3	3. oxigénszenzor
+Sensor de oxígeno 4	4. oxigénszenzor
+Norma OBD del vehículo	A jármű OBD-szabványa
+Tiempo desde el arranque (s)	Indítás óta eltelt idő (s)
+Distancia con la luz del motor encendida (km)	Megtett táv égő motorhiba-lámpával (km)
+Presión del riel de combustible (kPa)	Üzemanyag-elosztócső nyomása (kPa)
+Sensor de oxígeno de banda ancha 1	1. szélessávú oxigénszenzor
+EGR comandada (%)	Vezérelt EGR (%)
+Purga EVAP comandada (%)	Vezérelt EVAP-öblítés (%)
+Nivel de combustible (%)	Üzemanyagszint (%)
+Arranques desde que se borraron los códigos	Indítások a kódok törlése óta
+Distancia desde que se borraron los códigos (km)	Megtett táv a kódok törlése óta (km)
+Presión de vapor EVAP (Pa)	EVAP-gőznyomás (Pa)
+Presión barométrica (kPa)	Légnyomás (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	1. szélessávú oxigénszenzor (áram)
+Temperatura del catalizador, banco 1 (°C)	Katalizátor-hőmérséklet, 1. hengersor (°C)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	Katalizátor-hőmérséklet, 1. hengersor 2. szenzor (°C)
+Estado de los monitores en este ciclo	Monitorok állapota ebben a ciklusban
+Voltaje del computador (V)	Vezérlőegység feszültsége (V)
+Carga absoluta (%)	Abszolút terhelés (%)
+Relación aire/combustible comandada	Vezérelt levegő/üzemanyag arány
+Posición relativa del acelerador (%)	Relatív fojtószelep-állás (%)
+Temperatura exterior (°C)	Külső hőmérséklet (°C)
+Posición absoluta del acelerador B (%)	Abszolút fojtószelep-állás B (%)
+Posición del pedal D (%)	Pedálállás D (%)
+Posición del pedal E (%)	Pedálállás E (%)
+Acelerador comandado (%)	Vezérelt fojtószelep (%)
+Tiempo con la luz del motor encendida (min)	Égő motorhiba-lámpával eltelt idő (min)
+Tiempo desde que se borraron los códigos (min)	A kódok törlése óta eltelt idő (min)
+Tipo de combustible	Üzemanyag típusa
+Porcentaje de etanol (%)	Etanoltartalom (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	Másodlagos O2-szonda rövid távú korrekciója, 1. hengersor (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	Másodlagos O2-szonda hosszú távú korrekciója, 1. hengersor (%)
+Posición relativa del pedal (%)	Relatív pedálállás (%)
+Batería híbrida (%)	Hibrid akkumulátor (%)
+Temperatura del aceite del motor (°C)	Motorolaj-hőmérséklet (°C)
+Avance de inyección (°)	Befecskendezési előtolás (°)
+Consumo de combustible (L/h)	Üzemanyag-fogyasztás (L/h)
+Torque pedido (%)	Igényelt nyomaték (%)
+Torque real (%)	Tényleges nyomaték (%)
+Torque de referencia (Nm)	Referencianyomaték (Nm)
+Odómetro (km)	Kilométer-számláló (km)
+%d códigos	%d kód
+lazo abierto (motor frío)	nyitott hurok (hideg motor)
+lazo cerrado (normal)	zárt hurok (normál)
+lazo abierto (carga o freno motor)	nyitott hurok (terhelés vagy motorfék)
+lazo abierto por falla	nyitott hurok hiba miatt
+lazo cerrado con falla de sensor	zárt hurok szenzorhibával
+OBD y OBD-II	OBD és OBD-II
+EOBD (Europa)	EOBD (Európa)
+EOBD y OBD-II	EOBD és OBD-II
+EOBD, OBD y OBD-II	EOBD, OBD és OBD-II
+JOBD (Japón)	JOBD (Japán)
+tipo	típus
+Informe OBD-II de StradaOS	StradaOS OBD-II jelentés
+Voltaje en el conector	Feszültség a csatlakozón
+el auto no lo entrega	az autó nem adja meg
+Datos estándar que entrega el auto (modo 01)	Az autó szabványos adatai (01-es mód)
+sin respuesta	nincs válasz
+%d datos estándar.	%d szabványos adat.
+Monitores de emisiones (✓ listo, ✗ incompleto)	Károsanyag-monitorok (✓ kész, ✗ befejezetlen)
+Información (modo 09)	Információ (09-es mód)
+PIDs disponibles	Elérhető PID-ek
+Calibración	Kalibráció
+Nombre del computador	Vezérlőegység neve
+Datos propios de la marca (crudos)	Gyártóspecifikus adatok (nyers)
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	Egy adat megtalálásához (például a váltóolaj hőmérséklete) hasonlítsd össze ezeket a bájtokat azzal, amit a Torque mutat.
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	(Az autó nem CAN-t használ: ezeket a lekérdezéseket ezzel a protokollal nem próbáljuk.)
+motor	motor
+caja automática	automata váltó
+1 código	1 kód
+luz encendida	lámpa ég
+luz apagada	lámpa nem ég

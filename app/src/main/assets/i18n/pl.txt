@@ -2071,3 +2071,94 @@ Con {} la ventana muestra el mapa o tu celular	W {} okno pokazuje mapę lub twó
 Máx	Maks
 Mín	Min
 Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Szklane karty na wybranej tapecie (9 dołączonych lub własny obraz). Okno telefonu StradaOS Link jest z boku, a bez telefonu pokazuje mapę na żywo. Godzina, pogoda, prędkościomierz w trzech stylach i odtwarzacz z okładką za szkłem. Przytrzymaj wolne miejsce tapety, aby ją zmienić.
+Estado de la luz del motor y monitores	Stan kontrolki silnika i monitorów
+Estado del sistema de combustible	Stan układu paliwowego
+Carga del motor (%)	Obciążenie silnika (%)
+Temperatura del refrigerante (°C)	Temperatura płynu chłodzącego (°C)
+Corrección corta de mezcla, banco 1 (%)	Krótkoterminowa korekta mieszanki, rząd 1 (%)
+Corrección larga de mezcla, banco 1 (%)	Długoterminowa korekta mieszanki, rząd 1 (%)
+Corrección corta de mezcla, banco 2 (%)	Krótkoterminowa korekta mieszanki, rząd 2 (%)
+Corrección larga de mezcla, banco 2 (%)	Długoterminowa korekta mieszanki, rząd 2 (%)
+Presión de combustible (kPa)	Ciśnienie paliwa (kPa)
+Presión del múltiple de admisión MAP (kPa)	Ciśnienie w kolektorze dolotowym MAP (kPa)
+Velocidad (km/h)	Prędkość (km/h)
+Avance del encendido (°)	Wyprzedzenie zapłonu (°)
+Temperatura del aire de admisión (°C)	Temperatura powietrza dolotowego (°C)
+Flujo de aire MAF (g/s)	Przepływ powietrza MAF (g/s)
+Posición del acelerador (%)	Położenie przepustnicy (%)
+Sensores de oxígeno presentes	Obecne czujniki tlenu
+Sensor de oxígeno 1 (banco 1)	Czujnik tlenu 1 (rząd 1)
+Sensor de oxígeno 2 (banco 1)	Czujnik tlenu 2 (rząd 1)
+Sensor de oxígeno 3	Czujnik tlenu 3
+Sensor de oxígeno 4	Czujnik tlenu 4
+Norma OBD del vehículo	Norma OBD pojazdu
+Tiempo desde el arranque (s)	Czas od uruchomienia (s)
+Distancia con la luz del motor encendida (km)	Dystans z włączoną kontrolką silnika (km)
+Presión del riel de combustible (kPa)	Ciśnienie w listwie paliwowej (kPa)
+Sensor de oxígeno de banda ancha 1	Szerokopasmowy czujnik tlenu 1
+EGR comandada (%)	Zadane EGR (%)
+Purga EVAP comandada (%)	Zadane przedmuchiwanie EVAP (%)
+Nivel de combustible (%)	Poziom paliwa (%)
+Arranques desde que se borraron los códigos	Rozruchy od skasowania kodów
+Distancia desde que se borraron los códigos (km)	Dystans od skasowania kodów (km)
+Presión de vapor EVAP (Pa)	Ciśnienie par EVAP (Pa)
+Presión barométrica (kPa)	Ciśnienie atmosferyczne (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	Szerokopasmowy czujnik tlenu 1 (prąd)
+Temperatura del catalizador, banco 1 (°C)	Temperatura katalizatora, rząd 1 (°C)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	Temperatura katalizatora, rząd 1 czujnik 2 (°C)
+Estado de los monitores en este ciclo	Stan monitorów w tym cyklu
+Voltaje del computador (V)	Napięcie sterownika (V)
+Carga absoluta (%)	Obciążenie bezwzględne (%)
+Relación aire/combustible comandada	Zadany stosunek powietrze/paliwo
+Posición relativa del acelerador (%)	Względne położenie przepustnicy (%)
+Temperatura exterior (°C)	Temperatura zewnętrzna (°C)
+Posición absoluta del acelerador B (%)	Bezwzględne położenie przepustnicy B (%)
+Posición del pedal D (%)	Położenie pedału D (%)
+Posición del pedal E (%)	Położenie pedału E (%)
+Acelerador comandado (%)	Zadana przepustnica (%)
+Tiempo con la luz del motor encendida (min)	Czas z włączoną kontrolką silnika (min)
+Tiempo desde que se borraron los códigos (min)	Czas od skasowania kodów (min)
+Tipo de combustible	Rodzaj paliwa
+Porcentaje de etanol (%)	Zawartość etanolu (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	Krótkoterminowa korekta wtórnej sondy O2, rząd 1 (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	Długoterminowa korekta wtórnej sondy O2, rząd 1 (%)
+Posición relativa del pedal (%)	Względne położenie pedału (%)
+Batería híbrida (%)	Akumulator hybrydowy (%)
+Temperatura del aceite del motor (°C)	Temperatura oleju silnikowego (°C)
+Avance de inyección (°)	Wyprzedzenie wtrysku (°)
+Consumo de combustible (L/h)	Zużycie paliwa (L/h)
+Torque pedido (%)	Żądany moment obrotowy (%)
+Torque real (%)	Rzeczywisty moment obrotowy (%)
+Torque de referencia (Nm)	Moment odniesienia (Nm)
+Odómetro (km)	Licznik przebiegu (km)
+%d códigos	%d kodów
+lazo abierto (motor frío)	pętla otwarta (zimny silnik)
+lazo cerrado (normal)	pętla zamknięta (normalnie)
+lazo abierto (carga o freno motor)	pętla otwarta (obciążenie lub hamowanie silnikiem)
+lazo abierto por falla	pętla otwarta z powodu usterki
+lazo cerrado con falla de sensor	pętla zamknięta z usterką czujnika
+OBD y OBD-II	OBD i OBD-II
+EOBD (Europa)	EOBD (Europa)
+EOBD y OBD-II	EOBD i OBD-II
+EOBD, OBD y OBD-II	EOBD, OBD i OBD-II
+JOBD (Japón)	JOBD (Japonia)
+tipo	typ
+Informe OBD-II de StradaOS	Raport OBD-II StradaOS
+Voltaje en el conector	Napięcie na złączu
+el auto no lo entrega	auto tego nie podaje
+Datos estándar que entrega el auto (modo 01)	Dane standardowe podawane przez auto (tryb 01)
+sin respuesta	brak odpowiedzi
+%d datos estándar.	%d danych standardowych.
+Monitores de emisiones (✓ listo, ✗ incompleto)	Monitory emisji (✓ gotowy, ✗ niezakończony)
+Información (modo 09)	Informacje (tryb 09)
+PIDs disponibles	Dostępne PID-y
+Calibración	Kalibracja
+Nombre del computador	Nazwa sterownika
+Datos propios de la marca (crudos)	Dane specyficzne dla producenta (surowe)
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	Aby znaleźć wartość (na przykład temperaturę oleju skrzyni), porównaj te bajty z tym, co pokazuje Torque.
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	(Auto nie używa CAN: tych odczytów nie próbuje się w tym protokole.)
+motor	silnik
+caja automática	skrzynia automatyczna
+1 código	1 kod
+luz encendida	kontrolka włączona
+luz apagada	kontrolka wyłączona

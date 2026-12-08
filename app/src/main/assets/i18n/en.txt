@@ -2160,3 +2160,94 @@ Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imag
 Gratis para todos.	Free for everyone.
 
 Carbono	Carbon
+Estado de la luz del motor y monitores	Check-engine light and monitor status
+Estado del sistema de combustible	Fuel system status
+Carga del motor (%)	Engine load (%)
+Temperatura del refrigerante (°C)	Coolant temperature (°C)
+Corrección corta de mezcla, banco 1 (%)	Short-term fuel trim, bank 1 (%)
+Corrección larga de mezcla, banco 1 (%)	Long-term fuel trim, bank 1 (%)
+Corrección corta de mezcla, banco 2 (%)	Short-term fuel trim, bank 2 (%)
+Corrección larga de mezcla, banco 2 (%)	Long-term fuel trim, bank 2 (%)
+Presión de combustible (kPa)	Fuel pressure (kPa)
+Presión del múltiple de admisión MAP (kPa)	Intake manifold pressure MAP (kPa)
+Velocidad (km/h)	Speed (km/h)
+Avance del encendido (°)	Ignition timing advance (°)
+Temperatura del aire de admisión (°C)	Intake air temperature (°C)
+Flujo de aire MAF (g/s)	MAF air flow (g/s)
+Posición del acelerador (%)	Throttle position (%)
+Sensores de oxígeno presentes	Oxygen sensors present
+Sensor de oxígeno 1 (banco 1)	Oxygen sensor 1 (bank 1)
+Sensor de oxígeno 2 (banco 1)	Oxygen sensor 2 (bank 1)
+Sensor de oxígeno 3	Oxygen sensor 3
+Sensor de oxígeno 4	Oxygen sensor 4
+Norma OBD del vehículo	Vehicle OBD standard
+Tiempo desde el arranque (s)	Time since engine start (s)
+Distancia con la luz del motor encendida (km)	Distance with check-engine light on (km)
+Presión del riel de combustible (kPa)	Fuel rail pressure (kPa)
+Sensor de oxígeno de banda ancha 1	Wideband oxygen sensor 1
+EGR comandada (%)	Commanded EGR (%)
+Purga EVAP comandada (%)	Commanded EVAP purge (%)
+Nivel de combustible (%)	Fuel level (%)
+Arranques desde que se borraron los códigos	Warm-ups since codes were cleared
+Distancia desde que se borraron los códigos (km)	Distance since codes were cleared (km)
+Presión de vapor EVAP (Pa)	EVAP vapor pressure (Pa)
+Presión barométrica (kPa)	Barometric pressure (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	Wideband oxygen sensor 1 (current)
+Temperatura del catalizador, banco 1 (°C)	Catalyst temperature, bank 1 (°C)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	Catalyst temperature, bank 1 sensor 2 (°C)
+Estado de los monitores en este ciclo	Monitor status this drive cycle
+Voltaje del computador (V)	Control module voltage (V)
+Carga absoluta (%)	Absolute load (%)
+Relación aire/combustible comandada	Commanded air/fuel ratio
+Posición relativa del acelerador (%)	Relative throttle position (%)
+Temperatura exterior (°C)	Ambient air temperature (°C)
+Posición absoluta del acelerador B (%)	Absolute throttle position B (%)
+Posición del pedal D (%)	Accelerator pedal position D (%)
+Posición del pedal E (%)	Accelerator pedal position E (%)
+Acelerador comandado (%)	Commanded throttle (%)
+Tiempo con la luz del motor encendida (min)	Time with check-engine light on (min)
+Tiempo desde que se borraron los códigos (min)	Time since codes were cleared (min)
+Tipo de combustible	Fuel type
+Porcentaje de etanol (%)	Ethanol percentage (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	Short-term secondary O2 sensor trim, bank 1 (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	Long-term secondary O2 sensor trim, bank 1 (%)
+Posición relativa del pedal (%)	Relative pedal position (%)
+Batería híbrida (%)	Hybrid battery (%)
+Temperatura del aceite del motor (°C)	Engine oil temperature (°C)
+Avance de inyección (°)	Fuel injection timing (°)
+Consumo de combustible (L/h)	Fuel consumption (L/h)
+Torque pedido (%)	Driver demand torque (%)
+Torque real (%)	Actual engine torque (%)
+Torque de referencia (Nm)	Reference engine torque (Nm)
+Odómetro (km)	Odometer (km)
+%d códigos	%d codes
+lazo abierto (motor frío)	open loop (cold engine)
+lazo cerrado (normal)	closed loop (normal)
+lazo abierto (carga o freno motor)	open loop (load or engine braking)
+lazo abierto por falla	open loop due to a fault
+lazo cerrado con falla de sensor	closed loop with a sensor fault
+OBD y OBD-II	OBD and OBD-II
+EOBD (Europa)	EOBD (Europe)
+EOBD y OBD-II	EOBD and OBD-II
+EOBD, OBD y OBD-II	EOBD, OBD and OBD-II
+JOBD (Japón)	JOBD (Japan)
+tipo	type
+Informe OBD-II de StradaOS	StradaOS OBD-II report
+Voltaje en el conector	Voltage at the connector
+el auto no lo entrega	the car doesn't provide it
+Datos estándar que entrega el auto (modo 01)	Standard data your car provides (mode 01)
+sin respuesta	no response
+%d datos estándar.	%d standard data items.
+Monitores de emisiones (✓ listo, ✗ incompleto)	Emission monitors (✓ ready, ✗ incomplete)
+Información (modo 09)	Information (mode 09)
+PIDs disponibles	Available PIDs
+Calibración	Calibration
+Nombre del computador	ECU name
+Datos propios de la marca (crudos)	Manufacturer-specific data (raw)
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	To find a value (for example the transmission oil temperature), compare these bytes with what Torque shows.
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	(The car doesn't use CAN: these readings aren't tried with this protocol.)
+motor	engine
+caja automática	automatic transmission
+1 código	1 code
+luz encendida	light on
+luz apagada	light off

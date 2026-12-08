@@ -2092,3 +2092,94 @@ Con {} la ventana muestra el mapa o tu celular	Con {} la finestra mostra la mapp
 Máx	Max
 Mín	Min
 Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Schede di vetro sullo sfondo che scegli (9 inclusi o una tua immagine). La finestra del telefono di StradaOS Link sta da un lato e, senza telefono, mostra la mappa dal vivo. L’ora, il meteo, il tachimetro nei suoi tre stili e il lettore con la copertina dietro il vetro. Tieni premuto uno spazio libero dello sfondo per cambiarlo.
+Estado de la luz del motor y monitores	Stato della spia motore e dei monitor
+Estado del sistema de combustible	Stato del sistema di alimentazione
+Carga del motor (%)	Carico motore (%)
+Temperatura del refrigerante (°C)	Temperatura del liquido di raffreddamento (°C)
+Corrección corta de mezcla, banco 1 (%)	Correzione breve della miscela, bancata 1 (%)
+Corrección larga de mezcla, banco 1 (%)	Correzione lunga della miscela, bancata 1 (%)
+Corrección corta de mezcla, banco 2 (%)	Correzione breve della miscela, bancata 2 (%)
+Corrección larga de mezcla, banco 2 (%)	Correzione lunga della miscela, bancata 2 (%)
+Presión de combustible (kPa)	Pressione del carburante (kPa)
+Presión del múltiple de admisión MAP (kPa)	Pressione del collettore di aspirazione MAP (kPa)
+Velocidad (km/h)	Velocità (km/h)
+Avance del encendido (°)	Anticipo d'accensione (°)
+Temperatura del aire de admisión (°C)	Temperatura dell'aria aspirata (°C)
+Flujo de aire MAF (g/s)	Flusso d'aria MAF (g/s)
+Posición del acelerador (%)	Posizione della farfalla (%)
+Sensores de oxígeno presentes	Sonde lambda presenti
+Sensor de oxígeno 1 (banco 1)	Sonda lambda 1 (bancata 1)
+Sensor de oxígeno 2 (banco 1)	Sonda lambda 2 (bancata 1)
+Sensor de oxígeno 3	Sonda lambda 3
+Sensor de oxígeno 4	Sonda lambda 4
+Norma OBD del vehículo	Standard OBD del veicolo
+Tiempo desde el arranque (s)	Tempo dall'avviamento (s)
+Distancia con la luz del motor encendida (km)	Distanza con la spia motore accesa (km)
+Presión del riel de combustible (kPa)	Pressione del rail del carburante (kPa)
+Sensor de oxígeno de banda ancha 1	Sonda lambda a banda larga 1
+EGR comandada (%)	EGR comandata (%)
+Purga EVAP comandada (%)	Spurgo EVAP comandato (%)
+Nivel de combustible (%)	Livello del carburante (%)
+Arranques desde que se borraron los códigos	Avviamenti da quando sono stati cancellati i codici
+Distancia desde que se borraron los códigos (km)	Distanza da quando sono stati cancellati i codici (km)
+Presión de vapor EVAP (Pa)	Pressione del vapore EVAP (Pa)
+Presión barométrica (kPa)	Pressione barometrica (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	Sonda lambda a banda larga 1 (corrente)
+Temperatura del catalizador, banco 1 (°C)	Temperatura del catalizzatore, bancata 1 (°C)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	Temperatura del catalizzatore, bancata 1 sensore 2 (°C)
+Estado de los monitores en este ciclo	Stato dei monitor in questo ciclo
+Voltaje del computador (V)	Tensione della centralina (V)
+Carga absoluta (%)	Carico assoluto (%)
+Relación aire/combustible comandada	Rapporto aria/carburante comandato
+Posición relativa del acelerador (%)	Posizione relativa della farfalla (%)
+Temperatura exterior (°C)	Temperatura esterna (°C)
+Posición absoluta del acelerador B (%)	Posizione assoluta della farfalla B (%)
+Posición del pedal D (%)	Posizione del pedale D (%)
+Posición del pedal E (%)	Posizione del pedale E (%)
+Acelerador comandado (%)	Farfalla comandata (%)
+Tiempo con la luz del motor encendida (min)	Tempo con la spia motore accesa (min)
+Tiempo desde que se borraron los códigos (min)	Tempo da quando sono stati cancellati i codici (min)
+Tipo de combustible	Tipo di carburante
+Porcentaje de etanol (%)	Percentuale di etanolo (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	Correzione breve della sonda O2 secondaria, bancata 1 (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	Correzione lunga della sonda O2 secondaria, bancata 1 (%)
+Posición relativa del pedal (%)	Posizione relativa del pedale (%)
+Batería híbrida (%)	Batteria ibrida (%)
+Temperatura del aceite del motor (°C)	Temperatura dell'olio motore (°C)
+Avance de inyección (°)	Anticipo d'iniezione (°)
+Consumo de combustible (L/h)	Consumo di carburante (L/h)
+Torque pedido (%)	Coppia richiesta (%)
+Torque real (%)	Coppia reale (%)
+Torque de referencia (Nm)	Coppia di riferimento (Nm)
+Odómetro (km)	Contachilometri (km)
+%d códigos	%d codici
+lazo abierto (motor frío)	circuito aperto (motore freddo)
+lazo cerrado (normal)	circuito chiuso (normale)
+lazo abierto (carga o freno motor)	circuito aperto (carico o freno motore)
+lazo abierto por falla	circuito aperto per guasto
+lazo cerrado con falla de sensor	circuito chiuso con guasto del sensore
+OBD y OBD-II	OBD e OBD-II
+EOBD (Europa)	EOBD (Europa)
+EOBD y OBD-II	EOBD e OBD-II
+EOBD, OBD y OBD-II	EOBD, OBD e OBD-II
+JOBD (Japón)	JOBD (Giappone)
+tipo	tipo
+Informe OBD-II de StradaOS	Rapporto OBD-II di StradaOS
+Voltaje en el conector	Tensione al connettore
+el auto no lo entrega	l'auto non lo fornisce
+Datos estándar que entrega el auto (modo 01)	Dati standard forniti dall'auto (modo 01)
+sin respuesta	nessuna risposta
+%d datos estándar.	%d dati standard.
+Monitores de emisiones (✓ listo, ✗ incompleto)	Monitor delle emissioni (✓ pronto, ✗ incompleto)
+Información (modo 09)	Informazioni (modo 09)
+PIDs disponibles	PID disponibili
+Calibración	Calibrazione
+Nombre del computador	Nome della centralina
+Datos propios de la marca (crudos)	Dati specifici del costruttore (grezzi)
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	Per trovare un dato (per esempio la temperatura dell'olio del cambio), confronta questi byte con ciò che mostra Torque.
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	(L'auto non usa CAN: queste letture non vengono provate con questo protocollo.)
+motor	motore
+caja automática	cambio automatico
+1 código	1 codice
+luz encendida	spia accesa
+luz apagada	spia spenta

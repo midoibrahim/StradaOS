@@ -2092,3 +2092,94 @@ Con {} la ventana muestra el mapa o tu celular	Bei {} zeigt das Fenster die Kart
 Máx	Max
 Mín	Min
 Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Glaskarten über dem Hintergrund deiner Wahl (9 mitgeliefert oder ein eigenes Bild). Das Handy-Fenster von StradaOS Link sitzt an einer Seite und zeigt ohne Handy die Live-Karte. Uhrzeit, Wetter, der Tacho in seinen drei Stilen und der Player mit dem Cover hinter dem Glas. Lange auf eine freie Stelle des Hintergrunds drücken, um ihn zu ändern.
+Estado de la luz del motor y monitores	Status der Motorkontrollleuchte und Monitore
+Estado del sistema de combustible	Status des Kraftstoffsystems
+Carga del motor (%)	Motorlast (%)
+Temperatura del refrigerante (°C)	Kühlmitteltemperatur (°C)
+Corrección corta de mezcla, banco 1 (%)	Kurzzeit-Gemischkorrektur, Bank 1 (%)
+Corrección larga de mezcla, banco 1 (%)	Langzeit-Gemischkorrektur, Bank 1 (%)
+Corrección corta de mezcla, banco 2 (%)	Kurzzeit-Gemischkorrektur, Bank 2 (%)
+Corrección larga de mezcla, banco 2 (%)	Langzeit-Gemischkorrektur, Bank 2 (%)
+Presión de combustible (kPa)	Kraftstoffdruck (kPa)
+Presión del múltiple de admisión MAP (kPa)	Saugrohrdruck MAP (kPa)
+Velocidad (km/h)	Geschwindigkeit (km/h)
+Avance del encendido (°)	Zündzeitpunkt (°)
+Temperatura del aire de admisión (°C)	Ansauglufttemperatur (°C)
+Flujo de aire MAF (g/s)	Luftmasse MAF (g/s)
+Posición del acelerador (%)	Drosselklappenstellung (%)
+Sensores de oxígeno presentes	Vorhandene Lambdasonden
+Sensor de oxígeno 1 (banco 1)	Lambdasonde 1 (Bank 1)
+Sensor de oxígeno 2 (banco 1)	Lambdasonde 2 (Bank 1)
+Sensor de oxígeno 3	Lambdasonde 3
+Sensor de oxígeno 4	Lambdasonde 4
+Norma OBD del vehículo	OBD-Norm des Fahrzeugs
+Tiempo desde el arranque (s)	Zeit seit Motorstart (s)
+Distancia con la luz del motor encendida (km)	Strecke mit leuchtender Motorkontrollleuchte (km)
+Presión del riel de combustible (kPa)	Kraftstoffverteilerdruck (kPa)
+Sensor de oxígeno de banda ancha 1	Breitband-Lambdasonde 1
+EGR comandada (%)	Angeforderte AGR (%)
+Purga EVAP comandada (%)	Angeforderte EVAP-Spülung (%)
+Nivel de combustible (%)	Kraftstoffstand (%)
+Arranques desde que se borraron los códigos	Starts seit dem Löschen der Codes
+Distancia desde que se borraron los códigos (km)	Strecke seit dem Löschen der Codes (km)
+Presión de vapor EVAP (Pa)	EVAP-Dampfdruck (Pa)
+Presión barométrica (kPa)	Luftdruck (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	Breitband-Lambdasonde 1 (Strom)
+Temperatura del catalizador, banco 1 (°C)	Katalysatortemperatur, Bank 1 (°C)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	Katalysatortemperatur, Bank 1 Sensor 2 (°C)
+Estado de los monitores en este ciclo	Monitorstatus in diesem Fahrzyklus
+Voltaje del computador (V)	Steuergerätespannung (V)
+Carga absoluta (%)	Absolute Last (%)
+Relación aire/combustible comandada	Angefordertes Luft-Kraftstoff-Verhältnis
+Posición relativa del acelerador (%)	Relative Drosselklappenstellung (%)
+Temperatura exterior (°C)	Außentemperatur (°C)
+Posición absoluta del acelerador B (%)	Absolute Drosselklappenstellung B (%)
+Posición del pedal D (%)	Pedalstellung D (%)
+Posición del pedal E (%)	Pedalstellung E (%)
+Acelerador comandado (%)	Angeforderte Drosselklappe (%)
+Tiempo con la luz del motor encendida (min)	Zeit mit leuchtender Motorkontrollleuchte (min)
+Tiempo desde que se borraron los códigos (min)	Zeit seit dem Löschen der Codes (min)
+Tipo de combustible	Kraftstoffart
+Porcentaje de etanol (%)	Ethanolanteil (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	Kurzzeitkorrektur der sekundären O2-Sonde, Bank 1 (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	Langzeitkorrektur der sekundären O2-Sonde, Bank 1 (%)
+Posición relativa del pedal (%)	Relative Pedalstellung (%)
+Batería híbrida (%)	Hybridbatterie (%)
+Temperatura del aceite del motor (°C)	Motoröltemperatur (°C)
+Avance de inyección (°)	Einspritzzeitpunkt (°)
+Consumo de combustible (L/h)	Kraftstoffverbrauch (L/h)
+Torque pedido (%)	Angefordertes Drehmoment (%)
+Torque real (%)	Tatsächliches Drehmoment (%)
+Torque de referencia (Nm)	Referenzdrehmoment (Nm)
+Odómetro (km)	Kilometerstand (km)
+%d códigos	%d Codes
+lazo abierto (motor frío)	offener Regelkreis (kalter Motor)
+lazo cerrado (normal)	geschlossener Regelkreis (normal)
+lazo abierto (carga o freno motor)	offener Regelkreis (Last oder Motorbremse)
+lazo abierto por falla	offener Regelkreis wegen Fehler
+lazo cerrado con falla de sensor	geschlossener Regelkreis mit Sensorfehler
+OBD y OBD-II	OBD und OBD-II
+EOBD (Europa)	EOBD (Europa)
+EOBD y OBD-II	EOBD und OBD-II
+EOBD, OBD y OBD-II	EOBD, OBD und OBD-II
+JOBD (Japón)	JOBD (Japan)
+tipo	Typ
+Informe OBD-II de StradaOS	OBD-II-Bericht von StradaOS
+Voltaje en el conector	Spannung am Stecker
+el auto no lo entrega	das Auto liefert es nicht
+Datos estándar que entrega el auto (modo 01)	Standarddaten, die das Auto liefert (Modus 01)
+sin respuesta	keine Antwort
+%d datos estándar.	%d Standarddaten.
+Monitores de emisiones (✓ listo, ✗ incompleto)	Abgasmonitore (✓ bereit, ✗ unvollständig)
+Información (modo 09)	Informationen (Modus 09)
+PIDs disponibles	Verfügbare PIDs
+Calibración	Kalibrierung
+Nombre del computador	Name des Steuergeräts
+Datos propios de la marca (crudos)	Herstellerspezifische Daten (roh)
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	Um einen Wert zu finden (zum Beispiel die Getriebeöltemperatur), vergleiche diese Bytes mit der Anzeige von Torque.
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	(Das Auto nutzt kein CAN: Diese Abfragen werden bei diesem Protokoll nicht versucht.)
+motor	Motor
+caja automática	Automatikgetriebe
+1 código	1 Code
+luz encendida	Leuchte an
+luz apagada	Leuchte aus

@@ -17035,7 +17035,8 @@ public class Main extends Activity {
                     new Runnable() { public void run() { d.showCode(code); } });
             }
             if (Obd.mil) row(c, "Luz del motor encendida", "El computador del motor confirmó una falla", null, null);
-            if (!Obd.dtcs.isEmpty()) {
+            // 2.47 (upstream, Reddit): también con códigos solo pendientes; el modo 04 borra los confirmados y los pendientes
+            if (!codes.isEmpty() || Obd.mil) {
                 LinearLayout b = section(body, "Borrar");
                 row(b, "Borrar códigos", "Con el motor apagado y el contacto puesto. Anota los códigos antes: no se puede deshacer", null,
                     new Runnable() { public void run() { d.confirmClear(); } });
