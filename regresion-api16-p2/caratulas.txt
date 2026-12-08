@@ -1,0 +1,40 @@
+Fuente: —
+Pista: — — —
+Carátula de la fuente: no
+Última búsqueda: —
+
+Android 4.1.2 (API 16)
+Conexión segura: TLS listo (TLSv1.2), 118 raíces
+Fecha de la pantalla: 2026-12-08 11:37 (si está mal, los certificados fallan)
+Sin canción con artista: se prueba con una de ejemplo
+Canción: La Camisa Negra — Juanes
+
+1. MusicBrainz (buscar la canción)
+  musicbrainz.org: SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb93d8470: Failure in SSL library, usually a protocol error
+error:1407741…
+  → sin cifrar
+  http musicbrainz.org: HTTP 503 (322 ms)
+  http musicbrainz.org: HTTP 200 (1062 ms)
+  5 resultados
+2. Cover Art Archive (bajar la portada)
+  coverartarchive.org: SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb93a1a58: Failure in SSL library, usually a protocol error
+error:1407741…
+  → sin cifrar
+  http coverartarchive.org: HTTP 307 (349 ms)
+  http archive.org: HTTP 302 (185 ms)
+  http dn711201.ca.archive.org: HTTP 301 (78 ms)
+  ERROR: Exception: el servidor exige https y esta pantalla no puede con su cifrado (dn711201.ca.archive.org)
+3. iTunes (buscar la canción)
+  itunes.apple.com: SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb93a1a58: Failure in SSL library, usually a protocol error
+error:1407741…
+  → sin cifrar
+  http itunes.apple.com: HTTP 302 (99 ms)
+  ERROR: Exception: el servidor exige https y esta pantalla no puede con su cifrado (itunes.apple.com)
+4. iTunes (bajar la portada)
+  no se probó (sin resultado de iTunes)
+5. Deezer (buscar la canción)
+  https api.deezer.com: HTTP 200 (276 ms)
+  encontrada
+6. Deezer (bajar la portada)
+  https cdn-images.dzcdn.net: HTTP 200 (326 ms)
+  imagen: 46 KB, se ve bien

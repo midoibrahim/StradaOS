@@ -1,0 +1,12 @@
+FALLO (en la pantalla real se cerraría): Prueba «tema-premium:cards» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «pref:cards_app_0=com.android.settings/com.android.settings.Settings» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «pref:cards_player_open=false» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «pref:cards_dock=left» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «pref:cards_dock=right» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «tema:claro» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «pref:cards_dock=» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «pref:cards_player_open=true» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «tema:oscuro» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «tema-premium:cards» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «centro:video» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+FALLO (en la pantalla real se cerraría): Prueba «centro:mapa» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>

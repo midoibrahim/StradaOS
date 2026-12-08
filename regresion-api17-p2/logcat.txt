@@ -1,0 +1,40 @@
+E/dalvikvm( 2590): DalvikVM: double-overflow of stack in threadid=16; aborting
+I/dalvikvm( 2590): "Thread-141" prio=5 tid=16 RUNNABLE
+I/dalvikvm( 2590):   | group="main" sCount=0 dsCount=0 obj=0x96c79438 self=0xb8f9b1d0
+I/dalvikvm( 2590):   | sysTid=5021 nice=0 sched=0/0 cgrp=[fopen-error:2] handle=-1174244832
+I/dalvikvm( 2590):   | state=R schedstat=( 0 0 0 ) utm=0 stm=0 core=0
+I/dalvikvm( 2590):   at java.lang.StackOverflowError.<init>(StackOverflowError.java:~34)
+I/dalvikvm( 2590):   at java.lang.Thread.run(Thread.java:-1)
+I/dalvikvm( 2590): 
+E/dalvikvm( 2590): VM aborting
+F/libc    ( 2590): Fatal signal 11 (SIGSEGV) at 0xdeadd00d (code=1), thread 5021 (Thread-141)
+W/StradaI18n( 2590): fr	Android Auto
+W/StradaI18n( 2590): fr	CarPlay
+W/StradaI18n( 2590): fr	Bluetooth
+E/BluetoothAdapter( 2590): Bluetooth binder is null
+I/DEBUG   ( 1144): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+I/DEBUG   ( 1144): Build fingerprint: 'generic_x86/google_sdk_x86/generic_x86:4.2.2/JB_MR1.1/eng.wdu.20191212.215704:eng/test-keys'
+I/DEBUG   ( 1144): Revision: '0'
+I/DEBUG   ( 1144): pid: 2590, tid: 5021, name: Thread-141  >>> com.stradaos.launcher.debug <<<
+I/DEBUG   ( 1144): signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr deadd00d
+I/DEBUG   ( 1144):     eax 0000020c  ebx b6a0cff4  ecx 00000001  edx 00000000
+I/DEBUG   ( 1144):     esi 7f71d74c  edi 0000020c
+I/DEBUG   ( 1144):     xcs 00000073  xds 0000007b  xes 0000007b  xfs 00000000  xss 0000007b
+I/DEBUG   ( 1144):     eip b694e0f2  ebp b69d3c5d  esp 7f71d730  flags 00010246
+I/DEBUG   ( 1144): 
+I/DEBUG   ( 1144): backtrace:
+I/DEBUG   ( 1144):     #00  pc 0005e0f2  /system/lib/libdvm.so (dvmAbort+178)
+I/DEBUG   ( 1144): 
+I/DEBUG   ( 1144): stack:
+I/DEBUG   ( 1144):          7f71d6f0  00000000  
+I/DEBUG   ( 1144):          7f71d6f4  00000000  
+I/DEBUG   ( 1144):          7f71d6f8  00000000  
+I/DEBUG   ( 1144):          7f71d6fc  00000000  
+I/DEBUG   ( 1144):          7f71d700  b7709f00  
+I/DEBUG   ( 1144):          7f71d704  b6a0cff4  /system/lib/libdvm.so
+I/DEBUG   ( 1144):          7f71d708  00000000  
+I/DEBUG   ( 1144):          7f71d70c  168909ba  
+I/DEBUG   ( 1144):          7f71d710  00000007  
+I/DEBUG   ( 1144):          7f71d714  b9d9d2e8  [heap]
+I/DEBUG   ( 1144):          7f71d718  b76c13f5  /system/lib/libc.so (__set_errno+21)
+I/DEBUG   ( 1144):          7f71d71c  b6a0cff4  /system/lib/libdvm.so

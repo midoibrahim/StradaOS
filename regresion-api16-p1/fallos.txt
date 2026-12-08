@@ -1,0 +1,36 @@
+2026-12-08 11:34:24 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «tema-premium:cards» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:34:35 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «pref:cards_app_0=com.android.settings/com.android.settings.Settings» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:34:41 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «pref:cards_player_open=false» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:34:46 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «pref:cards_dock=left» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:34:52 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «pref:cards_dock=right» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:34:57 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «tema:claro» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:35:04 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «pref:cards_dock=» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:35:09 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «pref:cards_player_open=true» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:35:14 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «tema:oscuro» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:49:14 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «tema-premium:cards» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:49:21 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «centro:video» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+
+2026-12-08 11:49:39 · v2.45.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba «centro:mapa» falló: java.lang.NoSuchMethodError: android.widget.FrameLayout$LayoutParams.<init>
+

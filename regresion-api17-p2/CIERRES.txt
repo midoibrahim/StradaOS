@@ -1,0 +1,3 @@
+CIERRE en el paso 079-idioma-fr (idioma:fr)
+CIERRE de la máquina virtual (ver logcat.txt)
+CIERRE en el registro de Android (ver logcat.txt)
